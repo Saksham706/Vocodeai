@@ -49,7 +49,7 @@ import {
   ChevronDown,
   Flame,
 } from "lucide-react";
-import { FaGithub, FaTwitter, FaLinkedin, FaEnvelope } from "react-icons/fa";
+import { FaGithub, FaTwitter, FaLinkedin, FaInstagram, FaEnvelope } from "react-icons/fa";
 import "../styles/landing.css";
 
 export default function Landing() {
@@ -1013,6 +1013,34 @@ export default function Landing() {
               <p className="footer-copyright">
                 © {new Date().getFullYear()} Vocodeai Inc. All rights reserved. Built for developers worldwide.
               </p>
+              <div className="footer-creator-credit">
+                <span>
+                  Made with <span className="footer-heart" aria-label="love">❤️</span> • Created by{" "}
+                  <strong>Saksham Agarwal</strong>
+                </span>
+                <div className="footer-creator-socials">
+                  <a
+                    href="https://www.linkedin.com/in/saksham-agarwal706"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Saksham Agarwal on LinkedIn"
+                    title="LinkedIn"
+                    className="footer-social-icon-link"
+                  >
+                    <FaLinkedin size={15} />
+                  </a>
+                  <a
+                    href="https://www.instagram.com/agsaksham._0706"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Saksham Agarwal on Instagram"
+                    title="Instagram"
+                    className="footer-social-icon-link"
+                  >
+                    <FaInstagram size={15} />
+                  </a>
+                </div>
+              </div>
               <div className="footer-system-status">
                 <span className="status-indicator-green" />
                 <span>All Cloud Systems Operational (99.99%)</span>

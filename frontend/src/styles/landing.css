@@ -2321,6 +2321,47 @@ body {
   color: var(--text-muted);
 }
 
+.footer-creator-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.footer-creator-credit strong {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.footer-creator-socials {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.footer-heart {
+  display: inline-block;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.footer-social-icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  padding: 0;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.footer-social-icon-link:hover {
+  color: var(--accent-emerald);
+  transform: translateY(-1px);
+}
+
 .footer-system-status {
   display: flex;
   align-items: center;
