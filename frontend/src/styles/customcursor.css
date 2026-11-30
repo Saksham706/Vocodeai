@@ -4,30 +4,32 @@
    No native pointer or mouse type ever shows.
    ========================================================= */
 
-*,
-*::before,
-*::after,
-html,
-body,
-#root,
-div,
-span,
-p,
-a,
-button,
-input,
-textarea,
-select,
-label,
-svg,
-path,
-pre,
-code,
-.monaco-editor,
-.monaco-editor *,
-.xterm,
-.xterm * {
-  cursor: none !important;
+@media (hover: hover) and (pointer: fine) {
+  *,
+  *::before,
+  *::after,
+  html,
+  body,
+  #root,
+  div,
+  span,
+  p,
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  label,
+  svg,
+  path,
+  pre,
+  code,
+  .monaco-editor,
+  .monaco-editor *,
+  .xterm,
+  .xterm * {
+    cursor: none !important;
+  }
 }
 
 .custom-cursor-container {
@@ -37,9 +39,9 @@ code,
   width: 0;
   height: 0;
   pointer-events: none;
-  z-index: 999999999;
+  z-index: 2147483647;
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.12s ease;
 }
 
 .custom-cursor-container.visible {

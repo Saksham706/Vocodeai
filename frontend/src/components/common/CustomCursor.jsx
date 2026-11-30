@@ -1,104 +1,138 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import "../../styles/customcursor.css";
 
+const INTERACTIVE_SELECTOR = [
+  "button",
+  "a",
+  "input",
+  "textarea",
+  "select",
+  "[role='button']",
+  ".clickable",
+  ".workspace-card-item",
+  ".template-card",
+  ".rr-nav-center",
+  ".vocode-pill-btn",
+  ".dash-nav-item",
+  ".sidebar-nav-item",
+  ".dash-overlay-link",
+  ".workspace-menu-trigger",
+  ".rr-menu-btn",
+  ".bugatti-enter-link",
+  ".bugatti-user-btn",
+  ".dash-menu-circle",
+  ".dash-back-circle",
+  ".category-pill-btn",
+  ".welcome-btn",
+  ".tab",
+  ".terminal-tab",
+].join(", ");
+
 export default function CustomCursor() {
+  const containerRef = useRef(null);
   const ringRef = useRef(null);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isClicked, setIsClicked] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Inject permanent global style rule to eliminate all native cursors across shadow DOMs & editors
+    // Only enable on fine-pointer (mouse/trackpad) devices so touch devices never lose their cursor
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      return;
+    }
+
     const style = document.createElement("style");
     style.id = "global-no-native-cursor";
     style.textContent = `
-      *, *::before, *::after, html, body, #root, button, a, input, textarea, select, label, svg, .monaco-editor, .monaco-editor *, .xterm, .xterm * {
-        cursor: none !important;
+      @media (hover: hover) and (pointer: fine) {
+        *, *::before, *::after, html, body, #root, button, a, input, textarea, select, label, svg, .monaco-editor, .monaco-editor *, .xterm, .xterm * {
+          cursor: none !important;
+        }
       }
     `;
     document.head.appendChild(style);
 
-    // Only enable on pointer-capable devices
-    if (window.matchMedia("(pointer: coarse)").matches) {
-      return () => style.remove();
-    }
-
-    const onMouseMove = (e) => {
-      setIsVisible(true);
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+    const showCursor = () => {
+      if (containerRef.current && !containerRef.current.classList.contains("visible")) {
+        containerRef.current.classList.add("visible");
       }
     };
 
-    const onMouseDown = () => setIsClicked(true);
-    const onMouseUp = () => setIsClicked(false);
-    const onMouseLeave = () => setIsVisible(false);
-    const onMouseEnter = () => setIsVisible(true);
+    const hideCursor = () => {
+      if (containerRef.current) {
+        containerRef.current.classList.remove("visible", "hovered", "clicked");
+      }
+    };
+
+    const updatePosition = (clientX, clientY) => {
+      if (typeof clientX !== "number" || typeof clientY !== "number") return;
+      showCursor();
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${clientX}px, ${clientY}px, 0) translate(-50%, -50%)`;
+      }
+    };
+
+    const onPointerMove = (e) => {
+      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      updatePosition(e.clientX, e.clientY);
+    };
+
+    const onMouseMove = (e) => {
+      updatePosition(e.clientX, e.clientY);
+    };
+
+    const onMouseDown = () => {
+      showCursor();
+      containerRef.current?.classList.add("clicked");
+    };
+
+    const onMouseUp = () => {
+      containerRef.current?.classList.remove("clicked");
+    };
+
+    const onMouseLeave = (e) => {
+      // Only hide when pointer actually leaves the browser viewport, not internal nodes
+      if (!e.relatedTarget && !e.toElement) {
+        hideCursor();
+      }
+    };
+
+    const onMouseEnter = (e) => {
+      updatePosition(e.clientX, e.clientY);
+    };
 
     const onPointerOver = (e) => {
       const target = e.target;
-      if (!target) {
-        setIsHovered(false);
-        return;
-      }
-
-      if (
-        target.tagName === "BUTTON" ||
-        target.tagName === "A" ||
-        target.tagName === "INPUT" ||
-        target.tagName === "TEXTAREA" ||
-        target.tagName === "SELECT" ||
-        target.closest("button") ||
-        target.closest("a") ||
-        target.closest("[role='button']") ||
-        target.closest(".clickable") ||
-        target.closest(".workspace-card-item") ||
-        target.closest(".template-card") ||
-        target.closest(".rr-nav-center") ||
-        target.closest(".vocode-pill-btn") ||
-        target.closest(".dash-nav-item") ||
-        target.closest(".sidebar-nav-item") ||
-        target.closest(".dash-overlay-link") ||
-        target.closest(".workspace-menu-trigger") ||
-        target.closest(".rr-menu-btn") ||
-        target.closest(".bugatti-enter-link") ||
-        target.closest(".bugatti-user-btn") ||
-        target.closest(".dash-menu-circle") ||
-        target.closest(".dash-back-circle") ||
-        target.closest(".category-pill-btn") ||
-        target.closest(".welcome-btn") ||
-        target.closest(".tab") ||
-        target.closest(".terminal-tab")
-      ) {
-        setIsHovered(true);
+      if (!containerRef.current) return;
+      if (target && typeof target.closest === "function" && target.closest(INTERACTIVE_SELECTOR)) {
+        containerRef.current.classList.add("hovered");
       } else {
-        setIsHovered(false);
+        containerRef.current.classList.remove("hovered");
       }
     };
 
-    window.addEventListener("mousemove", onMouseMove, { passive: true });
-    window.addEventListener("mousedown", onMouseDown, { passive: true });
-    window.addEventListener("mouseup", onMouseUp, { passive: true });
+    // Use capture: true so stopPropagation() in Monaco Editor, xterm.js, or modals cannot swallow events
+    window.addEventListener("pointermove", onPointerMove, { passive: true, capture: true });
+    window.addEventListener("mousemove", onMouseMove, { passive: true, capture: true });
+    window.addEventListener("mousedown", onMouseDown, { passive: true, capture: true });
+    window.addEventListener("mouseup", onMouseUp, { passive: true, capture: true });
+    window.addEventListener("blur", hideCursor);
     document.addEventListener("mouseleave", onMouseLeave);
-    document.addEventListener("mouseenter", onMouseEnter);
-    document.addEventListener("mouseover", onPointerOver, { passive: true });
+    document.addEventListener("mouseenter", onMouseEnter, { passive: true });
+    document.addEventListener("mouseover", onPointerOver, { passive: true, capture: true });
 
     return () => {
       style.remove();
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mousedown", onMouseDown);
-      window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("pointermove", onPointerMove, true);
+      window.removeEventListener("mousemove", onMouseMove, true);
+      window.removeEventListener("mousedown", onMouseDown, true);
+      window.removeEventListener("mouseup", onMouseUp, true);
+      window.removeEventListener("blur", hideCursor);
       document.removeEventListener("mouseleave", onMouseLeave);
       document.removeEventListener("mouseenter", onMouseEnter);
-      document.removeEventListener("mouseover", onPointerOver);
+      document.removeEventListener("mouseover", onPointerOver, true);
     };
   }, []);
 
   return (
-    <div
-      className={`custom-cursor-container ${isVisible ? "visible" : ""} ${isHovered ? "hovered" : ""} ${isClicked ? "clicked" : ""}`}
-      aria-hidden="true"
-    >
+    <div ref={containerRef} className="custom-cursor-container" aria-hidden="true">
       <div ref={ringRef} className="custom-cursor-ring" />
     </div>
   );
