@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "nodemon server.js",
+    "prod": "node server.js",
     "worker": "node workers/codeWorker.js"
   },
   "keywords": [],
