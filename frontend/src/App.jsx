@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import PageMeta from "./components/common/PageMeta";
+import VocodeLogo from "./components/common/VocodeLogo";
 import Landing from "./pages/Landing";
 import { applyThemeExtension, getActiveThemeExtension } from "./utils/themeRegistry";
 
@@ -47,26 +48,41 @@ function PageFallback() {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: "16px",
+          gap: "18px",
         }}
       >
+        <div style={{ animation: "vocodeLogoPulse 1.6s ease-in-out infinite" }}>
+          <VocodeLogo size={56} glow />
+        </div>
         <div
           style={{
-            width: "36px",
-            height: "36px",
-            borderRadius: "50%",
-            border: "2.5px solid rgba(67, 230, 92, 0.2)",
-            borderTopColor: "#43E65C",
-            animation: "spin 0.65s linear infinite",
+            width: "120px",
+            height: "2.5px",
+            borderRadius: "999px",
+            backgroundColor: "rgba(67, 230, 92, 0.16)",
+            overflow: "hidden",
+            position: "relative",
           }}
-        />
-        <span style={{ fontSize: "13px", letterSpacing: "0.5px", color: "#94A3B8" }}>
-          Loading VocodeAI...
-        </span>
+        >
+          <div
+            style={{
+              width: "45%",
+              height: "100%",
+              borderRadius: "999px",
+              backgroundColor: "#43E65C",
+              animation: "vocodeLoaderSlide 1.1s ease-in-out infinite",
+            }}
+          />
+        </div>
       </div>
       <style>{`
-        @keyframes spin {
-          to { transform: rotate(360deg); }
+        @keyframes vocodeLogoPulse {
+          0%, 100% { transform: scale(1); opacity: 0.9; }
+          50% { transform: scale(1.06); opacity: 1; }
+        }
+        @keyframes vocodeLoaderSlide {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(260%); }
         }
       `}</style>
     </div>
