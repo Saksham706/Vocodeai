@@ -4,3 +4,5 @@ dist
 workspaces/
 *.log
 config.bat
+.env
+.env.backup
