@@ -20,8 +20,8 @@ jobs:
           script: |
             set -e
             cd ~/vocodeai-backend
-            git fetch origin
-            git reset --hard origin/main
+            git fetch "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" main
+            git reset --hard FETCH_HEAD
             npm ci --omit=dev
             pm2 restart ecosystem.config.cjs --update-env || pm2 start ecosystem.config.cjs
             pm2 save
