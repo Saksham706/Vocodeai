@@ -15,3 +15,11 @@ export function generateRefreshToken(user) {
     { expiresIn: "7d" }
   );
 }
+
+export function verifyRefreshToken(token) {
+  try {
+    return jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+  } catch (err) {
+    return null;
+  }
+}
