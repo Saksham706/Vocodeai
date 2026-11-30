@@ -1,6 +1,11 @@
 import express from "express";
 import { adminAuth } from "../middleware/adminAuth.js";
 import {
+import { createRequire } from 'module';
+
+var require = createRequire(import.meta.url);
+var module = { exports: {} };
+
   getOverview,
   getUsers,
   getUserDetail,
