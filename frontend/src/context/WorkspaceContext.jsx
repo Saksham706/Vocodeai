@@ -10,7 +10,7 @@ import * as fileApi from "../services/fileApi";
 import { buildTree, isIgnoredArtifact } from "../utils/buildTree";
 import { useAuth } from "../context/AuthContext";
 import { getEffectiveSettings } from "../utils/settingsStorage";
-import { BACKEND_URL } from "../config/apiConfig";
+import { BACKEND_URL, getWsUrl } from "../config/apiConfig";
 
 const WorkspaceContext = createContext();
 const backendUrl = BACKEND_URL;
@@ -240,11 +240,8 @@ export function WorkspaceProvider({ userId, workspaceId, children }) {
   useEffect(() => {
     if (!workspaceId || !accessToken) return;
 
-    const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-    const host = backendUrl.replace(/^https?:\/\//, "");
-
     const ws = new WebSocket(
-      `${protocol}://${host}?token=${accessToken}`
+      getWsUrl(`/ws/terminal?token=${encodeURIComponent(accessToken)}`)
     );
 
     socketRef.current = ws;

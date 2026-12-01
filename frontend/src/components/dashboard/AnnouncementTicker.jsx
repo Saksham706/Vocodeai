@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Megaphone } from "lucide-react";
 import api from "../../utils/api";
-import { BACKEND_URL } from "../../config/apiConfig";
+import { getWsUrl } from "../../config/apiConfig";
 
 const TYPE_ACCENTS = {
   info:    { border: "rgba(59, 130, 246, 0.35)", bg: "rgba(59, 130, 246, 0.08)",  text: "#93c5fd", pill: "#3b82f6" },
@@ -37,11 +37,11 @@ export default function AnnouncementTicker({ userPlan = "free" }) {
       .catch(() => {});
 
     // Live WebSocket subscription
-    const wsBase = BACKEND_URL.replace(/^http:/, "ws:").replace(/^https:/, "wss:");
+    const wsUrl = getWsUrl("/ws/announcements");
     const connect = () => {
       if (!mounted) return;
       try {
-        ws = new WebSocket(`${wsBase}/ws/announcements`);
+        ws = new WebSocket(wsUrl);
         ws.onmessage = (event) => {
           try {
             const payload = JSON.parse(event.data);

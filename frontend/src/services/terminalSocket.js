@@ -1,9 +1,7 @@
-import { BACKEND_URL } from "../config/apiConfig";
+import { getWsUrl } from "../config/apiConfig";
 
 export function connectTerminal(userId, workspaceId) {
-  const host = BACKEND_URL.replace(/^https?:\/\//, "");
-  const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-  const socket = new WebSocket(`${protocol}://${host}`);
+  const socket = new WebSocket(getWsUrl("/ws/terminal"));
 
   socket.onopen = () => {
     console.log("Terminal connected");
