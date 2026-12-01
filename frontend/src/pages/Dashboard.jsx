@@ -25,6 +25,11 @@ import DashboardBackground from "../components/DashboardBackground";
 import DashboardSidebar from "../components/dashboard/DashboardSidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import AnnouncementTicker from "../components/dashboard/AnnouncementTicker";
+import {
+  getMyInvitations,
+  acceptInvitation,
+  declineInvitation,
+} from "../services/collabApi";
 import WorkspaceCardGrid from "../components/dashboard/WorkspaceCardGrid";
 import DashboardPlaceholderTab from "../components/dashboard/DashboardPlaceholderTab";
 import TemplatesView from "../components/dashboard/TemplatesView";
@@ -58,6 +63,7 @@ export default function Dashboard() {
 
   // State Management
   const [workspaces, setWorkspaces] = useState([]);
+  const [invitations, setInvitations] = useState([]);
   const [search, setSearch] = useState("");
   const [newName, setNewName] = useState("");
   const [activeTab, setActiveTab] = useState(() => {
@@ -160,7 +166,34 @@ export default function Dashboard() {
         }
       })
       .catch(() => {});
+
+    getMyInvitations()
+      .then((d) => setInvitations(d.invitations || []))
+      .catch(() => {});
   }, [accessToken]);
+
+  const handleAcceptDashInvite = async (wsId) => {
+    try {
+      await acceptInvitation(wsId);
+      setInvitations((prev) => prev.filter((i) => i.workspaceId !== wsId));
+      const updated = await listWorkspaces(accessToken);
+      setWorkspaces(Array.isArray(updated) ? updated : []);
+      showToast("Invitation accepted! Opening workspace...", "success");
+      navigate(`/workspace/${wsId}`);
+    } catch {
+      showToast("Failed to accept invitation", "error");
+    }
+  };
+
+  const handleDeclineDashInvite = async (wsId) => {
+    try {
+      await declineInvitation(wsId);
+      setInvitations((prev) => prev.filter((i) => i.workspaceId !== wsId));
+      showToast("Invitation declined", "info");
+    } catch {
+      showToast("Failed to decline invitation", "error");
+    }
+  };
 
   // Load Recycle Bin
   const loadRecycleBin = async () => {
@@ -1051,6 +1084,88 @@ export default function Dashboard() {
 
         {/* Platform Announcement Ticker */}
         <AnnouncementTicker userPlan={user?.plan} />
+
+        {/* Pending Workspace Invitations */}
+        {invitations.length > 0 && (
+          <div
+            style={{
+              margin: "0 0 18px 0",
+              padding: "14px 18px",
+              borderRadius: 12,
+              background: "rgba(45, 212, 191, 0.08)",
+              border: "1px solid rgba(45, 212, 191, 0.3)",
+              display: "flex",
+              flexDirection: "column",
+              gap: 10,
+            }}
+          >
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#2dd4bf" }}>
+              Workspace Invitations ({invitations.length})
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+              {invitations.map((inv) => (
+                <div
+                  key={inv.workspaceId}
+                  style={{
+                    flex: "1 1 280px",
+                    maxWidth: 420,
+                    padding: "12px 14px",
+                    borderRadius: 10,
+                    background: "rgba(2, 7, 8, 0.7)",
+                    border: "1px solid rgba(255, 255, 255, 0.1)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 12,
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 13.5, fontWeight: 600, color: "#f8fafc" }}>
+                      {inv.workspaceName}
+                    </div>
+                    <div style={{ fontSize: 11.5, color: "#94a3b8", marginTop: 2 }}>
+                      Invited by {inv.invitedByName || inv.invitedByEmail} as{" "}
+                      <strong style={{ color: "#2dd4bf" }}>{inv.role}</strong>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      onClick={() => handleAcceptDashInvite(inv.workspaceId)}
+                      style={{
+                        padding: "6px 12px",
+                        borderRadius: 7,
+                        border: "none",
+                        background: "linear-gradient(135deg, #10b981, #0d9488)",
+                        color: "#fff",
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Accept
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeclineDashInvite(inv.workspaceId)}
+                      style={{
+                        padding: "6px 10px",
+                        borderRadius: 7,
+                        border: "1px solid rgba(255,255,255,0.14)",
+                        background: "transparent",
+                        color: "#cbd5e1",
+                        fontSize: 12,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Decline
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* WORKSPACES TAB VIEW */}
         {activeTab === "workspaces" && (

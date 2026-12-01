@@ -7,6 +7,7 @@ import {
   Grid2X2,
   Settings,
   Bot,
+  Users,
 } from "lucide-react";
 import AntigravityLogo from "../common/AntigravityLogo";
 import "../../styles/activitybar.css";
@@ -22,6 +23,7 @@ export default function ActivityBar({
   onRun,
   isSettingsOpen = false,
   gitChangesCount = 0,
+  collabUnreadCount = 0,
 }) {
   const [isAntigravityInstalled, setIsAntigravityInstalled] = useState(() => {
     try {
@@ -124,6 +126,21 @@ export default function ActivityBar({
           aria-label="Extensions"
         >
           <Grid2X2 size={20} strokeWidth={1.8} />
+        </button>
+
+        {/* 6. Collaborate & Folder Group Chat */}
+        <button
+          className={`activity-bar-btn ${activeTab === "collab" && isExplorerOpen ? "active" : ""}`}
+          onClick={() => handleItemClick("collab")}
+          title="Collaborate & Folder Chat"
+          aria-label="Collaborate & Folder Chat"
+        >
+          <Users size={20} strokeWidth={1.8} />
+          {collabUnreadCount > 0 && (
+            <span className="activity-bar-badge" title={`${collabUnreadCount} unread messages`}>
+              {collabUnreadCount > 99 ? "99+" : collabUnreadCount}
+            </span>
+          )}
         </button>
 
         {/* 6. Antigravity / AI Assistant Tab */}

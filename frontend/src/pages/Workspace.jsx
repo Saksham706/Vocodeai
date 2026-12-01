@@ -27,6 +27,8 @@ import SettingsView from "../components/settings/SettingsView";
 import SourceControl from "../components/git/SourceControl";
 import GitDiffEditor from "../components/git/GitDiffEditor";
 import ExtensionsPanel from "../components/extensions/ExtensionsPanel";
+import CollabPanel from "../components/collab/CollabPanel";
+import { joinWorkspaceByInvite } from "../services/collabApi";
 import ExtensionDetailsView from "../components/extensions/ExtensionDetailsView";
 import CommandPalette from "../components/common/CommandPalette";
 import StatusBar from "../components/layout/StatusBar";
@@ -93,6 +95,9 @@ function WorkspaceLayout() {
     deleteNode,
     applyFileChange,
     loadWorkspace,
+    pendingInvitations,
+    collabUnreadCount,
+    setCollabUnreadCount,
   } = useWorkspace();
 
   const { workspaceId: ctxWorkspaceId } = useWorkspace();
@@ -116,6 +121,31 @@ function WorkspaceLayout() {
 
   // Settings Panel State
   const [showSettings, setShowSettings] = useState(false);
+
+  // Handle ?invite=<code> join flow
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const inviteCode = params.get("invite");
+    if (!inviteCode || !accessToken) return;
+
+    joinWorkspaceByInvite(inviteCode)
+      .then(() => {
+        setActivityTab("collab");
+        setIsExplorerOpen(true);
+        loadWorkspace?.();
+      })
+      .catch((err) => {
+        console.warn("Invite join error:", err?.response?.data?.error || err.message);
+      })
+      .finally(() => {
+        params.delete("invite");
+        const nextSearch = params.toString();
+        navigate(
+          { pathname: location.pathname, search: nextSearch ? `?${nextSearch}` : "" },
+          { replace: true }
+        );
+      });
+  }, [location.search, location.pathname, accessToken, navigate, loadWorkspace]);
 
   // Command Palette & Extension Details State
   const [showCommandPalette, setShowCommandPalette] = useState(false);
@@ -1140,6 +1170,7 @@ function WorkspaceLayout() {
           onRun={handleMainRun}
           isSettingsOpen={showSettings}
           gitChangesCount={gitChangesCount}
+          collabUnreadCount={(collabUnreadCount || 0) + (pendingInvitations?.length || 0)}
         />
 
         {/* ===== LEFT PERSISTENT FILE EXPLORER & VIEWS ===== */}
@@ -1174,6 +1205,12 @@ function WorkspaceLayout() {
               />
             ) : activityTab === "extensions" ? (
               <ExtensionsPanel onClose={() => setIsExplorerOpen(false)} />
+            ) : activityTab === "collab" ? (
+              <CollabPanel
+                workspaceId={workspaceId || currentProject}
+                onClose={() => setIsExplorerOpen(false)}
+                onUnreadChange={setCollabUnreadCount}
+              />
             ) : activityTab === "antigravity" ? (
               <AIChat
                 workspaceId={workspaceId || currentProject}

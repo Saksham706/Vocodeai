@@ -1,6 +1,7 @@
 import express from "express";
 import { auth } from "../middleware/auth.js";
 import Workspace from "../models/Workspace.js";
+import { getAuthorizedWorkspace } from "../utils/workspaceAccess.js";
 import {
   createWorkspace,
   listWorkspaces,
@@ -32,21 +33,28 @@ router.patch("/:id/pin", auth, togglePin);
 
 /* GET SINGLE WORKSPACE (FOR EDITOR PAGE) */
 router.get("/:id", auth, async (req, res) => {
-  const ws = await Workspace.findOne({
-    _id: req.params.id,
-    userId: req.user.id,
-  });
+  const access = await getAuthorizedWorkspace(req.params.id, req.user.id);
 
-  if (!ws) {
+  if (!access) {
     return res.status(404).json({ error: "Workspace not found" });
   }
 
-  res.json(ws);
+  const wsObj = access.workspace.toObject ? access.workspace.toObject() : access.workspace;
+  res.json({
+    ...wsObj,
+    isShared: !access.isOwner,
+    myRole: access.role,
+  });
 });
 
 router.post("/:id/hydrate", auth, async (req, res) => {
   try {
-    await hydrateWorkspace(req.user.id, req.params.id);
+    const access = await getAuthorizedWorkspace(req.params.id, req.user.id);
+    if (!access) {
+      return res.status(404).json({ error: "Workspace not found" });
+    }
+
+    await hydrateWorkspace(access.ownerId, req.params.id);
 
     res.json({
       success: true,

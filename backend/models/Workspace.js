@@ -27,10 +27,47 @@ const workspaceSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    inviteCode: {
+      type: String,
+      default: null,
+      index: true,
+    },
+    collaborators: [
+      {
+        userId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+          required: true,
+        },
+        email: {
+          type: String,
+          required: true,
+        },
+        role: {
+          type: String,
+          enum: ["editor", "viewer"],
+          default: "editor",
+        },
+        status: {
+          type: String,
+          enum: ["pending", "accepted"],
+          default: "accepted",
+        },
+        invitedByName: {
+          type: String,
+          default: "",
+        },
+        addedAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
   },
   { timestamps: true }
 );
 
 workspaceSchema.index({ userId: 1, isPinned: -1, createdAt: -1 });
+workspaceSchema.index({ "collaborators.userId": 1 });
 
 export default mongoose.model("Workspace", workspaceSchema);

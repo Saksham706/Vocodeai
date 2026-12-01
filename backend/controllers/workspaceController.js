@@ -136,13 +136,37 @@ export async function createWorkspace(req, res) {
 /* LIST */
 export async function listWorkspaces(req, res) {
   try {
-    const workspaces = await Workspace.find({ userId: req.user.id })
+    const uid = req.user.id;
+    const workspaces = await Workspace.find({
+      $or: [
+        { userId: uid },
+        {
+          collaborators: {
+            $elemMatch: { userId: uid, status: { $ne: "pending" } },
+          },
+        },
+      ],
+    })
       .sort({
         isPinned: -1,
         createdAt: -1,
       })
       .lean();
-    res.json(workspaces);
+
+    const enriched = workspaces.map((ws) => {
+      const isOwner = String(ws.userId) === String(uid);
+      const collab = !isOwner
+        ? (ws.collaborators || []).find((c) => String(c.userId) === String(uid))
+        : null;
+      return {
+        ...ws,
+        isShared: !isOwner,
+        myRole: isOwner ? "owner" : collab?.role || "editor",
+        collaboratorCount: (ws.collaborators || []).length,
+      };
+    });
+
+    res.json(enriched);
   } catch (err) {
     console.error("LIST WORKSPACES ERROR:", err);
     res.status(500).json({ error: err.message });

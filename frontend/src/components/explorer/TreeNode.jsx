@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useWorkspace } from "../../context/WorkspaceContext";
+import { useAuth } from "../../context/AuthContext";
 import { getFileIcon } from "../../utils/getFileIcon";
 import { sortTreeNodes } from "../../utils/buildTree";
 import "../../styles/explorer.css";
@@ -34,7 +35,9 @@ export default function TreeNode({ node, path, depth = 0, collapseSignal }) {
     setSelectedTarget,
     currentProject,
     currentWorkspace,
+    collabPresence,
   } = useWorkspace();
+  const { user } = useAuth();
 
   const currentPath = path ? `${path}/${node.name}` : node.name;
   const isFile = node.type === "file";
@@ -531,9 +534,32 @@ export default function TreeNode({ node, path, depth = 0, collapseSignal }) {
               onBlur={submitRename}
             />
           ) : (
-            <span className="file-name-label">
+            <span className="file-name-label" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
               {node.name}
               {isDirty && <span className="dirty-dot">●</span>}
+              {(collabPresence || [])
+                .filter((u) => u.activeFile === currentPath && String(u.userId) !== String(user?.id))
+                .map((u) => (
+                  <span
+                    key={u.userId}
+                    title={`${u.name} is working in this file`}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: 9,
+                      fontWeight: 700,
+                      padding: "1px 5px",
+                      borderRadius: 999,
+                      background: "rgba(45, 212, 191, 0.18)",
+                      border: "1px solid rgba(45, 212, 191, 0.45)",
+                      color: "#2dd4bf",
+                      lineHeight: 1.2,
+                    }}
+                  >
+                    {u.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase()}
+                  </span>
+                ))}
             </span>
           )}
         </div>

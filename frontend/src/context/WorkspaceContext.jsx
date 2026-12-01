@@ -11,6 +11,7 @@ import { buildTree, isIgnoredArtifact } from "../utils/buildTree";
 import { useAuth } from "../context/AuthContext";
 import { getEffectiveSettings } from "../utils/settingsStorage";
 import { BACKEND_URL, getWsUrl } from "../config/apiConfig";
+import { getMyInvitations } from "../services/collabApi";
 
 const WorkspaceContext = createContext();
 const backendUrl = BACKEND_URL;
@@ -45,6 +46,18 @@ export function WorkspaceProvider({ userId, workspaceId, children }) {
   const [dirtyFiles, setDirtyFiles] = useState(new Set());
   const [previewUrl, setPreviewUrl] = useState(null);
   const [activeProjectPort, setActiveProjectPort] = useState(null);
+
+  // Real-Time Collaboration & Invitations State
+  const [collabPresence, setCollabPresence] = useState([]);
+  const [pendingInvitations, setPendingInvitations] = useState([]);
+  const [collabUnreadCount, setCollabUnreadCount] = useState(0);
+  const collabWsRef = useRef(null);
+  const collabListenersRef = useRef(new Set());
+  const liveSyncTimersRef = useRef({});
+  const activeFileRef = useRef(null);
+  useEffect(() => {
+    activeFileRef.current = activeFile;
+  }, [activeFile]);
 
   const [createRequest, setCreateRequest] = useState(null);
   const [currentWorkspace, setCurrentWorkspace] = useState(null);
@@ -566,6 +579,19 @@ export function WorkspaceProvider({ userId, workspaceId, children }) {
     });
 
     clearTimeout(saveTimersRef.current[path]);
+    clearTimeout(liveSyncTimersRef.current[path]);
+
+    liveSyncTimersRef.current[path] = setTimeout(() => {
+      if (collabWsRef.current?.readyState === WebSocket.OPEN) {
+        collabWsRef.current.send(
+          JSON.stringify({
+            type: "file:live-change",
+            path,
+            content,
+          })
+        );
+      }
+    }, 150);
 
     const filesSettings = getEffectiveSettings()?.files;
     if (filesSettings?.autoSave === "off") {
@@ -977,6 +1003,117 @@ export function WorkspaceProvider({ userId, workspaceId, children }) {
     }
   }, [activeFile, activeProjectPort]);
 
+  /* ================= REAL-TIME COLLABORATION WS & INVITATIONS ================= */
+  const refreshInvitations = useCallback(async () => {
+    if (!accessToken) return;
+    try {
+      const data = await getMyInvitations();
+      setPendingInvitations(data.invitations || []);
+    } catch {}
+  }, [accessToken]);
+
+  useEffect(() => {
+    refreshInvitations();
+  }, [refreshInvitations]);
+
+  useEffect(() => {
+    if (!workspaceId || !accessToken) return;
+
+    let mounted = true;
+    let reconnectTimer = null;
+
+    const connectCollab = () => {
+      if (!mounted) return;
+      const ws = new WebSocket(
+        getWsUrl(
+          `/ws/collab?token=${encodeURIComponent(accessToken)}&workspaceId=${encodeURIComponent(
+            workspaceId
+          )}`
+        )
+      );
+      collabWsRef.current = ws;
+
+      ws.onopen = () => {
+        ws.send(
+          JSON.stringify({
+            type: "presence:update",
+            activeFile: activeFileRef.current || null,
+          })
+        );
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          if (!payload || !mounted) return;
+
+          if (payload.type === "presence") {
+            setCollabPresence(payload.users || []);
+          } else if (payload.type === "file:live-change" && payload.path) {
+            setFileContents((prev) => ({
+              ...prev,
+              [payload.path]: payload.content ?? "",
+            }));
+            fileContentsRef.current[payload.path] = payload.content ?? "";
+          } else if (payload.type === "file:tree-changed") {
+            loadWorkspace();
+          } else if (payload.type === "invitations:updated") {
+            refreshInvitations();
+          } else if (payload.type === "chat:message") {
+            setCollabUnreadCount((c) => c + 1);
+          }
+
+          for (const listener of collabListenersRef.current) {
+            try {
+              listener(payload);
+            } catch {}
+          }
+        } catch {}
+      };
+
+      ws.onclose = () => {
+        if (mounted) {
+          reconnectTimer = setTimeout(connectCollab, 3000);
+        }
+      };
+    };
+
+    connectCollab();
+
+    return () => {
+      mounted = false;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      if (collabWsRef.current) {
+        collabWsRef.current.close();
+        collabWsRef.current = null;
+      }
+    };
+  }, [workspaceId, accessToken, loadWorkspace, refreshInvitations]);
+
+  useEffect(() => {
+    if (collabWsRef.current?.readyState === WebSocket.OPEN) {
+      collabWsRef.current.send(
+        JSON.stringify({
+          type: "presence:update",
+          activeFile: activeFile || null,
+        })
+      );
+    }
+  }, [activeFile]);
+
+  const sendCollabWs = useCallback((payload) => {
+    if (collabWsRef.current?.readyState === WebSocket.OPEN) {
+      collabWsRef.current.send(JSON.stringify(payload));
+    }
+  }, []);
+
+  const subscribeCollabEvents = useCallback((fn) => {
+    collabListenersRef.current.add(fn);
+    return () => {
+      collabListenersRef.current.delete(fn);
+    };
+  }, []);
+
   /* ================= CONTEXT ================= */
   return (
     <WorkspaceContext.Provider
@@ -1031,6 +1168,13 @@ export function WorkspaceProvider({ userId, workspaceId, children }) {
         setSplitEditorFile,
         toggleSplitEditor,
         closeSplitEditor,
+        collabPresence,
+        pendingInvitations,
+        refreshInvitations,
+        collabUnreadCount,
+        setCollabUnreadCount,
+        sendCollabWs,
+        subscribeCollabEvents,
       }}
     >
       {children}

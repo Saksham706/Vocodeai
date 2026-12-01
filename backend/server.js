@@ -28,9 +28,11 @@ import aiRoutes from "./routes/aiRoutes.js";
 import gitRoutes from "./routes/gitRoutes.js";
 import billingRoutes from "./routes/billingRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import collabRoutes from "./routes/collabRoutes.js";
 
 import { setupTerminalServer } from "./terminalServer.js";
 import { announcementWss } from "./services/announcementSocket.js";
+import { handleCollabUpgrade } from "./services/collabSocket.js";
 import { startContainerReaper } from "./sandbox/containerReaper.js";
 import { startCodeWorker } from "./workers/codeWorker.js";
 
@@ -193,6 +195,7 @@ app.use("/api/ai", aiRoutes);
 app.use("/api/git", gitRoutes);
 app.use("/api/billing", billingRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/collab", collabRoutes);
 
 /* ================= STATIC WORKSPACE PREVIEW ================= */
 import fs from "fs";
@@ -274,6 +277,8 @@ server.on("upgrade", (req, socket, head) => {
     announcementWss.handleUpgrade(req, socket, head, (ws) => {
       announcementWss.emit("connection", ws, req);
     });
+  } else if (pathname === "/ws/collab") {
+    handleCollabUpgrade(req, socket, head);
   } else {
     terminalWss.handleUpgrade(req, socket, head, (ws) => {
       terminalWss.emit("connection", ws, req);

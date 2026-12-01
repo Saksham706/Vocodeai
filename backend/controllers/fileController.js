@@ -5,6 +5,8 @@ import Workspace from "../models/Workspace.js";
 import * as fsService from "../services/fileService.js";
 import { hydrateWorkspace } from "../services/hydrateWorkspace.js";
 import * as r2Service from "../services/r2Service.js";
+import { getAuthorizedWorkspace } from "../utils/workspaceAccess.js";
+import { broadcastToWorkspace } from "../services/collabSocket.js";
 
 /* Helper: Normalize file paths to avoid slash and traversal issues */
 export function normalizePath(p) {
@@ -30,6 +32,12 @@ export async function createNode(req, res) {
       return res.status(400).json({ error: "workspaceId, path and type are required" });
     }
 
+    const access = await getAuthorizedWorkspace(workspaceId, req.user.id, { requireWrite: true });
+    if (!access) {
+      return res.status(403).json({ error: "Write access denied for this workspace" });
+    }
+    const ownerId = access.ownerId;
+
     const cleanPath = normalizePath(path);
     const wsQuery = buildWsQuery(workspaceId);
 
@@ -37,7 +45,7 @@ export async function createNode(req, res) {
     let size = 0;
     if (type === "file") {
       try {
-        const r2Res = await r2Service.saveFileToR2(req.user.id, workspaceId, cleanPath, "");
+        const r2Res = await r2Service.saveFileToR2(ownerId, workspaceId, cleanPath, "");
         if (r2Res) {
           r2Key = r2Res.key;
           size = r2Res.size;
@@ -47,7 +55,7 @@ export async function createNode(req, res) {
       }
     } else if (type === "folder") {
       try {
-        const r2Res = await r2Service.createFolderInR2(req.user.id, workspaceId, cleanPath);
+        const r2Res = await r2Service.createFolderInR2(ownerId, workspaceId, cleanPath);
         if (r2Res) {
           r2Key = r2Res.key;
         }
@@ -70,11 +78,12 @@ export async function createNode(req, res) {
     );
 
     if (type === "file") {
-      fsService.createFile(req.user.id, workspaceId, cleanPath);
+      fsService.createFile(ownerId, workspaceId, cleanPath);
     } else {
-      fsService.createFolder(req.user.id, workspaceId, cleanPath);
+      fsService.createFolder(ownerId, workspaceId, cleanPath);
     }
 
+    broadcastToWorkspace(workspaceId, { type: "file:tree-changed", path: cleanPath, userId: String(req.user.id) });
     res.json({ success: true, path: cleanPath });
   } catch (err) {
     console.error("CREATE NODE ERROR:", err);
@@ -91,6 +100,12 @@ export async function readFile(req, res) {
       return res.status(400).json({ error: "workspaceId and path are required" });
     }
 
+    const access = await getAuthorizedWorkspace(workspaceId, req.user.id);
+    if (!access) {
+      return res.status(403).json({ error: "Access denied for this workspace" });
+    }
+    const ownerId = access.ownerId;
+
     const cleanPath = normalizePath(path);
     const wsQuery = buildWsQuery(workspaceId);
 
@@ -100,16 +115,16 @@ export async function readFile(req, res) {
     }
 
     // 1. Try local filesystem
-    let content = fsService.readFile(req.user.id, workspaceId, cleanPath);
+    let content = fsService.readFile(ownerId, workspaceId, cleanPath);
 
     // 2. Fallback to Cloudflare R2 if local disk doesn't have it
     if (!content) {
       try {
-        const r2Content = await r2Service.readFileFromR2(req.user.id, workspaceId, cleanPath);
+        const r2Content = await r2Service.readFileFromR2(ownerId, workspaceId, cleanPath);
         if (r2Content !== null && r2Content !== undefined) {
           content = r2Content;
           try {
-            fsService.saveFile(req.user.id, workspaceId, cleanPath, content);
+            fsService.saveFile(ownerId, workspaceId, cleanPath, content);
           } catch {}
         }
       } catch (r2Err) {
@@ -121,7 +136,7 @@ export async function readFile(req, res) {
     if ((content === "" || content === null || content === undefined) && node.content) {
       content = node.content;
       try {
-        fsService.saveFile(req.user.id, workspaceId, cleanPath, content);
+        fsService.saveFile(ownerId, workspaceId, cleanPath, content);
       } catch {}
     }
 
@@ -141,6 +156,12 @@ export async function saveFile(req, res) {
       return res.status(400).json({ error: "workspaceId and path are required" });
     }
 
+    const access = await getAuthorizedWorkspace(workspaceId, req.user.id, { requireWrite: true });
+    if (!access) {
+      return res.status(403).json({ error: "Write access denied for this workspace" });
+    }
+    const ownerId = access.ownerId;
+
     const cleanPath = normalizePath(path);
     const wsQuery = buildWsQuery(workspaceId);
 
@@ -148,7 +169,7 @@ export async function saveFile(req, res) {
     let r2Key = undefined;
     let size = Buffer.byteLength(content || "", "utf8");
     try {
-      const r2Res = await r2Service.saveFileToR2(req.user.id, workspaceId, cleanPath, content || "");
+      const r2Res = await r2Service.saveFileToR2(ownerId, workspaceId, cleanPath, content || "");
       if (r2Res) {
         r2Key = r2Res.key;
         size = r2Res.size;
@@ -172,8 +193,9 @@ export async function saveFile(req, res) {
     );
 
     // 3. Save to local disk
-    fsService.saveFile(req.user.id, workspaceId, cleanPath, content || "");
+    fsService.saveFile(ownerId, workspaceId, cleanPath, content || "");
 
+    broadcastToWorkspace(workspaceId, { type: "file:updated", path: cleanPath, userId: String(req.user.id) });
     res.json({ success: true, r2Key, size });
   } catch (err) {
     console.error("SAVE FILE ERROR:", err);
@@ -185,6 +207,12 @@ export async function saveFile(req, res) {
 export async function renameNode(req, res) {
   try {
     const { workspaceId, oldPath, newPath } = req.body;
+
+    const access = await getAuthorizedWorkspace(workspaceId, req.user.id, { requireWrite: true });
+    if (!access) {
+      return res.status(403).json({ error: "Write access denied for this workspace" });
+    }
+    const ownerId = access.ownerId;
 
     const cleanOld = oldPath.replace(/^[\\\/]+/, "");
     const cleanNew = newPath.replace(/^[\\\/]+/, "");
@@ -201,14 +229,15 @@ export async function renameNode(req, res) {
       await FileNode.updateOne({ _id: node._id }, { path: updatedPath });
     }
 
-    fsService.renameNode(req.user.id, workspaceId, cleanOld, cleanNew);
+    fsService.renameNode(ownerId, workspaceId, cleanOld, cleanNew);
 
     try {
-      await r2Service.renameFileOrFolderInR2(req.user.id, workspaceId, cleanOld, cleanNew);
+      await r2Service.renameFileOrFolderInR2(ownerId, workspaceId, cleanOld, cleanNew);
     } catch (r2Err) {
       console.warn("R2 rename warning:", r2Err.message);
     }
 
+    broadcastToWorkspace(workspaceId, { type: "file:tree-changed", userId: String(req.user.id) });
     res.json({ success: true });
   } catch (err) {
     console.error("RENAME ERROR:", err);
