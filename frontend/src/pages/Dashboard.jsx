@@ -24,7 +24,6 @@ import { Sparkles } from "lucide-react";
 import DashboardBackground from "../components/DashboardBackground";
 import DashboardSidebar from "../components/dashboard/DashboardSidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
-import AnnouncementTicker from "../components/dashboard/AnnouncementTicker";
 import {
   getMyInvitations,
   acceptInvitation,
@@ -1085,9 +1084,6 @@ export default function Dashboard() {
           createInputRef={createInputRef}
           />
         )}
-
-        {/* Platform Announcement Ticker */}
-        <AnnouncementTicker userPlan={user?.plan} />
 
         {/* Pending Workspace Invitations */}
         {invitations.length > 0 && (

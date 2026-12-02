@@ -8,7 +8,6 @@ import { applyThemeExtension, getActiveThemeExtension } from "./utils/themeRegis
 
 // Lazy-loaded non-critical UI & secondary routes for instant first paint
 const VocoAssistant = lazy(() => import("./components/mascot/VocoAssistant"));
-const CustomCursor = lazy(() => import("./components/common/CustomCursor"));
 const Documentation = lazy(() => import("./pages/Documentation"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Workspace = lazy(() => import("./pages/Workspace"));
@@ -180,7 +179,6 @@ function AppExtras({ mountExtras }) {
 
   return (
     <Suspense fallback={null}>
-      <CustomCursor />
       <VocoAssistant />
     </Suspense>
   );

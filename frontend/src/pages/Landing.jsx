@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { BACKEND_URL } from "../config/apiConfig";
 import VocodeLogo from "../components/common/VocodeLogo";
 import PricingSection from "../components/billing/PricingSection";
+import AnnouncementTicker from "../components/dashboard/AnnouncementTicker";
 const AuthPopupModal = lazy(() => import("../auth/AuthPopupModal"));
 import {
   Rocket,
@@ -55,7 +56,7 @@ import "../styles/landing.css";
 export default function Landing() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { accessToken } = useAuth();
+  const { accessToken, user } = useAuth();
 
   // Always dark theme across the project
   const [theme] = useState("dark");
@@ -553,6 +554,10 @@ export default function Landing() {
             <span>VOCODEAI • VOICE-FIRST INTELLIGENCE</span>
           </div>
         </div>
+      </div>
+
+      <div className="vocode-landing-ticker-wrap">
+        <AnnouncementTicker userPlan={user?.plan || "free"} />
       </div>
 
       <div className="pagani-viewport">

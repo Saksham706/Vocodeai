@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Megaphone } from "lucide-react";
 import api from "../../utils/api";
 import { getWsUrl } from "../../config/apiConfig";
+import "../../styles/AnnouncementTicker.css";
 
 const TYPE_ACCENTS = {
   info:    { border: "rgba(59, 130, 246, 0.35)", bg: "rgba(59, 130, 246, 0.08)",  text: "#93c5fd", pill: "#3b82f6" },

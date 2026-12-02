@@ -155,6 +155,20 @@ const DOCS_TOPICS = [
     ],
   },
   {
+    id: "runtime-versions",
+    label: "Runtime & Version Manager (mise)",
+    category: "INFRASTRUCTURE",
+    icon: Layers,
+    badge: "mise + SDKMAN!",
+    readTime: "4 min read",
+    subheadings: [
+      { id: "mise-overview", label: "What is mise in VocodeAI?" },
+      { id: "change-version-ai", label: "Change Versions via Voco & AI Assistant" },
+      { id: "change-version-cli", label: "Change Versions via Terminal (CLI)" },
+      { id: "api-runtime-example", label: "REST API & Code Examples" },
+    ],
+  },
+  {
     id: "api-reference",
     label: "Code & API Reference",
     category: "DEVELOPER REFERENCE",
@@ -461,9 +475,9 @@ export default function Documentation() {
             <h1 className="docs-h1">{currentTopic.label}</h1>
             <div className="docs-meta-bar">
               <span className="meta-badge">{currentTopic.badge}</span>
-              <span className="meta-dot">â€¢</span>
+              <span className="meta-dot">&bull;</span>
               <span>{currentTopic.readTime}</span>
-              <span className="meta-dot">â€¢</span>
+              <span className="meta-dot">&bull;</span>
               <span>Zero Local Dependencies</span>
             </div>
           </div>
@@ -897,6 +911,182 @@ export default function Documentation() {
             </div>
           )}
 
+          {/* TOPIC 7B: RUNTIME & VERSION MANAGER (MISE) */}
+          {activeTopicId === "runtime-versions" && (
+            <div className="docs-topic-body animate-fade-in">
+              <p className="docs-lead-text">
+                Switch Node.js, Python, Go, and Java versions per workspace in seconds using <strong>mise</strong> and <strong>SDKMAN!</strong>—either by asking Voco/AI Assistant or running CLI commands directly.
+              </p>
+
+              <div className="docs-subheading-anchor" id="mise-overview">
+                <h2 className="docs-h2">What is mise in VocodeAI?</h2>
+                <p className="docs-paragraph">
+                  Every VocodeAI cloud workspace container comes preloaded with <strong>mise</strong> (polyglot version manager for Node.js, Python, Go, Rust, etc.) and <strong>SDKMAN!</strong> (for Java/JDK versions). Installed runtimes are stored in <code>/usr/local/mise</code> and automatically persisted to your workspace configuration.
+                </p>
+
+                <div className="docs-callout tip">
+                  <Info size={18} />
+                  <div>
+                    <strong>Instant Terminal Sync:</strong> Whenever you switch a language version via Voco or the AI Assistant, your active terminal automatically restarts so <code>node -v</code>, <code>python3 --version</code>, or <code>java -version</code> reflects the new version right away.
+                  </div>
+                </div>
+              </div>
+
+              <div className="docs-subheading-anchor" id="change-version-ai">
+                <h2 className="docs-h2">Change Versions via Voco &amp; AI Assistant</h2>
+                <p className="docs-paragraph">
+                  You don&apos;t need to memorize CLI flags—both <strong>Voco Voice AI</strong> and the <strong>VocodeAI Assistant</strong> support natural-language version switching:
+                </p>
+
+                <div className="docs-table-wrapper">
+                  <table className="docs-table">
+                    <thead>
+                      <tr>
+                        <th>Language / Tool</th>
+                        <th>Voice or AI Assistant Prompt</th>
+                        <th>Installed Runtime</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Node.js</strong></td>
+                        <td><code>&quot;Install node 17&quot;</code> or <code>&quot;Switch node version to 18&quot;</code></td>
+                        <td><code>node@17</code> / <code>node@18</code> via <code>mise</code></td>
+                      </tr>
+                      <tr>
+                        <td><strong>Python</strong></td>
+                        <td><code>&quot;Change python to 3.11&quot;</code> or <code>&quot;Install python 3.12&quot;</code></td>
+                        <td><code>python@3.11</code> / <code>python@3.12</code> via <code>mise</code></td>
+                      </tr>
+                      <tr>
+                        <td><strong>Java (JDK)</strong></td>
+                        <td><code>&quot;Use java 21&quot;</code> or <code>&quot;Switch java version to 17&quot;</code></td>
+                        <td>Temurin JDK <code>21</code> / <code>17</code> via <code>SDKMAN!</code></td>
+                      </tr>
+                      <tr>
+                        <td><strong>Go</strong></td>
+                        <td><code>&quot;Install go 1.22&quot;</code> or <code>&quot;Set go version to 1.21&quot;</code></td>
+                        <td><code>go@1.22</code> / <code>go@1.21</code> via <code>mise</code></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="docs-subheading-anchor" id="change-version-cli">
+                <h2 className="docs-h2">Change Versions via Terminal (CLI)</h2>
+                <p className="docs-paragraph">
+                  Prefer the terminal? Run <code>mise</code> or <code>sdk</code> directly inside your workspace bash terminal:
+                </p>
+
+                <div className="docs-code-container">
+                  <div className="code-top-header">
+                    <div className="code-title-group">
+                      <span className="code-method-badge post">BASH</span>
+                      <span className="code-endpoint">mise &amp; SDKMAN! CLI Examples</span>
+                    </div>
+                    <button
+                      className="code-copy-btn"
+                      onClick={() =>
+                        handleCopyCode(
+                          "mise-cli",
+                          `# 1. Switch Node.js to v17 globally in this container\nmise use -g node@17\nmise reshim\nnode -v   # v17.9.1\n\n# 2. Switch Python to 3.11\nmise use -g python@3.11\npython3 --version\n\n# 3. Switch Go to 1.22\nmise use -g go@1.22\ngo version\n\n# 4. List all installed mise runtimes\nmise ls\n\n# 5. Switch Java JDK version via SDKMAN!\nsdk install java 21.0.5-tem\nsdk default java 21.0.5-tem\njava -version`
+                        )
+                      }
+                    >
+                      {copiedId === "mise-cli" ? (
+                        <>
+                          <Check size={14} className="copied-check" />
+                          <span>Copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={14} />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <pre className="docs-pre-code">
+                    <code>{`# 1. Switch Node.js to v17 globally in this container
+mise use -g node@17
+mise reshim
+node -v   # v17.9.1
+
+# 2. Switch Python to 3.11
+mise use -g python@3.11
+python3 --version
+
+# 3. Switch Go to 1.22
+mise use -g go@1.22
+go version
+
+# 4. List all installed mise runtimes
+mise ls
+
+# 5. Switch Java JDK version via SDKMAN!
+sdk install java 21.0.5-tem
+sdk default java 21.0.5-tem
+java -version`}</code>
+                  </pre>
+                </div>
+              </div>
+
+              <div className="docs-subheading-anchor" id="api-runtime-example">
+                <h2 className="docs-h2">REST API &amp; Code Examples</h2>
+                <p className="docs-paragraph">
+                  You can also install or switch a workspace runtime programmatically using the VocodeAI Runtimes API:
+                </p>
+
+                <div className="docs-code-container">
+                  <div className="code-top-header">
+                    <div className="code-title-group">
+                      <span className="code-method-badge post">POST</span>
+                      <span className="code-endpoint">/api/runtimes/:workspaceId/install</span>
+                    </div>
+                    <button
+                      className="code-copy-btn"
+                      onClick={() =>
+                        handleCopyCode(
+                          "runtime-api",
+                          `const res = await fetch("https://api.vocode.ai/api/runtimes/6ae2e83a3e419acbb9a26a49/install", {\n  method: "POST",\n  headers: {\n    "Content-Type": "application/json",\n    Authorization: \`Bearer \${token}\`\n  },\n  body: JSON.stringify({\n    tool: "node",\n    version: "17"\n  })\n});\n\nconst data = await res.json();\nconsole.log(data.runtimes, data.output);`
+                        )
+                      }
+                    >
+                      {copiedId === "runtime-api" ? (
+                        <>
+                          <Check size={14} className="copied-check" />
+                          <span>Copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={14} />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <pre className="docs-pre-code">
+                    <code>{`const res = await fetch("https://api.vocode.ai/api/runtimes/6ae2e83a3e419acbb9a26a49/install", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: \`Bearer \${token}\`
+  },
+  body: JSON.stringify({
+    tool: "node",
+    version: "17"
+  })
+});
+
+const data = await res.json();
+console.log(data.runtimes, data.output);`}</code>
+                  </pre>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* TOPIC 8: CODE & API REFERENCE */}
           {activeTopicId === "api-reference" && (
             <div className="docs-topic-body animate-fade-in">
@@ -1304,7 +1494,7 @@ curl -X POST https://api.vocode.ai/api/ai \\
                     className={`toc-link-item ${activeSubheadingId === sub.id ? "active" : ""}`}
                     onClick={() => handleScrollToSubheading(sub.id)}
                   >
-                    <span className="toc-bullet">â€¢</span>
+                    <span className="toc-bullet">&bull;</span>
                     <span>{sub.label}</span>
                   </button>
                 ))
