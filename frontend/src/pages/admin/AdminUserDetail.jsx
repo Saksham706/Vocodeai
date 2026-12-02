@@ -30,6 +30,8 @@ export default function AdminUserDetail() {
   const todayKey = new Date().toISOString().slice(0, 10);
   const aiToday = data.aiDailyUsage?.date === todayKey ? data.aiDailyUsage.count : 0;
   const vocaToday = data.vocaDailyUsage?.date === todayKey ? data.vocaDailyUsage.count : 0;
+  const aiLimit = data.plan === "ultra" ? 750 : data.plan === "pro" ? 250 : 50;
+  const aiPct = Math.min(100, Math.round((aiToday / aiLimit) * 100));
 
   return (
     <>
@@ -115,6 +117,21 @@ export default function AdminUserDetail() {
                 Plan expires: {data.planExpiresAt ? new Date(data.planExpiresAt).toLocaleDateString("en-IN") : "—"}
               </div>
             )}
+            <div style={{ marginTop: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 6 }}>
+                <span className="fw-600">Daily AI Quota Consumption</span>
+                <span className="text-muted">{aiToday} / {aiLimit} ({aiPct}%)</span>
+              </div>
+              <div className="admin-progress-track">
+                <div
+                  className="admin-progress-fill"
+                  style={{
+                    width: `${aiPct}%`,
+                    background: aiPct >= 90 ? "var(--admin-red)" : "var(--admin-accent)",
+                  }}
+                />
+              </div>
+            </div>
           </div>
         </div>
 

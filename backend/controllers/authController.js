@@ -5,43 +5,216 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import axios from "axios";
 import User from "../models/User.js";
+import PendingSignup from "../models/PendingSignup.js";
 import Workspace from "../models/Workspace.js";
 import { getWorkspacesRoot } from "../config/paths.js";
 import { generateAccessToken, generateRefreshToken } from "../utils/token.js";
 import { generateOTP, hashOTP } from "../utils/otp.js";
 import { sendEmail } from "../utils/sendEmail.js";
-import { buildPasswordResetEmailHtml } from "../utils/emailTemplates.js";
+import {
+  buildPasswordResetEmailHtml,
+  buildSignupOtpEmailHtml,
+} from "../utils/emailTemplates.js";
 import { updateGitCredentialsForUser } from "../sandbox/containerManager.js";
 import { getPlanConfig, getEffectivePlanId } from "../config/plans.js";
+
+function getEmailLogoAttachment() {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const localLogoPath = path.resolve(__dirname, "../assets/vcode.png");
+  const hasLocalLogo = fs.existsSync(localLogoPath);
+  const logoUrl = hasLocalLogo
+    ? "cid:vocodeai-logo"
+    : "https://vocodeai.com/vcode.png";
+  const attachments = hasLocalLogo
+    ? [
+        {
+          filename: "vcode.png",
+          path: localLogoPath,
+          cid: "vocodeai-logo",
+          contentDisposition: "inline",
+        },
+      ]
+    : [];
+  return { logoUrl, attachments };
+}
 
 export async function signup(req, res) {
   try {
     const { firstName, lastName, phone, email, password } = req.body;
+    const normalizedEmail = String(email || "").trim().toLowerCase();
 
-    if (!firstName || !lastName || !email || !password) {
+    if (!firstName?.trim() || !lastName?.trim() || !normalizedEmail || !password) {
       return res
         .status(400)
         .json({ error: "All required fields must be filled" });
     }
 
-    const exists = await User.findOne({ email });
+    if (String(password).length < 8) {
+      return res
+        .status(400)
+        .json({ error: "Password must be at least 8 characters long" });
+    }
+
+    const escapedEmail = normalizedEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const exists = await User.findOne({
+      email: { $regex: new RegExp(`^${escapedEmail}$`, "i") },
+    });
     if (exists) {
       return res.status(409).json({ error: "Email already registered" });
     }
 
+    const otp = generateOTP();
+    const otpHash = hashOTP(otp);
     const passwordHash = await bcrypt.hash(password, 12);
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
-    await User.create({
-      firstName,
-      lastName,
-      phone,
-      email,
-      passwordHash,
+    await PendingSignup.findOneAndUpdate(
+      { email: normalizedEmail },
+      {
+        email: normalizedEmail,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        phone: String(phone || "").trim(),
+        passwordHash,
+        otpHash,
+        expiresAt,
+      },
+      { upsert: true, new: true }
+    );
+
+    const { logoUrl, attachments } = getEmailLogoAttachment();
+    const html = buildSignupOtpEmailHtml({
+      firstName: firstName.trim(),
+      otp,
+      logoUrl,
     });
+    const text = `Hi ${firstName.trim()},\n\nYour VocodeAI email verification code is: ${otp}\n\nThis code expires in 10 minutes. Enter it to finish creating your account.\n\n- VocodeAI Security`;
 
-    res.json({ message: "Account created successfully" });
+    try {
+      await sendEmail(
+        normalizedEmail,
+        "VocodeAI — Verify Your Email Address",
+        html,
+        text,
+        attachments
+      );
+    } catch (mailErr) {
+      console.error("Signup OTP email failed:", mailErr.message);
+      return res.status(500).json({
+        error: "Failed to send verification OTP email. Check SMTP settings.",
+      });
+    }
+
+    res.json({
+      requiresOtp: true,
+      email: normalizedEmail,
+      message: "Verification OTP sent to your email",
+    });
   } catch (err) {
     res.status(500).json({ error: "Signup failed: " + err.message });
+  }
+}
+
+export async function verifySignupOtp(req, res) {
+  try {
+    const { email, otp } = req.body;
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    const cleanOtp = String(otp || "").trim();
+
+    if (!normalizedEmail || !cleanOtp) {
+      return res.status(400).json({ error: "Email and OTP are required" });
+    }
+
+    const escapedEmail = normalizedEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const exists = await User.findOne({
+      email: { $regex: new RegExp(`^${escapedEmail}$`, "i") },
+    });
+    if (exists) {
+      await PendingSignup.deleteOne({ email: normalizedEmail });
+      return res.status(409).json({ error: "Email already registered" });
+    }
+
+    const pending = await PendingSignup.findOne({ email: normalizedEmail });
+    if (!pending) {
+      return res.status(400).json({
+        error: "No pending signup found. Please submit your details again.",
+      });
+    }
+
+    if (pending.expiresAt.getTime() < Date.now()) {
+      await PendingSignup.deleteOne({ _id: pending._id });
+      return res.status(400).json({
+        error: "Verification OTP expired. Please request a new code.",
+      });
+    }
+
+    if (hashOTP(cleanOtp) !== pending.otpHash) {
+      return res.status(400).json({ error: "Invalid verification OTP" });
+    }
+
+    await User.create({
+      firstName: pending.firstName,
+      lastName: pending.lastName,
+      phone: pending.phone,
+      email: pending.email,
+      passwordHash: pending.passwordHash,
+      isVerified: true,
+    });
+
+    await PendingSignup.deleteOne({ _id: pending._id });
+
+    res.json({ message: "Email verified and account created successfully" });
+  } catch (err) {
+    res.status(500).json({ error: "Verification failed: " + err.message });
+  }
+}
+
+export async function resendSignupOtp(req, res) {
+  try {
+    const { email } = req.body;
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    if (!normalizedEmail) {
+      return res.status(400).json({ error: "Email is required" });
+    }
+
+    const pending = await PendingSignup.findOne({ email: normalizedEmail });
+    if (!pending) {
+      return res.status(400).json({
+        error: "No pending signup found. Please fill out the signup form again.",
+      });
+    }
+
+    const otp = generateOTP();
+    pending.otpHash = hashOTP(otp);
+    pending.expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    await pending.save();
+
+    const { logoUrl, attachments } = getEmailLogoAttachment();
+    const html = buildSignupOtpEmailHtml({
+      firstName: pending.firstName,
+      otp,
+      logoUrl,
+    });
+    const text = `Hi ${pending.firstName},\n\nYour new VocodeAI email verification code is: ${otp}\n\nThis code expires in 10 minutes.\n\n- VocodeAI Security`;
+
+    try {
+      await sendEmail(
+        normalizedEmail,
+        "VocodeAI — Verify Your Email Address",
+        html,
+        text,
+        attachments
+      );
+    } catch (mailErr) {
+      console.error("Resend signup OTP email failed:", mailErr.message);
+      return res.status(500).json({
+        error: "Failed to resend verification OTP email. Check SMTP settings.",
+      });
+    }
+
+    res.json({ message: "A new verification OTP has been sent to your email" });
+  } catch (err) {
+    res.status(500).json({ error: "Resend failed: " + err.message });
   }
 }
 

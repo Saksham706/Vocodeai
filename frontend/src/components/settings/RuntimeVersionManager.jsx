@@ -3,6 +3,8 @@ import { Cpu, Download, Check, RefreshCw, Terminal } from "lucide-react";
 import {
   getWorkspaceRuntimes,
   installWorkspaceRuntime,
+  getWorkspacePythonPackages,
+  installWorkspacePythonPackages,
 } from "../../services/runtimeApi";
 
 const PRESETS = [
@@ -38,6 +40,9 @@ export default function RuntimeVersionManager({ workspaceId }) {
   const [installingKey, setInstallingKey] = useState(null);
   const [customTool, setCustomTool] = useState("");
   const [customVersion, setCustomVersion] = useState("");
+  const [pythonPkgInput, setPythonPkgInput] = useState("");
+  const [pythonReqs, setPythonReqs] = useState([]);
+  const [installingPip, setInstallingPip] = useState(false);
   const [statusMsg, setStatusMsg] = useState(null);
 
   const loadRuntimes = useCallback(async () => {
@@ -46,6 +51,10 @@ export default function RuntimeVersionManager({ workspaceId }) {
       const data = await getWorkspaceRuntimes(workspaceId);
       if (data.runtimes) setRuntimes(data.runtimes);
       if (data.detected) setDetected(data.detected);
+    } catch {}
+    try {
+      const pyData = await getWorkspacePythonPackages(workspaceId);
+      if (Array.isArray(pyData.requirements)) setPythonReqs(pyData.requirements);
     } catch {}
   }, [workspaceId]);
 
@@ -253,6 +262,93 @@ export default function RuntimeVersionManager({ workspaceId }) {
           <Download size={13} />
           <span>Install Custom</span>
         </button>
+      </div>
+
+      {/* Dynamic Python Package Installer (pip3 + requirements.txt) */}
+      <div
+        style={{
+          marginTop: 12,
+          paddingTop: 12,
+          borderTop: "1px solid rgba(255, 255, 255, 0.07)",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 8,
+            alignItems: "center",
+          }}
+        >
+          <Terminal size={14} color="#2dd4bf" />
+          <input
+            type="text"
+            className="setting-text-input"
+            placeholder="Python packages (e.g. opencv-python-headless scikit-learn mahotas joblib)"
+            value={pythonPkgInput}
+            onChange={(e) => setPythonPkgInput(e.target.value)}
+            style={{ flex: "1 1 240px", minWidth: 180 }}
+          />
+          <button
+            type="button"
+            className="settings-reset-btn"
+            disabled={!pythonPkgInput.trim() || installingPip}
+            onClick={async () => {
+              const raw = pythonPkgInput.trim();
+              if (!raw || installingPip) return;
+              setInstallingPip(true);
+              setStatusMsg({ type: "info", text: `Installing Python package(s): ${raw}...` });
+              try {
+                const res = await installWorkspacePythonPackages(workspaceId, {
+                  packages: raw,
+                  saveToRequirements: true,
+                });
+                setPythonPkgInput("");
+                setStatusMsg({
+                  type: "success",
+                  text: `Installed ${(res.packages || []).join(", ")} and saved to requirements.txt.`,
+                });
+                loadRuntimes();
+              } catch (err) {
+                setStatusMsg({
+                  type: "error",
+                  text: err?.response?.data?.error || err?.response?.data?.output || "Failed to install Python packages.",
+                });
+              } finally {
+                setInstallingPip(false);
+              }
+            }}
+            style={{
+              background: "linear-gradient(135deg, #2563eb, #0d9488)",
+              color: "#fff",
+              border: "none",
+            }}
+          >
+            <Download size={13} />
+            <span>{installingPip ? "Installing..." : "Install pip Package(s)"}</span>
+          </button>
+        </div>
+        {pythonReqs.length > 0 && (
+          <div style={{ marginTop: 8, fontSize: 11.5, color: "#94a3b8", display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+            <span>requirements.txt:</span>
+            {pythonReqs.map((req) => (
+              <span
+                key={req}
+                style={{
+                  padding: "2px 8px",
+                  borderRadius: 999,
+                  background: "rgba(45, 212, 191, 0.12)",
+                  border: "1px solid rgba(45, 212, 191, 0.25)",
+                  color: "#5eead4",
+                  fontFamily: "var(--ide-font-mono)",
+                  fontSize: 11,
+                }}
+              >
+                {req}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

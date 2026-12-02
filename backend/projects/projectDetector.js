@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { detectMissingPythonImports } from "../services/pythonPackageService.js";
 
 /**
  * Recursively find a file matching relative candidate paths within a workspace
@@ -281,10 +282,20 @@ export function detectProject(workspacePath) {
       } catch {}
     }
 
+    const missingThirdParty = detectMissingPythonImports(workspacePath);
+    const buildPipPrefix = () => {
+      const steps = [];
+      if (hasReqs) steps.push("pip3 install --no-cache-dir -r requirements.txt");
+      if (missingThirdParty.length > 0) {
+        steps.push(`pip3 install --no-cache-dir ${missingThirdParty.join(" ")}`);
+      }
+      return steps.length > 0 ? `${steps.join(" && ")} && ` : "";
+    };
+    const pipPrefix = buildPipPrefix();
+
     // 6a. Streamlit (AI / Data Apps)
     if (reqsContent.includes("streamlit") || pythonImports.includes("import streamlit")) {
       const entry = pyFiles.find((f) => ["app.py", "main.py", "dashboard.py"].includes(f)) || pyFiles[0];
-      const pipPrefix = hasReqs ? "pip3 install -r requirements.txt && " : "";
       return {
         type: "streamlit",
         command: `${pipPrefix}streamlit run "${entry}" --server.port 8501 --server.address 0.0.0.0`,
@@ -296,7 +307,6 @@ export function detectProject(workspacePath) {
     // 6b. Gradio (AI Demos)
     if (reqsContent.includes("gradio") || pythonImports.includes("import gradio")) {
       const entry = pyFiles.find((f) => ["app.py", "main.py"].includes(f)) || pyFiles[0];
-      const pipPrefix = hasReqs ? "pip3 install -r requirements.txt && " : "";
       return {
         type: "gradio",
         command: `${pipPrefix}python3 "${entry}"`,
@@ -310,7 +320,6 @@ export function detectProject(workspacePath) {
       const entry = pyFiles.find((f) => ["main.py", "app.py", "server.py"].includes(f)) || pyFiles[0];
       const modName = entry.replace(".py", "");
       const detectedPort = detectPortFromDir(workspacePath, 8000);
-      const pipPrefix = hasReqs ? "pip3 install -r requirements.txt && " : "";
       return {
         type: "fastapi",
         command: `${pipPrefix}uvicorn ${modName}:app --host 0.0.0.0 --port ${detectedPort} --reload`,
@@ -323,7 +332,6 @@ export function detectProject(workspacePath) {
     if (reqsContent.includes("flask") || pythonImports.includes("from flask") || pythonImports.includes("import flask")) {
       const entry = pyFiles.find((f) => ["app.py", "main.py", "wsgi.py", "server.py", "run.py"].includes(f)) || pyFiles[0];
       const detectedPort = detectPortFromDir(workspacePath, 5000);
-      const pipPrefix = hasReqs ? "pip3 install -r requirements.txt && " : "";
       return {
         type: "flask",
         command: `${pipPrefix}python3 "${entry}"`,
@@ -335,7 +343,6 @@ export function detectProject(workspacePath) {
     // 6e. Django
     if (reqsContent.includes("django") || files.includes("manage.py")) {
       const detectedPort = detectPortFromDir(workspacePath, 8000);
-      const pipPrefix = hasReqs ? "pip3 install -r requirements.txt && " : "";
       return {
         type: "django",
         command: `${pipPrefix}python3 manage.py runserver 0.0.0.0:${detectedPort}`,
@@ -351,7 +358,6 @@ export function detectProject(workspacePath) {
 
     const isAi = reqsContent.includes("openai") || reqsContent.includes("google-genai") || reqsContent.includes("langchain") || reqsContent.includes("torch") || reqsContent.includes("transformers");
 
-    const pipPrefix = hasReqs ? "pip3 install -r requirements.txt && " : "";
     return {
       type: isAi ? "ai-python" : "python",
       command: `${pipPrefix}python3 "${entry}"`,

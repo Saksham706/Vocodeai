@@ -944,6 +944,26 @@
     font-size: 12.5px;
     line-height: 1.5;
     box-sizing: border-box;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .ai-chat-bubble *,
+  .bubble-text,
+  .ai-code-pre,
+  .terminal-card-cmd,
+  .ai-chat-input-field {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .bubble-header,
+  .ai-code-block-bar,
+  .ai-code-copy-btn,
+  .ai-code-run-terminal-btn,
+  .terminal-card-run-btn {
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   .ai-chat-bubble.user {

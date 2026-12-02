@@ -1,6 +1,10 @@
 import { getOrCreateContainer } from "./containerManager.js";
 import { touchContainer } from "./containerRegistry.js";
 import { hydrateWorkspace } from "../services/hydrateWorkspace.js";
+import {
+  extractMissingModulesFromOutput,
+  installPythonPackages,
+} from "../services/pythonPackageService.js";
 import { exec as localExec } from "child_process";
 
 function getContainerKey(userId, workspaceId) {
@@ -13,6 +17,7 @@ export async function execInWorkspace({
   workspacePath,
   command,
   detach = false,
+  skipAutoPip = false,
 }) {
   try {
     /* ========================================= */
@@ -76,9 +81,41 @@ export async function execInWorkspace({
       });
 
       stream.on("end", async () => {
+        const trimmed = output.trim();
+        if (!skipAutoPip) {
+          const missingPkgs = extractMissingModulesFromOutput(trimmed);
+          if (missingPkgs.length > 0) {
+            try {
+              const installRes = await installPythonPackages({
+                userId,
+                workspaceId,
+                workspacePath,
+                packages: missingPkgs,
+                saveToRequirements: true,
+              });
+              if (installRes.success) {
+                const retryRes = await execInWorkspace({
+                  userId,
+                  workspaceId,
+                  workspacePath,
+                  command,
+                  detach: false,
+                  skipAutoPip: true,
+                });
+                const prefix = `[VocodeAI] Auto-installed missing Python package(s): ${missingPkgs.join(", ")} (saved to requirements.txt)\n`;
+                return resolve({
+                  ...retryRes,
+                  output: prefix + (retryRes.output || ""),
+                });
+              }
+            } catch (autoErr) {
+              console.warn("Auto-pip install failed:", autoErr.message);
+            }
+          }
+        }
         resolve({
           success: true,
-          output: output.trim(),
+          output: trimmed,
         });
       });
 

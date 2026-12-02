@@ -1,4 +1,11 @@
+import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
 import IORedis from "ioredis";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.join(__dirname, "../.env") });
+dotenv.config();
 
 export const redisOptions = {
   host: process.env.REDIS_HOST || "127.0.0.1",

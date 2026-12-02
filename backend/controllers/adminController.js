@@ -1,3 +1,4 @@
+import os from "os";
 import User from "../models/User.js";
 import Workspace from "../models/Workspace.js";
 import Chat from "../models/Chat.js";
@@ -112,6 +113,34 @@ export async function getOverview(req, res) {
       { $sort: { _id: 1 } },
     ]);
 
+    // Workspaces trend, auth provider breakdown, total chats, active announcements, MRR
+    const [workspaceTrend, totalChats, activeAnnouncements, recentUsers] = await Promise.all([
+      Workspace.aggregate([
+        { $match: trendMatch },
+        {
+          $group: {
+            _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+            count: { $sum: 1 },
+          },
+        },
+        { $sort: { _id: 1 } },
+      ]),
+      Chat.countDocuments(createdFilter),
+      Announcement.countDocuments({ isActive: true }),
+      User.find(createdFilter)
+        .select("firstName lastName email plan isVerified createdAt")
+        .sort({ createdAt: -1 })
+        .limit(5)
+        .lean(),
+    ]);
+
+    const mrrINR =
+      (planMap.pro || 0) * PLANS.pro.priceMonthlyINR +
+      (planMap.ultra || 0) * PLANS.ultra.priceMonthlyINR;
+    const mrrUSD =
+      (planMap.pro || 0) * PLANS.pro.priceMonthlyUSD +
+      (planMap.ultra || 0) * PLANS.ultra.priceMonthlyUSD;
+
     res.json({
       success: true,
       overview: {
@@ -122,13 +151,19 @@ export async function getOverview(req, res) {
         newUsersThisWeek,
         newUsersThisMonth,
         totalWorkspaces,
+        totalChats,
+        activeAnnouncements,
         verifiedUsers,
         suspendedUsers,
         planBreakdown: planMap,
+        mrrINR,
+        mrrUSD,
         aiUsageToday: aiUsageToday[0]?.total || 0,
         vocaUsageToday: vocaUsageToday[0]?.total || 0,
         topAiUsers,
+        recentUsers,
         signupTrend,
+        workspaceTrend,
         serverUptime: Math.floor((Date.now() - serverStartTime) / 1000),
       },
     });
@@ -566,6 +601,25 @@ export async function getAnalytics(req, res) {
       ]),
     ]);
 
+    const [
+      googleUsers,
+      githubUsers,
+      emailUsers,
+      workspaceTypes,
+      syncedWorkspaces,
+      totalWorkspacesCount,
+    ] = await Promise.all([
+      User.countDocuments({ googleId: { $exists: true, $ne: null } }),
+      User.countDocuments({ githubId: { $exists: true, $ne: null } }),
+      User.countDocuments({ passwordHash: { $exists: true, $ne: null } }),
+      Workspace.aggregate([
+        { $group: { _id: { $ifNull: ["$type", "general"] }, count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+      ]),
+      Workspace.countDocuments({ lastSyncedToR2: { $ne: null } }),
+      Workspace.countDocuments(),
+    ]);
+
     res.json({
       success: true,
       analytics: {
@@ -577,6 +631,16 @@ export async function getAnalytics(req, res) {
         topVocaUsersToday,
         usersHitAiLimit,
         planUsageBreakdown,
+        authBreakdown: {
+          google: googleUsers,
+          github: githubUsers,
+          email: emailUsers,
+        },
+        workspaceTypes,
+        r2SyncStats: {
+          synced: syncedWorkspaces,
+          total: totalWorkspacesCount,
+        },
       },
     });
   } catch (err) {
@@ -688,6 +752,14 @@ export async function getSystemHealth(req, res) {
       nodeEnv: process.env.NODE_ENV || "development",
     };
 
+    const mem = process.memoryUsage();
+    const [usersCount, workspacesCount, chatsCount, announcementsCount] = await Promise.all([
+      User.countDocuments(),
+      Workspace.countDocuments(),
+      Chat.countDocuments(),
+      Announcement.countDocuments(),
+    ]);
+
     res.json({
       success: true,
       health: {
@@ -696,7 +768,20 @@ export async function getSystemHealth(req, res) {
         env,
         serverTime: new Date().toISOString(),
         nodeVersion: process.version,
-        memoryMB: Math.round(process.memoryUsage().rss / 1024 / 1024),
+        platform: `${os.type()} ${os.release()} (${os.arch()})`,
+        cpuCount: os.cpus().length,
+        loadAvg: os.loadavg().map((n) => Number(n.toFixed(2))),
+        memoryMB: Math.round(mem.rss / 1024 / 1024),
+        heapUsedMB: Math.round(mem.heapUsed / 1024 / 1024),
+        heapTotalMB: Math.round(mem.heapTotal / 1024 / 1024),
+        systemTotalMemMB: Math.round(os.totalmem() / 1024 / 1024),
+        systemFreeMemMB: Math.round(os.freemem() / 1024 / 1024),
+        collections: {
+          users: usersCount,
+          workspaces: workspacesCount,
+          chats: chatsCount,
+          announcements: announcementsCount,
+        },
       },
     });
   } catch (err) {

@@ -1,7 +1,15 @@
 /**
- * Builds a responsive, dark-themed HTML email for VocodeAI password reset OTPs.
+ * Shared dark-themed HTML email builder for VocodeAI 6-digit OTPs.
  */
-export function buildPasswordResetEmailHtml({ firstName, otp, logoUrl }) {
+function buildOtpEmailHtml({
+  title,
+  heading,
+  introText,
+  footerNote,
+  firstName,
+  otp,
+  logoUrl,
+}) {
   const safeName = (firstName || "Developer").replace(/[<>&"']/g, "");
   const safeOtp = String(otp || "").replace(/[^0-9A-Za-z]/g, "");
   const year = new Date().getFullYear();
@@ -11,7 +19,7 @@ export function buildPasswordResetEmailHtml({ firstName, otp, logoUrl }) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VocodeAI — Password Reset Verification Code</title>
+  <title>${title}</title>
 </head>
 <body style="margin:0;padding:0;background-color:#020B08;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#E2E8F0;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#020B08;padding:36px 16px;">
@@ -37,13 +45,13 @@ export function buildPasswordResetEmailHtml({ firstName, otp, logoUrl }) {
           <tr>
             <td style="padding:32px 32px 28px;">
               <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;font-weight:700;color:#FFFFFF;">
-                Password Reset Verification
+                ${heading}
               </h1>
               <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#9EB6AE;">
                 Hi <strong style="color:#FFFFFF;">${safeName}</strong>,
               </p>
               <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#9EB6AE;">
-                We received a request to reset the password for your <strong style="color:#FFFFFF;">VocodeAI</strong> account. Enter the 6-digit verification code below to complete your password reset:
+                ${introText}
               </p>
 
               <!-- OTP Code Box -->
@@ -64,7 +72,7 @@ export function buildPasswordResetEmailHtml({ firstName, otp, logoUrl }) {
                 This code will expire in <strong style="color:#FFFFFF;">10 minutes</strong> and can only be used once.
               </p>
               <p style="margin:0;font-size:13px;line-height:1.6;color:#6E8A82;">
-                If you did not request a password reset, you can safely ignore this email—your account and cloud workspaces remain secure.
+                ${footerNote}
               </p>
             </td>
           </tr>
@@ -86,4 +94,38 @@ export function buildPasswordResetEmailHtml({ firstName, otp, logoUrl }) {
   </table>
 </body>
 </html>`;
+}
+
+/**
+ * Builds a responsive, dark-themed HTML email for VocodeAI password reset OTPs.
+ */
+export function buildPasswordResetEmailHtml({ firstName, otp, logoUrl }) {
+  return buildOtpEmailHtml({
+    title: "VocodeAI — Password Reset Verification Code",
+    heading: "Password Reset Verification",
+    introText:
+      'We received a request to reset the password for your <strong style="color:#FFFFFF;">VocodeAI</strong> account. Enter the 6-digit verification code below to complete your password reset:',
+    footerNote:
+      "If you did not request a password reset, you can safely ignore this email—your account and cloud workspaces remain secure.",
+    firstName,
+    otp,
+    logoUrl,
+  });
+}
+
+/**
+ * Builds a responsive, dark-themed HTML email for VocodeAI signup email verification OTPs.
+ */
+export function buildSignupOtpEmailHtml({ firstName, otp, logoUrl }) {
+  return buildOtpEmailHtml({
+    title: "VocodeAI — Verify Your Email Address",
+    heading: "Verify Your Email Address",
+    introText:
+      'Welcome to <strong style="color:#FFFFFF;">VocodeAI</strong>! Enter the 6-digit verification code below to verify your email and finish creating your account:',
+    footerNote:
+      "If you did not try to create a VocodeAI account, you can safely ignore this email.",
+    firstName,
+    otp,
+    logoUrl,
+  });
 }

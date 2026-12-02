@@ -3,6 +3,7 @@ import { redisConnection } from "../config/redis.js";
 import { execInWorkspace } from "../sandbox/execService.js";
 import { syncWorkspaceToDB } from "../services/syncService.js";
 
+
 export function startCodeWorker() {
   try {
     const worker = new Worker(

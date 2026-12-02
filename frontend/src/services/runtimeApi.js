@@ -13,3 +13,19 @@ export async function installWorkspaceRuntime(workspaceId, { tool, version, mana
   });
   return res.data;
 }
+
+export async function getWorkspacePythonPackages(workspaceId) {
+  const res = await api.get(`/runtimes/${workspaceId}/python/packages`);
+  return res.data;
+}
+
+export async function installWorkspacePythonPackages(
+  workspaceId,
+  { packages, saveToRequirements = true }
+) {
+  const res = await api.post(`/runtimes/${workspaceId}/python/install`, {
+    packages,
+    saveToRequirements,
+  });
+  return res.data;
+}

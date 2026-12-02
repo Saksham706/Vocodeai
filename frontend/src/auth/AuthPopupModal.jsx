@@ -54,6 +54,9 @@ export default function AuthPopupModal({
   });
   const [agreeTerms, setAgreeTerms] = useState(true);
   const [showSignupPwd, setShowSignupPwd] = useState(false);
+  const [signupStep, setSignupStep] = useState("form"); // "form" | "verify"
+  const [signupOtp, setSignupOtp] = useState("");
+  const [signupResending, setSignupResending] = useState(false);
   const [signupError, setSignupError] = useState("");
   const [signupSuccess, setSignupSuccess] = useState("");
   const [signupLoading, setSignupLoading] = useState(false);
@@ -80,6 +83,8 @@ export default function AuthPopupModal({
       setLoginError(initialError || "");
       setSignupError("");
       setSignupSuccess("");
+      setSignupStep("form");
+      setSignupOtp("");
       setForgotStep("email");
       setForgotOtp("");
       setForgotNewPassword("");
@@ -206,6 +211,14 @@ export default function AuthPopupModal({
         return;
       }
 
+      if (data.requiresOtp) {
+        setSignupSuccess(
+          data.message || "A 6-digit verification code has been sent to your email."
+        );
+        setSignupStep("verify");
+        return;
+      }
+
       // Smoothly flip back to login with email pre-filled
       setLoginEmail(signupForm.email);
       setSignupSuccess("Account created! Flipping to login...");
@@ -216,6 +229,70 @@ export default function AuthPopupModal({
       setSignupError("Server connection failed. Please check your network.");
     } finally {
       setSignupLoading(false);
+    }
+  };
+
+  const handleVerifySignupOtp = async (e) => {
+    e.preventDefault();
+    setSignupError("");
+    setSignupSuccess("");
+
+    if (!signupOtp.trim()) {
+      setSignupError("Please enter the 6-digit verification code sent to your email.");
+      return;
+    }
+
+    setSignupLoading(true);
+    try {
+      const res = await fetch(`${backendUrl}/api/auth/signup/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: signupForm.email.trim(),
+          otp: signupOtp.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setSignupError(data.error || "Invalid or expired OTP. Please try again.");
+        return;
+      }
+
+      setLoginEmail(signupForm.email.trim());
+      setSignupSuccess("Email verified & account created! Flipping to login...");
+      setTimeout(() => {
+        setSignupStep("form");
+        setSignupOtp("");
+        flipTo("login");
+      }, 900);
+    } catch {
+      setSignupError("Server connection failed. Please check your network.");
+    } finally {
+      setSignupLoading(false);
+    }
+  };
+
+  const handleResendSignupOtp = async () => {
+    setSignupError("");
+    setSignupSuccess("");
+    setSignupResending(true);
+    try {
+      const res = await fetch(`${backendUrl}/api/auth/signup/resend`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: signupForm.email.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSignupError(data.error || "Could not resend OTP.");
+        return;
+      }
+      setSignupSuccess(data.message || "A new verification OTP has been sent to your email.");
+    } catch {
+      setSignupError("Server connection failed. Please check your network.");
+    } finally {
+      setSignupResending(false);
     }
   };
 
@@ -632,6 +709,7 @@ export default function AuthPopupModal({
                   </div>
                 )}
 
+                {signupStep === "form" ? (
                 <form onSubmit={handleSignupSubmit} className="auth-form" noValidate>
                   <div className="auth-row-two-col">
                     <div className="auth-field-group">
@@ -769,11 +847,78 @@ export default function AuthPopupModal({
                     disabled={signupLoading}
                   >
                     <span>
-                      {signupLoading ? "Creating your workspace..." : "Create Free Account"}
+                      {signupLoading ? "Sending verification code..." : "Create Free Account"}
                     </span>
                     <ArrowRight size={16} className="btn-arrow" />
                   </button>
                 </form>
+                ) : (
+                <form onSubmit={handleVerifySignupOtp} className="auth-form" noValidate>
+                  <div className="auth-field-group">
+                    <label className="auth-field-label">
+                      Verification Code sent to <strong>{signupForm.email}</strong>
+                    </label>
+                    <div className="auth-input-wrapper">
+                      <KeyRound size={16} className="auth-field-icon" />
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        className="auth-text-input"
+                        placeholder="Enter 6-digit OTP"
+                        value={signupOtp}
+                        onChange={(e) => setSignupOtp(e.target.value)}
+                        required
+                        autoFocus
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="auth-submit-button"
+                    disabled={signupLoading}
+                  >
+                    <span>
+                      {signupLoading ? "Verifying & creating account..." : "Verify & Create Account"}
+                    </span>
+                    <ArrowRight size={16} className="btn-arrow" />
+                  </button>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginTop: 10,
+                      fontSize: 12.5,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="auth-inline-link"
+                      onClick={handleResendSignupOtp}
+                      disabled={signupResending || signupLoading}
+                      style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}
+                    >
+                      {signupResending ? "Resending..." : "Resend OTP"}
+                    </button>
+                    <button
+                      type="button"
+                      className="auth-inline-link"
+                      onClick={() => {
+                        setSignupStep("form");
+                        setSignupOtp("");
+                        setSignupError("");
+                        setSignupSuccess("");
+                      }}
+                      style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}
+                    >
+                      Edit signup details
+                    </button>
+                  </div>
+                </form>
+                )}
 
                 <div className="auth-divider">
                   <span className="auth-divider-line" />

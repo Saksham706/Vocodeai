@@ -2,9 +2,10 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Search, UserCog, UserX, RefreshCw, Trash2,
-  ChevronLeft, ChevronRight, Shield, Users,
+  ChevronLeft, ChevronRight, Users, Download, CheckCircle,
 } from "lucide-react";
 import adminApi from "../../services/adminApi";
+import { exportToCsv } from "../../utils/csvExport";
 
 function PlanBadge({ plan }) {
   return <span className={`badge badge-${plan || "free"}`}>{plan || "free"}</span>;
@@ -75,8 +76,15 @@ export default function AdminUsers() {
   const [loading, setLoading]   = useState(false);
   const [search, setSearch]     = useState("");
   const [planFilter, setPlanFilter] = useState("");
+  const [verifiedFilter, setVerifiedFilter] = useState("");
   const [suspendedFilter, setSuspendedFilter] = useState("");
   const [modal, setModal]       = useState(null); // { type, user }
+  const [toast, setToast]       = useState("");
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(""), 3000);
+  };
 
   const LIMIT = 20;
 
@@ -85,28 +93,56 @@ export default function AdminUsers() {
     try {
       const res = await adminApi.getUsers({
         page, limit: LIMIT, search, plan: planFilter,
+        verified: verifiedFilter,
         suspended: suspendedFilter,
       });
       setUsers(res.users || []);
       setTotal(res.total || 0);
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
-  }, [page, search, planFilter, suspendedFilter]);
+  }, [page, search, planFilter, verifiedFilter, suspendedFilter]);
 
   useEffect(() => { fetchUsers(); }, [fetchUsers]);
 
   const totalPages = Math.ceil(total / LIMIT);
 
-  const action = async (fn) => {
+  const action = async (fn, msg) => {
     await fn();
+    if (msg) showToast(msg);
     fetchUsers();
+  };
+
+  const handleExport = () => {
+    exportToCsv(
+      `vocodeai-users-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        { label: "Name", get: (u) => `${u.firstName || ""} ${u.lastName || ""}`.trim() },
+        { label: "Email", get: (u) => u.email },
+        { label: "Plan", get: (u) => u.plan || "free" },
+        { label: "Workspaces", get: (u) => u.workspaceCount ?? 0 },
+        { label: "AI Today", get: (u) => u.aiDailyUsage?.count ?? 0 },
+        { label: "Voca Today", get: (u) => u.vocaDailyUsage?.count ?? 0 },
+        { label: "Verified", get: (u) => (u.isVerified ? "Yes" : "No") },
+        { label: "Suspended", get: (u) => (u.isSuspended ? "Yes" : "No") },
+        { label: "Admin", get: (u) => (u.isAdmin ? "Yes" : "No") },
+        { label: "Joined", get: (u) => new Date(u.createdAt).toISOString() },
+      ],
+      users
+    );
+    showToast("Exported users CSV");
   };
 
   return (
     <>
       <div className="admin-topbar">
-        <div className="admin-topbar-title">User Management</div>
+        <div className="admin-topbar-title">
+          User Management
+          <span className="admin-topbar-sub">Directory, role permissions, plan overrides &amp; quota resets</span>
+        </div>
         <span className="badge badge-info">{total} total</span>
+        <button className="admin-btn admin-btn-ghost admin-btn-sm" onClick={handleExport} disabled={!users.length}>
+          <Download size={13} /> Export CSV
+        </button>
       </div>
 
       <div className="admin-page">
@@ -128,6 +164,11 @@ export default function AdminUsers() {
               <option value="free">Free</option>
               <option value="pro">Pro</option>
               <option value="ultra">Ultra</option>
+            </select>
+            <select className="admin-select" value={verifiedFilter} onChange={(e) => { setVerifiedFilter(e.target.value); setPage(1); }}>
+              <option value="">All Verification</option>
+              <option value="true">Verified</option>
+              <option value="false">Unverified</option>
             </select>
             <select className="admin-select" value={suspendedFilter} onChange={(e) => { setSuspendedFilter(e.target.value); setPage(1); }}>
               <option value="">All Status</option>
@@ -193,7 +234,7 @@ export default function AdminUsers() {
                           <button
                             className="admin-btn admin-btn-ghost admin-btn-sm"
                             title={u.isSuspended ? "Unsuspend" : "Suspend"}
-                            onClick={() => action(() => adminApi.toggleSuspend(u._id))}
+                            onClick={() => action(() => adminApi.toggleSuspend(u._id), u.isSuspended ? `Unsuspended ${u.email}` : `Suspended ${u.email}`)}
                             style={{ color: u.isSuspended ? "var(--admin-green)" : "var(--admin-yellow)" }}
                           >
                             <UserX size={12} />
@@ -201,7 +242,7 @@ export default function AdminUsers() {
                           <button
                             className="admin-btn admin-btn-ghost admin-btn-sm"
                             title="Reset Quota"
-                            onClick={() => action(() => adminApi.resetQuota(u._id))}
+                            onClick={() => action(() => adminApi.resetQuota(u._id), `Reset daily quota for ${u.email}`)}
                           >
                             <RefreshCw size={12} />
                           </button>
@@ -250,16 +291,22 @@ export default function AdminUsers() {
 
       {/* Modals */}
       {modal?.type === "plan" && (
-        <PlanModal user={modal.user} onClose={() => setModal(null)} onSaved={fetchUsers} />
+        <PlanModal user={modal.user} onClose={() => setModal(null)} onSaved={() => { fetchUsers(); showToast(`Updated plan for ${modal.user.email}`); }} />
       )}
       {modal?.type === "delete" && (
         <ConfirmModal
           title="Delete User"
           message={`Permanently delete ${modal.user.email} and all their workspaces? This cannot be undone.`}
           danger
-          onConfirm={() => action(() => adminApi.deleteUser(modal.user._id))}
+          onConfirm={() => action(() => adminApi.deleteUser(modal.user._id), `Deleted ${modal.user.email}`)}
           onClose={() => setModal(null)}
         />
+      )}
+
+      {toast && (
+        <div className="admin-toast">
+          <CheckCircle size={15} style={{ color: "#86efac" }} /> {toast}
+        </div>
       )}
     </>
   );

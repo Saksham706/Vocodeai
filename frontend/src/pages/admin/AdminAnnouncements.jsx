@@ -126,7 +126,10 @@ export default function AdminAnnouncements() {
   return (
     <>
       <div className="admin-topbar">
-        <div className="admin-topbar-title">Announcements</div>
+        <div className="admin-topbar-title">
+          Announcements
+          <span className="admin-topbar-sub">Broadcast live in-app banners targeted by subscription tier</span>
+        </div>
         <button className="admin-btn admin-btn-primary" onClick={() => setModal("new")}>
           <Plus size={14} /> New Announcement
         </button>

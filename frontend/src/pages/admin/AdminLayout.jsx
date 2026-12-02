@@ -1,28 +1,40 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import {
   LayoutDashboard, Users, CreditCard, FolderOpen,
-  BarChart2, Megaphone, Server, LogOut, ShieldCheck,
+  BarChart2, Megaphone, Server, LogOut, ShieldCheck, ArrowLeft,
 } from "lucide-react";
 import "../../styles/admin.css";
 
 const NAV = [
-  { label: "MAIN", items: [
-    { to: "/admin",             label: "Overview",       icon: LayoutDashboard, end: true },
-  ]},
-  { label: "USERS",  items: [
-    { to: "/admin/users",       label: "Users",          icon: Users },
-    { to: "/admin/subscriptions", label: "Subscriptions", icon: CreditCard },
-  ]},
-  { label: "DATA", items: [
-    { to: "/admin/workspaces",  label: "Workspaces",     icon: FolderOpen },
-    { to: "/admin/analytics",   label: "Analytics",      icon: BarChart2 },
-  ]},
-  { label: "PLATFORM", items: [
-    { to: "/admin/announcements", label: "Announcements", icon: Megaphone },
-    { to: "/admin/system",      label: "System Health",  icon: Server },
-  ]},
+  {
+    label: "MAIN",
+    items: [
+      { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
+    ],
+  },
+  {
+    label: "USERS & BILLING",
+    items: [
+      { to: "/admin/users", label: "Users", icon: Users },
+      { to: "/admin/subscriptions", label: "Subscriptions", icon: CreditCard },
+    ],
+  },
+  {
+    label: "DATA & INSIGHTS",
+    items: [
+      { to: "/admin/workspaces", label: "Workspaces", icon: FolderOpen },
+      { to: "/admin/analytics", label: "Analytics", icon: BarChart2 },
+    ],
+  },
+  {
+    label: "PLATFORM",
+    items: [
+      { to: "/admin/announcements", label: "Announcements", icon: Megaphone },
+      { to: "/admin/system", label: "System Health", icon: Server },
+    ],
+  },
 ];
 
 export default function AdminLayout() {
@@ -32,7 +44,10 @@ export default function AdminLayout() {
 
   // Guard: redirect non-admins
   useEffect(() => {
-    if (!accessToken) { navigate("/", { replace: true }); return; }
+    if (!accessToken) {
+      navigate("/", { replace: true });
+      return;
+    }
     const stored = localStorage.getItem("user");
     const u = stored ? JSON.parse(stored) : null;
     if (!u?.isAdmin) {
@@ -40,12 +55,12 @@ export default function AdminLayout() {
       return;
     }
     setChecking(false);
-  }, [accessToken]);
+  }, [accessToken, navigate]);
 
   if (checking) {
     return (
-      <div className="admin-loading" style={{ minHeight: "100vh", background: "#f8fafc" }}>
-        <ShieldCheck size={20} /> Verifying admin access…
+      <div className="admin-loading" style={{ minHeight: "100vh", background: "var(--admin-bg)" }}>
+        <ShieldCheck size={20} style={{ color: "var(--admin-accent)" }} /> Verifying admin access…
       </div>
     );
   }
@@ -81,16 +96,29 @@ export default function AdminLayout() {
         </nav>
 
         <div className="admin-sidebar-footer">
-          <div style={{ marginBottom: 8, fontSize: 12 }}>
-            Signed in as <strong style={{ color: "var(--admin-text)" }}>{user?.email}</strong>
+          <div style={{ marginBottom: 10, fontSize: 12 }}>
+            Signed in as
+            <div style={{ color: "var(--admin-text)", fontWeight: 700, wordBreak: "break-all", marginTop: 2 }}>
+              {user?.email}
+            </div>
           </div>
-          <button
-            className="admin-btn admin-btn-ghost admin-btn-sm"
-            style={{ width: "100%" }}
-            onClick={() => { logout(); navigate("/"); }}
-          >
-            <LogOut size={13} /> Sign out
-          </button>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <button
+              className="admin-btn admin-btn-ghost admin-btn-sm w-full"
+              onClick={() => navigate("/dashboard")}
+            >
+              <ArrowLeft size={13} /> Back to App
+            </button>
+            <button
+              className="admin-btn admin-btn-danger admin-btn-sm w-full"
+              onClick={() => {
+                logout();
+                navigate("/");
+              }}
+            >
+              <LogOut size={13} /> Sign out
+            </button>
+          </div>
         </div>
       </aside>
 

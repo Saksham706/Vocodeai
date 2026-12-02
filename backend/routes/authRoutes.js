@@ -2,6 +2,8 @@ import express from "express";
 import passport from "../config/passport.js";
 import {
   signup,
+  verifySignupOtp,
+  resendSignupOtp,
   login,
   forgotPassword,
   resetPassword,
@@ -23,6 +25,8 @@ import { auth } from "../middleware/auth.js";
 const router = express.Router();
 
 router.post("/signup", signup);
+router.post("/signup/verify", verifySignupOtp);
+router.post("/signup/resend", resendSignupOtp);
 router.post("/login", login);
 
 /* ================= GOOGLE OAUTH ================= */
