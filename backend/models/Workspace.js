@@ -27,6 +27,12 @@ const workspaceSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    runtimes: {
+      node: { type: String, default: "20" },
+      java: { type: String, default: "17" },
+      python: { type: String, default: "system" },
+      go: { type: String, default: "" },
+    },
     inviteCode: {
       type: String,
       default: null,

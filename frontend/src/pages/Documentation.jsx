@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+﻿import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -38,6 +38,9 @@ import {
   Share2,
   CheckCircle2,
   User,
+  Users,
+  MessageSquare,
+  KeyRound,
 } from "lucide-react";
 import "../styles/Documentation.css";
 
@@ -54,6 +57,20 @@ const DOCS_TOPICS = [
       { id: "autonomous-pair", label: "Autonomous AI Pair" },
       { id: "hardware-agnostic", label: "Hardware Agnostic Engine" },
       { id: "cloud-storage-preview", label: "Continuous Persistence" },
+    ],
+  },
+  {
+    id: "collaboration",
+    label: "Real-Time Collaboration",
+    category: "GETTING STARTED",
+    icon: Users,
+    badge: "Live Sync + Chat",
+    readTime: "4 min read",
+    subheadings: [
+      { id: "collab-platform", label: "Collaborative IDE Platform" },
+      { id: "collab-invites", label: "Invite Codes & Role Access" },
+      { id: "collab-presence", label: "Live Sync & File Presence" },
+      { id: "collab-folder-chat", label: "Folder-Based Group Chat" },
     ],
   },
   {
@@ -324,7 +341,7 @@ export default function Documentation() {
                 <X size={13} />
               </button>
             ) : (
-              <kbd className="docs-search-kbd">⌘K</kbd>
+              <kbd className="docs-search-kbd">âŒ˜K</kbd>
             )}
           </div>
 
@@ -444,9 +461,9 @@ export default function Documentation() {
             <h1 className="docs-h1">{currentTopic.label}</h1>
             <div className="docs-meta-bar">
               <span className="meta-badge">{currentTopic.badge}</span>
-              <span className="meta-dot">•</span>
+              <span className="meta-dot">â€¢</span>
               <span>{currentTopic.readTime}</span>
-              <span className="meta-dot">•</span>
+              <span className="meta-dot">â€¢</span>
               <span>Zero Local Dependencies</span>
             </div>
           </div>
@@ -457,17 +474,17 @@ export default function Documentation() {
           {activeTopicId === "overview" && (
             <div className="docs-topic-body animate-fade-in">
               <p className="docs-lead-text">
-                VocodeAI is an autonomous, cloud-native developer studio engineered for maximum speed and hardware freedom.
-                It unites speech-to-code synthesis, persistent cloud storage, zero-setup execution, and multimodal AI inside any modern web browser.
+                VocodeAI is not just a Cloud IDE it is also a real-time <strong>collaborative development platform</strong> engineered for speed, teamwork, and hardware freedom.
+                It unites multiplayer workspace collaboration, folder-based team chat, speech-to-code synthesis, persistent cloud storage, and zero-setup execution inside any modern web browser.
               </p>
 
               <div className="docs-glass-callout" id="core-philosophy">
                 <div className="callout-indicator-bar" />
                 <div>
-                  <h4 className="callout-title">Core Philosophy: Zero Local Setup, Infinite Cloud Scaling</h4>
+                  <h4 className="callout-title">Core Philosophy: Zero Local Setup, Real-Time Team Collaboration</h4>
                   <p className="callout-desc">
-                    Traditional web editors force developers to install local compilers, configure complex PATH variables, or burn gigabytes on bloated <code>node_modules</code>.
-                    VocodeAI provisions instant cloud micro-VMs, saves every edit continuously to cloud storage, and streams results directly into Monaco Editor and xterm.js in sub-milliseconds.
+                    Traditional editors isolate developers on local machines with complex setups.
+                    VocodeAI provisions instant cloud micro-VMs, syncs edits live across teammates without refreshing, and embeds folder-scoped group chat right alongside your code in Monaco Editor and xterm.js.
                   </p>
                 </div>
               </div>
@@ -711,22 +728,22 @@ export default function Documentation() {
                   <div className="flow-circle">1</div>
                   <span>Voice / Text Prompt</span>
                 </div>
-                <div className="flow-connector">→</div>
+                <div className="flow-connector">â†’</div>
                 <div className="flow-step">
                   <div className="flow-circle">2</div>
                   <span>AST & Repo Context</span>
                 </div>
-                <div className="flow-connector">→</div>
+                <div className="flow-connector">â†’</div>
                 <div className="flow-step">
                   <div className="flow-circle">3</div>
                   <span>Action Protocol Engine</span>
                 </div>
-                <div className="flow-connector">→</div>
+                <div className="flow-connector">â†’</div>
                 <div className="flow-step highlight">
                   <div className="flow-circle">4</div>
                   <span>Multi-File CRUD Execution</span>
                 </div>
-                <div className="flow-connector">→</div>
+                <div className="flow-connector">â†’</div>
                 <div className="flow-step">
                   <div className="flow-circle">5</div>
                   <span>Live Container Run</span>
@@ -930,8 +947,8 @@ export default function Documentation() {
                         activeApiLang === "javascript"
                           ? `const res = await fetch("https://api.vocode.ai/api/ai", {\n  method: "POST",\n  headers: {\n    "Content-Type": "application/json",\n    Authorization: \`Bearer \${token}\`\n  },\n  body: JSON.stringify({\n    message: "Create a binary search function",\n    workspaceId: "6ae2e83a...",\n    activeFile: "Search.java",\n    provider: "gemini",\n    model: "gemini-3.8-flash",\n    authMethod: "google",\n    projectId: "my-gemini-project"\n  })\n});\nconst data = await res.json();`
                           : activeApiLang === "python"
-                          ? `import httpx\n\nres = httpx.post(\n    "https://api.vocode.ai/api/ai",\n    headers={"Authorization": f"Bearer {token}"},\n    json={\n        "message": "Create a binary search function",\n        "workspaceId": "6ae2e83a...",\n        "activeFile": "Search.java",\n        "provider": "gemini",\n        "model": "gemini-3.8-flash",\n        "authMethod": "google",\n        "projectId": "my-gemini-project"\n    }\n)\ndata = res.json()`
-                          : `curl -X POST https://api.vocode.ai/api/ai \\\n  -H "Authorization: Bearer $TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "message": "Create a binary search function",\n    "workspaceId": "6ae2e83a...",\n    "activeFile": "Search.java",\n    "provider": "gemini",\n    "model": "gemini-3.8-flash",\n    "authMethod": "google",\n    "projectId": "my-gemini-project"\n  }'`;
+                            ? `import httpx\n\nres = httpx.post(\n    "https://api.vocode.ai/api/ai",\n    headers={"Authorization": f"Bearer {token}"},\n    json={\n        "message": "Create a binary search function",\n        "workspaceId": "6ae2e83a...",\n        "activeFile": "Search.java",\n        "provider": "gemini",\n        "model": "gemini-3.8-flash",\n        "authMethod": "google",\n        "projectId": "my-gemini-project"\n    }\n)\ndata = res.json()`
+                            : `curl -X POST https://api.vocode.ai/api/ai \\\n  -H "Authorization: Bearer $TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "message": "Create a binary search function",\n    "workspaceId": "6ae2e83a...",\n    "activeFile": "Search.java",\n    "provider": "gemini",\n    "model": "gemini-3.8-flash",\n    "authMethod": "google",\n    "projectId": "my-gemini-project"\n  }'`;
                       handleCopyCode("api-code", snippet);
                     }}
                   >
@@ -1060,12 +1077,12 @@ curl -X POST https://api.vocode.ai/api/ai \\
                       <td>Code Editor</td>
                     </tr>
                     <tr>
-                      <td><kbd>Ctrl</kbd> + <kbd>S</kbd> / <kbd>⌘</kbd> + <kbd>S</kbd></td>
+                      <td><kbd>Ctrl</kbd> + <kbd>S</kbd> / <kbd>âŒ˜</kbd> + <kbd>S</kbd></td>
                       <td>Force sync current file to database and disk</td>
                       <td>Code Editor</td>
                     </tr>
                     <tr>
-                      <td><kbd>Ctrl</kbd> + <kbd>K</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd></td>
+                      <td><kbd>Ctrl</kbd> + <kbd>K</kbd> / <kbd>âŒ˜</kbd> + <kbd>K</kbd></td>
                       <td>Focus Search bar in Workspace & Dashboard</td>
                       <td>Global</td>
                     </tr>
@@ -1135,6 +1152,75 @@ curl -X POST https://api.vocode.ai/api/ai \\
             </div>
           )}
 
+          {/* TOPIC: REAL-TIME COLLABORATION */}
+          {activeTopicId === "collaboration" && (
+            <div className="docs-topic-body animate-fade-in">
+              <p className="docs-lead-text">
+                VocodeAI goes beyond a solo Cloud IDE it is a <strong>multiplayer collaborative platform</strong> where teams code together in real time, see which files teammates are editing, and discuss code inside folder-scoped group chats.
+              </p>
+
+              <div className="docs-glass-callout" id="collab-platform">
+                <div className="callout-indicator-bar" />
+                <div>
+                  <h4 className="callout-title">Built for Multiplayer Cloud Engineering</h4>
+                  <p className="callout-desc">
+                    Every workspace supports instant team collaboration over secure WebSockets. Share an invitation code or invite teammates by email, edit files simultaneously with zero page refreshes, and organize discussions by workspace folder.
+                  </p>
+                </div>
+              </div>
+
+              <div className="docs-subheading-anchor" id="collab-invites">
+                <h2 className="docs-h2">Invite Codes, Email Invites & Role Access</h2>
+                <p className="docs-paragraph">
+                  Workspace owners can invite teammates from the <strong>Collaborate â†’ Team</strong> sidebar panel using either their email address (with a Pending/Accept workflow on their Dashboard) or an 8-character <strong>Workspace Invite Code</strong>. Teammates can click <strong>Invite Code</strong> in the Dashboard header to enter a code and join immediately.
+                </p>
+                <div className="docs-features-grid">
+                  <div className="docs-card">
+                    <div className="docs-card-icon-wrap green">
+                      <KeyRound size={20} />
+                    </div>
+                    <h3>One-Click Invite Codes</h3>
+                    <p>
+                      Generate, copy, or regenerate short invite codes without exposing internal URLs.
+                    </p>
+                  </div>
+                  <div className="docs-card">
+                    <div className="docs-card-icon-wrap blue">
+                      <Users size={20} />
+                    </div>
+                    <h3>Editor & Viewer Roles</h3>
+                    <p>
+                      Grant full file creation and editing rights (<strong>Editor</strong>) or read-only review access (<strong>Viewer</strong>).
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="docs-subheading-anchor" id="collab-presence">
+                <h2 className="docs-h2">Live Sync & Active-File Presence</h2>
+                <p className="docs-paragraph">
+                  All changes code edits, new files, folder renames, and member updates sync across connected teammates in real time without refreshing the browser. The File Explorer displays live collaborator initials badges next to any file a teammate currently has open, and clicking a teammate&apos;s status in the Team tab jumps straight to their active file.
+                </p>
+              </div>
+
+              <div className="docs-subheading-anchor" id="collab-folder-chat">
+                <h2 className="docs-h2">Folder-Based Group Chat & Rich Attachments</h2>
+                <p className="docs-paragraph">
+                  Every workspace automatically creates group chat channels for <code>#general</code> (workspace root) and each folder in your project (e.g., <code>#src</code>, <code>#backend</code>). Use <strong>Sync Active</strong> to jump to the channel matching your current file&apos;s folder, and share <strong>images, files, entire folders, or clickable active-file references</strong> directly in chat.
+                </p>
+                <div className="docs-card" style={{ marginTop: 12 }}>
+                  <div className="docs-card-icon-wrap green">
+                    <MessageSquare size={20} />
+                  </div>
+                  <h3>Context-Aware Engineering Discussions</h3>
+                  <p>
+                    Keep frontend, backend, and design conversations cleanly separated by workspace folder with live typing indicators and instant media/file sharing.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Page Feedback & Navigation Buttons */}
           <div className="docs-feedback-card">
             <div className="feedback-text-col">
@@ -1163,14 +1249,14 @@ curl -X POST https://api.vocode.ai/api/ai \\
           <div className="docs-pagination-row">
             {prevTopic ? (
               <button className="pag-btn prev" onClick={() => handleSelectTopic(prevTopic.id)}>
-                <span className="pag-dir">← Previous Topic</span>
+                <span className="pag-dir">â† Previous Topic</span>
                 <span className="pag-title">{prevTopic.label}</span>
               </button>
             ) : <div />}
 
             {nextTopic && (
               <button className="pag-btn next" onClick={() => handleSelectTopic(nextTopic.id)}>
-                <span className="pag-dir">Next Topic →</span>
+                <span className="pag-dir">Next Topic â†’</span>
                 <span className="pag-title">{nextTopic.label}</span>
               </button>
             )}
@@ -1189,7 +1275,7 @@ curl -X POST https://api.vocode.ai/api/ai \\
               </button>
             </div>
             <div className="docs-footer-bottom">
-              <span>© {new Date().getFullYear()} VocodeAI Inc. All rights reserved.</span>
+              <span>Â© {new Date().getFullYear()} VocodeAI Inc. All rights reserved.</span>
               <div className="docs-footer-links">
                 <a href="/">Home</a>
                 <a href="/docs">Docs</a>
@@ -1218,7 +1304,7 @@ curl -X POST https://api.vocode.ai/api/ai \\
                     className={`toc-link-item ${activeSubheadingId === sub.id ? "active" : ""}`}
                     onClick={() => handleScrollToSubheading(sub.id)}
                   >
-                    <span className="toc-bullet">•</span>
+                    <span className="toc-bullet">â€¢</span>
                     <span>{sub.label}</span>
                   </button>
                 ))

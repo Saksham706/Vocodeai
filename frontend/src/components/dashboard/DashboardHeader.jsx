@@ -1,5 +1,5 @@
 import React from "react";
-import { Search, Upload, Download, Plus } from "lucide-react";
+import { Search, Upload, Download, Plus, KeyRound } from "lucide-react";
 
 export default function DashboardHeader({
   search,
@@ -11,6 +11,7 @@ export default function DashboardHeader({
   handleFolderSelected,
   onOpenImport,
   onOpenExport,
+  onOpenJoinInvite,
   workspacesCount = 0,
   createBtnRef,
   setShowCreate,
@@ -47,6 +48,16 @@ export default function DashboardHeader({
 
       {/* Topbar Action Buttons Group */}
       <div className="dashboard-topbar-actions">
+        {/* Enter Invitation Code Button */}
+        <button
+          className="btn-dash-action-secondary vocode-pill-btn"
+          onClick={onOpenJoinInvite}
+          title="Enter a workspace invitation code to collaborate"
+        >
+          <KeyRound size={16} />
+          <span>Invite Code</span>
+        </button>
+
         {/* Import Folder Button */}
         <button
           className="btn-dash-action-secondary vocode-pill-btn"

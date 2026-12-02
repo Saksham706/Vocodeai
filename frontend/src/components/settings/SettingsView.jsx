@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import RuntimeVersionManager from "./RuntimeVersionManager";
 import {
   Code2,
   Eye,
@@ -902,6 +903,11 @@ export default function SettingsView({
 
                 {/* Live Real-Time Previews (Editor / Terminal / Workbench) */}
                 {renderLiveCategoryPreview()}
+
+                {/* Runtime Version Manager (mise + SDKMAN!) */}
+                {currentCategory?.id === "runner" && (
+                  <RuntimeVersionManager workspaceId={workspaceId} />
+                )}
 
                 {/* Setting Cards List */}
                 <div className="settings-items-list">

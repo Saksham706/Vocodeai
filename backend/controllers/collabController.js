@@ -448,7 +448,13 @@ export async function getMessages(req, res) {
 export async function postMessage(req, res) {
   try {
     const { workspaceId } = req.params;
-    const { folderPath = "", content, type = "text", fileRef = null } = req.body;
+    const {
+      folderPath = "",
+      content = "",
+      type = "text",
+      fileRef = null,
+      attachments = [],
+    } = req.body;
 
     const access = await getAuthorizedWorkspace(workspaceId, req.user.id);
     if (!access) {
@@ -456,8 +462,10 @@ export async function postMessage(req, res) {
     }
 
     const trimmed = String(content || "").trim();
-    if (!trimmed) {
-      return res.status(400).json({ error: "Message content cannot be empty" });
+    const safeAttachments = Array.isArray(attachments) ? attachments.slice(0, 8) : [];
+
+    if (!trimmed && safeAttachments.length === 0 && !fileRef?.path) {
+      return res.status(400).json({ error: "Message content or attachment is required" });
     }
 
     const user = await User.findById(req.user.id)
@@ -475,6 +483,7 @@ export async function postMessage(req, res) {
       content: trimmed,
       type: type === "code" ? "code" : "text",
       fileRef: fileRef && fileRef.path ? fileRef : undefined,
+      attachments: safeAttachments,
     });
 
     broadcastToWorkspace(workspaceId, {

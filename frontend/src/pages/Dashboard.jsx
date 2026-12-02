@@ -29,7 +29,9 @@ import {
   getMyInvitations,
   acceptInvitation,
   declineInvitation,
+  joinWorkspaceByInvite,
 } from "../services/collabApi";
+import JoinInviteModal from "../components/dashboard/JoinInviteModal";
 import WorkspaceCardGrid from "../components/dashboard/WorkspaceCardGrid";
 import DashboardPlaceholderTab from "../components/dashboard/DashboardPlaceholderTab";
 import TemplatesView from "../components/dashboard/TemplatesView";
@@ -64,6 +66,7 @@ export default function Dashboard() {
   // State Management
   const [workspaces, setWorkspaces] = useState([]);
   const [invitations, setInvitations] = useState([]);
+  const [showJoinInviteModal, setShowJoinInviteModal] = useState(false);
   const [search, setSearch] = useState("");
   const [newName, setNewName] = useState("");
   const [activeTab, setActiveTab] = useState(() => {
@@ -1075,6 +1078,7 @@ export default function Dashboard() {
             setShowImportModal(true);
           }}
           onOpenExport={openExportModal}
+          onOpenJoinInvite={() => setShowJoinInviteModal(true)}
           workspacesCount={workspaces.length}
           createBtnRef={createBtnRef}
           setShowCreate={setShowCreate}
@@ -1249,6 +1253,20 @@ export default function Dashboard() {
           renameInputVal={renameInputVal}
           setRenameInputVal={setRenameInputVal}
           isRenaming={isRenaming}
+        />
+
+        {/* JOIN WORKSPACE BY INVITATION CODE MODAL */}
+        <JoinInviteModal
+          isOpen={showJoinInviteModal}
+          onClose={() => setShowJoinInviteModal(false)}
+          joinByCode={joinWorkspaceByInvite}
+          onJoinSuccess={async (res) => {
+            setShowJoinInviteModal(false);
+            const updated = await listWorkspaces(accessToken);
+            setWorkspaces(Array.isArray(updated) ? updated : []);
+            showToast("Joined workspace! Opening...", "success");
+            navigate(`/workspace/${res.workspaceId}`);
+          }}
         />
 
         {/* DELETE WORKSPACE CONFIRMATION MODAL */}

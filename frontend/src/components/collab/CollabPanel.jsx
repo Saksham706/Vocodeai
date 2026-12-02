@@ -13,6 +13,11 @@ import {
   FileCode2,
   X,
   Crosshair,
+  ImagePlus,
+  Paperclip,
+  FolderUp,
+  Download,
+  FileText,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useWorkspace } from "../../context/WorkspaceContext";
@@ -75,8 +80,12 @@ export default function CollabPanel({ workspaceId, onClose, onUnreadChange }) {
   const [loadingMsgs, setLoadingMsgs] = useState(false);
   const [draft, setDraft] = useState("");
   const [attachActiveFile, setAttachActiveFile] = useState(false);
+  const [attachments, setAttachments] = useState([]);
   const [sending, setSending] = useState(false);
   const [typingUsers, setTypingUsers] = useState({});
+  const imageInputRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const folderInputRef = useRef(null);
 
   // Team / Invite state
   const [inviteEmail, setInviteEmail] = useState("");
@@ -251,10 +260,106 @@ export default function CollabPanel({ workspaceId, onClose, onUnreadChange }) {
     typingTimeoutRef.current = setTimeout(() => emitTyping(false), 1800);
   };
 
+  const readFileAsDataUrl = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+  const formatBytes = (bytes = 0) => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  const handleImageFilesSelected = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (!files.length) return;
+
+    const added = [];
+    for (const f of files.slice(0, 4)) {
+      if (f.size > 4 * 1024 * 1024) {
+        setFeedback({ type: "error", text: `${f.name} exceeds 4 MB limit.` });
+        continue;
+      }
+      const dataUrl = await readFileAsDataUrl(f);
+      added.push({
+        kind: "image",
+        name: f.name,
+        mimeType: f.type || "image/png",
+        size: f.size,
+        dataUrl,
+      });
+    }
+    if (added.length) setAttachments((prev) => [...prev, ...added].slice(0, 8));
+  };
+
+  const handleAnyFilesSelected = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (!files.length) return;
+
+    const added = [];
+    for (const f of files.slice(0, 5)) {
+      if (f.size > 4 * 1024 * 1024) {
+        setFeedback({ type: "error", text: `${f.name} exceeds 4 MB limit.` });
+        continue;
+      }
+      const dataUrl = await readFileAsDataUrl(f);
+      added.push({
+        kind: f.type?.startsWith("image/") ? "image" : "file",
+        name: f.name,
+        mimeType: f.type || "application/octet-stream",
+        size: f.size,
+        dataUrl,
+      });
+    }
+    if (added.length) setAttachments((prev) => [...prev, ...added].slice(0, 8));
+  };
+
+  const handleFolderSelected = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (!files.length) return;
+
+    const rootName =
+      (files[0].webkitRelativePath || "").split("/")[0] || "Shared Folder";
+    const totalSize = files.reduce((acc, f) => acc + (f.size || 0), 0);
+    const folderFiles = [];
+    for (const f of files.slice(0, 25)) {
+      let dataUrl = null;
+      if (f.size <= 512 * 1024) {
+        try {
+          dataUrl = await readFileAsDataUrl(f);
+        } catch {}
+      }
+      folderFiles.push({
+        path: f.webkitRelativePath || f.name,
+        size: f.size || 0,
+        dataUrl,
+      });
+    }
+    setAttachments((prev) =>
+      [
+        ...prev,
+        {
+          kind: "folder",
+          name: rootName,
+          mimeType: "inode/directory",
+          size: totalSize,
+          files: folderFiles,
+        },
+      ].slice(0, 8)
+    );
+  };
+
   const handleSend = async (e) => {
     e?.preventDefault();
     const content = draft.trim();
-    if (!content || sending) return;
+    if ((!content && attachments.length === 0 && !attachActiveFile) || sending) return;
 
     setSending(true);
     emitTyping(false);
@@ -266,6 +371,7 @@ export default function CollabPanel({ workspaceId, onClose, onUnreadChange }) {
         content,
         type: "text",
         fileRef,
+        attachments,
       });
       if (data.message) {
         setMessages((prev) => {
@@ -275,6 +381,7 @@ export default function CollabPanel({ workspaceId, onClose, onUnreadChange }) {
       }
       setDraft("");
       setAttachActiveFile(false);
+      setAttachments([]);
     } catch (err) {
       setFeedback({ type: "error", text: err.response?.data?.error || "Failed to send message" });
     } finally {
@@ -503,7 +610,7 @@ export default function CollabPanel({ workspaceId, onClose, onUnreadChange }) {
                         <span className="collab-msg-sender">{msg.senderName}</span>
                         <span className="collab-msg-time">{formatTime(msg.createdAt)}</span>
                       </div>
-                      <div className="collab-msg-text">{msg.content}</div>
+                      {msg.content && <div className="collab-msg-text">{msg.content}</div>}
                       {msg.fileRef?.path && (
                         <button
                           type="button"
@@ -514,6 +621,59 @@ export default function CollabPanel({ workspaceId, onClose, onUnreadChange }) {
                           <FileCode2 size={12} />
                           <span>{msg.fileRef.path}</span>
                         </button>
+                      )}
+                      {Array.isArray(msg.attachments) && msg.attachments.length > 0 && (
+                        <div className="collab-msg-attachments">
+                          {msg.attachments.map((att, idx) => {
+                            if (att.kind === "image" && att.dataUrl) {
+                              return (
+                                <div key={idx} className="collab-msg-image-wrap">
+                                  <img
+                                    src={att.dataUrl}
+                                    alt={att.name}
+                                    className="collab-msg-image"
+                                    onClick={() => window.open(att.dataUrl, "_blank")}
+                                    title="Click to view full image"
+                                  />
+                                </div>
+                              );
+                            }
+                            if (att.kind === "folder") {
+                              return (
+                                <div key={idx} className="collab-msg-file-card">
+                                  <div className="collab-msg-file-info">
+                                    <Folder size={14} color="#f59e0b" />
+                                    <span className="collab-msg-file-name">{att.name}</span>
+                                    <span className="collab-msg-file-size">
+                                      ({att.files?.length || 0} files · {formatBytes(att.size)})
+                                    </span>
+                                  </div>
+                                </div>
+                              );
+                            }
+                            return (
+                              <div key={idx} className="collab-msg-file-card">
+                                <div className="collab-msg-file-info">
+                                  <FileText size={14} color="#38bdf8" />
+                                  <span className="collab-msg-file-name">{att.name}</span>
+                                  <span className="collab-msg-file-size">
+                                    {formatBytes(att.size)}
+                                  </span>
+                                </div>
+                                {att.dataUrl && (
+                                  <a
+                                    href={att.dataUrl}
+                                    download={att.name}
+                                    className="collab-icon-btn"
+                                    title={`Download ${att.name}`}
+                                  >
+                                    <Download size={13} />
+                                  </a>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
                       )}
                     </div>
                   </div>
@@ -531,38 +691,79 @@ export default function CollabPanel({ workspaceId, onClose, onUnreadChange }) {
 
           {/* Composer */}
           <form className="collab-composer" onSubmit={handleSend}>
-            {attachActiveFile && activeFile && (
-              <div className="collab-attached-file">
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                  <FileCode2 size={12} />
-                  {activeFile}
-                </span>
-                <button
-                  type="button"
-                  className="collab-icon-btn"
-                  onClick={() => setAttachActiveFile(false)}
-                >
-                  <X size={12} />
-                </button>
+            {/* Hidden Upload Inputs */}
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              style={{ display: "none" }}
+              onChange={handleImageFilesSelected}
+            />
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              style={{ display: "none" }}
+              onChange={handleAnyFilesSelected}
+            />
+            <input
+              ref={folderInputRef}
+              type="file"
+              webkitdirectory="true"
+              directory="true"
+              multiple
+              style={{ display: "none" }}
+              onChange={handleFolderSelected}
+            />
+
+            {(attachActiveFile && activeFile) || attachments.length > 0 ? (
+              <div className="collab-attach-preview">
+                {attachActiveFile && activeFile && (
+                  <span className="collab-attach-chip">
+                    <FileCode2 size={12} />
+                    <span>{activeFile}</span>
+                    <button
+                      type="button"
+                      className="collab-icon-btn"
+                      style={{ padding: 1 }}
+                      onClick={() => setAttachActiveFile(false)}
+                    >
+                      <X size={11} />
+                    </button>
+                  </span>
+                )}
+                {attachments.map((att, idx) => (
+                  <span key={idx} className="collab-attach-chip">
+                    {att.kind === "image" && att.dataUrl ? (
+                      <img src={att.dataUrl} alt={att.name} className="collab-attach-chip-img" />
+                    ) : att.kind === "folder" ? (
+                      <Folder size={12} />
+                    ) : (
+                      <FileText size={12} />
+                    )}
+                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 130 }}>
+                      {att.name}
+                    </span>
+                    <button
+                      type="button"
+                      className="collab-icon-btn"
+                      style={{ padding: 1 }}
+                      onClick={() =>
+                        setAttachments((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                    >
+                      <X size={11} />
+                    </button>
+                  </span>
+                ))}
               </div>
-            )}
-            <div className="collab-input-wrap">
-              {activeFile && (
-                <button
-                  type="button"
-                  className="collab-icon-btn"
-                  onClick={() => setAttachActiveFile((v) => !v)}
-                  title={`Attach ${activeFile}`}
-                  style={{
-                    color: attachActiveFile ? "#2dd4bf" : undefined,
-                  }}
-                >
-                  <FileCode2 size={15} />
-                </button>
-              )}
+            ) : null}
+
+            <div className="collab-composer-box">
               <textarea
                 className="collab-textarea"
-                rows={1}
+                rows={2}
                 placeholder={`Message #${activeFolder || "general"}...`}
                 value={draft}
                 onChange={handleDraftChange}
@@ -573,14 +774,53 @@ export default function CollabPanel({ workspaceId, onClose, onUnreadChange }) {
                   }
                 }}
               />
-              <button
-                type="submit"
-                className="collab-send-btn"
-                disabled={!draft.trim() || sending}
-                title="Send Message"
-              >
-                <Send size={13} />
-              </button>
+              <div className="collab-composer-toolbar">
+                <div className="collab-composer-tools">
+                  <button
+                    type="button"
+                    className="collab-tool-btn"
+                    onClick={() => imageInputRef.current?.click()}
+                    title="Upload Image"
+                  >
+                    <ImagePlus size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className="collab-tool-btn"
+                    onClick={() => fileInputRef.current?.click()}
+                    title="Upload File"
+                  >
+                    <Paperclip size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className="collab-tool-btn"
+                    onClick={() => folderInputRef.current?.click()}
+                    title="Upload Folder"
+                  >
+                    <FolderUp size={15} />
+                  </button>
+                  {activeFile && (
+                    <button
+                      type="button"
+                      className={`collab-tool-btn ${attachActiveFile ? "active" : ""}`}
+                      onClick={() => setAttachActiveFile((v) => !v)}
+                      title={`Reference active file: ${activeFile}`}
+                    >
+                      <FileCode2 size={15} />
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  className="collab-send-btn"
+                  disabled={(!draft.trim() && attachments.length === 0 && !attachActiveFile) || sending}
+                  title="Send Message"
+                >
+                  <Send size={13} />
+                  <span>Send</span>
+                </button>
+              </div>
             </div>
           </form>
         </>

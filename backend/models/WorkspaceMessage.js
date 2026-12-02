@@ -32,7 +32,7 @@ const workspaceMessageSchema = new mongoose.Schema(
     },
     content: {
       type: String,
-      required: true,
+      default: "",
       trim: true,
       maxlength: 4000,
     },
@@ -45,6 +45,22 @@ const workspaceMessageSchema = new mongoose.Schema(
       path: { type: String, default: null },
       snippet: { type: String, default: null },
     },
+    attachments: [
+      {
+        kind: { type: String, enum: ["image", "file", "folder"], default: "file" },
+        name: { type: String, required: true },
+        mimeType: { type: String, default: "application/octet-stream" },
+        size: { type: Number, default: 0 },
+        dataUrl: { type: String, default: null },
+        files: [
+          {
+            path: String,
+            size: Number,
+            dataUrl: String,
+          },
+        ],
+      },
+    ],
   },
   { timestamps: true }
 );

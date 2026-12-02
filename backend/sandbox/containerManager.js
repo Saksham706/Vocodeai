@@ -77,6 +77,12 @@ chmod +x /usr/local/bin/cls
 cat << 'EOF' > /etc/vocode_bashrc
 export HOME=/workspace
 export TERM=xterm-256color
+export MISE_DATA_DIR=/usr/local/mise
+export MISE_CACHE_DIR=/usr/local/mise/cache
+export SDKMAN_DIR=/usr/local/sdkman
+export PATH="/usr/local/mise/shims:/usr/local/sdkman/candidates/java/current/bin:$PATH"
+[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ] && . "$SDKMAN_DIR/bin/sdkman-init.sh"
+command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
 cd /workspace 2>/dev/null || true
 alias cls='clear'
 alias ll='ls -la --color=auto'

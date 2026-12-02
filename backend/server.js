@@ -29,6 +29,7 @@ import gitRoutes from "./routes/gitRoutes.js";
 import billingRoutes from "./routes/billingRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import collabRoutes from "./routes/collabRoutes.js";
+import runtimeRoutes from "./routes/runtimeRoutes.js";
 
 import { setupTerminalServer } from "./terminalServer.js";
 import { announcementWss } from "./services/announcementSocket.js";
@@ -196,6 +197,7 @@ app.use("/api/git", gitRoutes);
 app.use("/api/billing", billingRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/collab", collabRoutes);
+app.use("/api/runtimes", runtimeRoutes);
 
 /* ================= STATIC WORKSPACE PREVIEW ================= */
 import fs from "fs";
