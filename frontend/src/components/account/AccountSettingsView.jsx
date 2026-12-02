@@ -111,6 +111,9 @@ export default function AccountSettingsView({ onBack, onSignOut }) {
   const [sessionTimeoutMinutes, setSessionTimeoutMinutes] = useState(() => {
     return getEffectiveSettings()?.account?.sessionTimeoutMinutes ?? 120;
   });
+  const [vocoAssistantEnabled, setVocoAssistantEnabled] = useState(() => {
+    return localStorage.getItem("vocode_voco_disabled") !== "1";
+  });
 
   // Profile Save Status
   const [profileSaving, setProfileSaving] = useState(false);
@@ -684,6 +687,32 @@ export default function AccountSettingsView({ onBack, onSignOut }) {
                             setSyncSettings(next);
                             const curr = getUserSettings();
                             saveUserSettings(setNestedValue(curr, "account.syncSettings", next));
+                          }}
+                        />
+                        <span className="switch-slider" />
+                      </label>
+                    </div>
+
+                    <div className="account-pref-row">
+                      <div>
+                        <div className="account-pref-title">Floating Voco AI Assistant</div>
+                        <div className="account-pref-desc">
+                          Show the floating Voco voice &amp; AI orb across pages
+                        </div>
+                      </div>
+                      <label className="account-switch">
+                        <input
+                          type="checkbox"
+                          checked={vocoAssistantEnabled}
+                          onChange={(e) => {
+                            const next = e.target.checked;
+                            setVocoAssistantEnabled(next);
+                            localStorage.setItem("vocode_voco_disabled", next ? "0" : "1");
+                            window.dispatchEvent(
+                              new CustomEvent("vocode-voco-toggle", {
+                                detail: { enabled: next },
+                              })
+                            );
                           }}
                         />
                         <span className="switch-slider" />

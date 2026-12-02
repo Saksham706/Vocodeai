@@ -66,6 +66,28 @@ export default function Landing() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState("login");
   const [authModalError, setAuthModalError] = useState("");
+  const [userAvatar, setUserAvatar] = useState(() => {
+    return localStorage.getItem("vocode_user_avatar") || user?.avatar || "default";
+  });
+
+  useEffect(() => {
+    if (user?.avatar) {
+      setUserAvatar(localStorage.getItem("vocode_user_avatar") || user.avatar);
+    }
+  }, [user?.avatar]);
+
+  useEffect(() => {
+    const syncAvatar = (e) => {
+      const next = e?.detail?.avatar || localStorage.getItem("vocode_user_avatar") || user?.avatar || "default";
+      setUserAvatar(next);
+    };
+    window.addEventListener("vocode-avatar-changed", syncAvatar);
+    window.addEventListener("storage", syncAvatar);
+    return () => {
+      window.removeEventListener("vocode-avatar-changed", syncAvatar);
+      window.removeEventListener("storage", syncAvatar);
+    };
+  }, [user?.avatar]);
 
   // Open auth popup automatically when redirected via /?auth=login, /?auth=signup, or /?auth=forgot
   useEffect(() => {
@@ -460,7 +482,27 @@ export default function Landing() {
               title={accessToken ? "Dashboard" : "Log in / Sign up"}
               aria-label={accessToken ? "Go to Dashboard" : "Log in or Sign up"}
             >
-              <User size={18} strokeWidth={1.9} />
+              {(() => {
+                if (!accessToken) return <User size={18} strokeWidth={1.9} />;
+                if (userAvatar?.startsWith("data:image/") || userAvatar?.startsWith("http")) {
+                  return <img src={userAvatar} alt="Profile" className="bugatti-user-avatar-img" />;
+                }
+                const presetMap = {
+                  owl: "🦉",
+                  cyber: "⚡",
+                  terminal: "💻",
+                  rocket: "🚀",
+                  shield: "🛡️",
+                };
+                if (presetMap[userAvatar]) {
+                  return <span className="bugatti-user-avatar-emoji">{presetMap[userAvatar]}</span>;
+                }
+                if (userAvatar === "initial" && (user?.firstName || user?.email)) {
+                  const initial = (user.firstName || user.email || "U").charAt(0).toUpperCase();
+                  return <span className="bugatti-user-avatar-initial">{initial}</span>;
+                }
+                return <User size={18} strokeWidth={1.9} />;
+              })()}
             </button>
           </div>
         </div>

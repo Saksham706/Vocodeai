@@ -167,6 +167,21 @@ function WorkspaceRedirect() {
 function AppExtras({ mountExtras }) {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
+  const [vocoEnabled, setVocoEnabled] = useState(
+    () => localStorage.getItem("vocode_voco_disabled") !== "1"
+  );
+
+  useEffect(() => {
+    const syncVoco = () => {
+      setVocoEnabled(localStorage.getItem("vocode_voco_disabled") !== "1");
+    };
+    window.addEventListener("vocode-voco-toggle", syncVoco);
+    window.addEventListener("storage", syncVoco);
+    return () => {
+      window.removeEventListener("vocode-voco-toggle", syncVoco);
+      window.removeEventListener("storage", syncVoco);
+    };
+  }, []);
 
   useEffect(() => {
     if (isAdmin) {
@@ -177,7 +192,7 @@ function AppExtras({ mountExtras }) {
     return () => document.body.classList.remove("admin-plain-cursor");
   }, [isAdmin]);
 
-  if (!mountExtras || isAdmin) return null;
+  if (!mountExtras || isAdmin || !vocoEnabled) return null;
 
   return (
     <Suspense fallback={null}>
