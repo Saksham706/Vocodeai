@@ -13,6 +13,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Workspace = lazy(() => import("./pages/Workspace"));
 const ResetPassword = lazy(() => import("./auth/ResetPassword"));
 const OAuthSuccess = lazy(() => import("./auth/OAuthSuccess"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 // Admin pages
 const AdminLayout        = lazy(() => import("./pages/admin/AdminLayout"));
@@ -272,7 +273,7 @@ export default function App() {
               }
             />
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFound />} />
 
             {/* ── Admin Panel ── */}
             <Route path="/admin" element={<AdminLayout />}>
