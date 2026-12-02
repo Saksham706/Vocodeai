@@ -78,24 +78,13 @@
 
 ## 🖼️ Visual & Runtime Showcase
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="./frontend/public/icon.png" alt="VocodeAI Cloud IDE Icon" width="140" />
-      <br />
-      <strong>VocodeAI Cloud Platform</strong>
-      <br />
-      <sub>Instant browser-based IDE &amp; isolated Docker micro-VMs at <a href="https://vocodeai.com">vocodeai.com</a></sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="./frontend/public/mascot.png" alt="Voca AI Voice Coding Mascot" width="140" />
-      <br />
-      <strong>Voca AI Voice Companion</strong>
-      <br />
-      <sub>Hands-free voice coding, debugging, and terminal execution</sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="./frontend/public/icon.png" alt="VocodeAI Cloud IDE Icon" width="140" />
+  <br />
+  <strong>VocodeAI Cloud Platform</strong>
+  <br />
+  <sub>Instant browser-based IDE, real-time team collaboration &amp; isolated Docker micro-VMs at <a href="https://vocodeai.com">vocodeai.com</a></sub>
+</p>
 
 <p align="center">
   <strong>Supported Languages &amp; Runtimes</strong>
