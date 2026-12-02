@@ -1,6 +1,7 @@
 import * as fileService from "../services/fileService.js";
 import * as r2Service from "../services/r2Service.js";
 import { execInWorkspace } from "../sandbox/execService.js";
+import { installRuntimeForWorkspace } from "../services/runtimeService.js";
 import FileNode from "../models/FileNode.js";
 import { buildWsQuery } from "../controllers/fileController.js";
 
@@ -132,6 +133,27 @@ export async function executeAI({
           command: cmd.command,
         });
         results.push(output?.output || output || "Executed command");
+        break;
+      }
+
+      case "change_runtime":
+      case "install_runtime": {
+        const tool = cmd.tool || cmd.runtime || cmd.language;
+        const version = cmd.version || cmd.targetVersion;
+        try {
+          const rtResult = await installRuntimeForWorkspace({
+            userId,
+            workspaceId,
+            tool,
+            version,
+            manager: cmd.manager,
+          });
+          results.push(
+            `Installed ${rtResult.tool}@${rtResult.version}: ${rtResult.output || "done"}`
+          );
+        } catch (rtErr) {
+          results.push(`Failed to install ${tool || "runtime"} ${version || ""}: ${rtErr.message}`);
+        }
         break;
       }
 

@@ -11,13 +11,36 @@ const IGNORED_EXTENSIONS = [
   ".dylib",
 ];
 
-const IGNORED_FILENAMES = ["a.out", "a.exe", ".workspace.json", ".ds_store", "thumbs.db"];
+const IGNORED_FILENAMES = [
+  "a.out",
+  "a.exe",
+  ".ds_store",
+  "thumbs.db",
+  ".git",
+  ".git-credentials",
+  ".bash_history",
+];
+
+const IGNORED_DIRS = new Set([
+  ".local",
+  ".npm",
+  ".cache",
+  ".config",
+  ".sdkman",
+  ".git",
+  "node_modules",
+  "__pycache__",
+  ".venv",
+  ".pytest_cache",
+]);
 
 export function isIgnoredArtifact(path) {
   if (!path) return true;
-  const lower = path.toLowerCase();
-  const filename = lower.split("/").pop();
+  const lower = path.toLowerCase().replace(/\\/g, "/");
+  const segments = lower.split("/").filter(Boolean);
+  const filename = segments[segments.length - 1] || "";
 
+  if (segments.some((seg) => IGNORED_DIRS.has(seg))) return true;
   if (IGNORED_FILENAMES.includes(filename)) return true;
   if (IGNORED_EXTENSIONS.some((ext) => filename.endsWith(ext))) return true;
 

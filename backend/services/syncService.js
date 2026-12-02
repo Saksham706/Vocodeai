@@ -12,7 +12,10 @@ const IGNORED_PATTERNS = [
   ".pytest_cache",
   ".npm",
   ".cache",
-  ".DS_Store",
+  ".local",
+  ".config",
+  ".sdkman",
+  ".ds_store",
   ".workspace.json",
 ];
 

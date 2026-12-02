@@ -1,10 +1,44 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { FaMicrophone, FaStop } from "react-icons/fa";
 
-export default function VoiceInput({ onCommand }) {
+export default function VoiceInput({ onCommand, onInterim }) {
   const [listening, setListening] = useState(false);
+  const [liveText, setLiveText] = useState("");
   const [errorNotice, setErrorNotice] = useState("");
   const recognitionRef = useRef(null);
+  const silenceTimerRef = useRef(null);
+  const latestTranscriptRef = useRef("");
+  const committedRef = useRef(false);
+
+  const clearTimers = () => {
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      clearTimers();
+      try {
+        recognitionRef.current?.abort();
+      } catch {}
+    };
+  }, []);
+
+  const commitAndStop = (text) => {
+    const clean = (text || "").trim();
+    if (!clean || committedRef.current) return;
+    committedRef.current = true;
+    clearTimers();
+    setLiveText("");
+    latestTranscriptRef.current = "";
+    try {
+      recognitionRef.current?.stop();
+    } catch {}
+    setListening(false);
+    if (onCommand) onCommand(clean);
+  };
 
   const startListening = () => {
     const SpeechRecognition =
@@ -17,29 +51,73 @@ export default function VoiceInput({ onCommand }) {
     }
 
     try {
+      clearTimers();
+      committedRef.current = false;
+      latestTranscriptRef.current = "";
+      setLiveText("");
+
       const recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = false;
+      recognition.continuous = true;
+      recognition.interimResults = true;
       recognition.lang = "en-US";
+      recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
         setListening(true);
       };
 
       recognition.onresult = (event) => {
-        const text = event.results?.[0]?.[0]?.transcript;
-        if (text && onCommand) {
-          onCommand(text);
+        let finalChunk = "";
+        let interimChunk = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          if (res.isFinal) {
+            finalChunk += res[0].transcript;
+          } else {
+            interimChunk += res[0].transcript;
+          }
+        }
+
+        const combined = (finalChunk || interimChunk).trim();
+        if (combined) {
+          latestTranscriptRef.current = combined;
+          setLiveText(combined);
+          if (onInterim) onInterim(combined);
+        }
+
+        if (finalChunk.trim()) {
+          commitAndStop(finalChunk);
+          return;
+        }
+
+        // Fast 700ms silence auto-commit so user doesn't wait for slow browser isFinal
+        if (interimChunk.trim()) {
+          clearTimers();
+          silenceTimerRef.current = setTimeout(() => {
+            if (latestTranscriptRef.current && !committedRef.current) {
+              commitAndStop(latestTranscriptRef.current);
+            }
+          }, 700);
         }
       };
 
       recognition.onerror = (err) => {
-        console.warn("Speech recognition error:", err.error);
+        clearTimers();
+        if (err.error !== "no-speech" && err.error !== "aborted") {
+          console.warn("Speech recognition error:", err.error);
+        }
         setListening(false);
+        setLiveText("");
       };
 
       recognition.onend = () => {
-        setListening(false);
+        clearTimers();
+        if (latestTranscriptRef.current && !committedRef.current) {
+          commitAndStop(latestTranscriptRef.current);
+        } else {
+          setListening(false);
+          setLiveText("");
+        }
       };
 
       recognition.start();
@@ -51,10 +129,16 @@ export default function VoiceInput({ onCommand }) {
   };
 
   const stopListening = () => {
+    clearTimers();
+    if (latestTranscriptRef.current && !committedRef.current) {
+      commitAndStop(latestTranscriptRef.current);
+      return;
+    }
     try {
       recognitionRef.current?.stop();
     } catch {}
     setListening(false);
+    setLiveText("");
   };
 
   return (
@@ -68,9 +152,9 @@ export default function VoiceInput({ onCommand }) {
         {listening ? <FaStop /> : <FaMicrophone />}
       </button>
 
-      {errorNotice && (
+      {(errorNotice || liveText) && (
         <div className="voice-tooltip">
-          {errorNotice}
+          {errorNotice || `🎙️ "${liveText}"`}
         </div>
       )}
     </div>

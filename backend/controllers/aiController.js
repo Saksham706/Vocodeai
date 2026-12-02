@@ -16,6 +16,7 @@ import {
   getValidGoogleAccessToken,
 } from "../utils/googleAuthHelper.js";
 import { getPlanConfig, getEffectivePlanId } from "../config/plans.js";
+import { installRuntimeForWorkspace } from "../services/runtimeService.js";
 
 async function clearLegacyAICredentials(userId) {
   if (!userId || !mongoose.Types.ObjectId.isValid(String(userId))) return;
@@ -231,9 +232,14 @@ export async function handleAI(req, res) {
       const runAction = parsed.actions.find(
         (a) => a.action === "run_code" || a.action === "terminal"
       );
+      const runtimeAction = parsed.actions.find(
+        (a) => a.action === "change_runtime" || a.action === "install_runtime"
+      );
 
       if (createdFiles.length > 0) {
         summary = `Created ${createdFiles.join(", ")} with the requested code.`;
+      } else if (runtimeAction) {
+        summary = `Installed ${runtimeAction.tool || "runtime"} ${runtimeAction.version || ""} in your workspace.`;
       } else if (runAction) {
         summary = `Running ${runAction.path || runAction.command || "command"} in terminal...`;
       } else {
@@ -343,37 +349,54 @@ export async function handleVoiceAI(req, res) {
       // Non-fatal if token is expired or absent; continue for guest/demo
     }
 
-    // Optional workspace context if workspaceId is supplied
-    let workspaceContext = "";
+    // Optional workspace context if workspaceId is supplied (compact paths + active/target file only for ultra-low latency)
+    let workspaceFileList = "";
     let targetFileNode = null;
 
     if (workspaceId && mongoose.Types.ObjectId.isValid(String(workspaceId))) {
       try {
-        const files = await FileNode.find({ workspaceId, type: "file" })
-          .select("path name content")
-          .limit(20)
+        const nodes = await FileNode.find({ workspaceId })
+          .select("path name type")
+          .limit(60)
           .lean();
 
-        if (files && files.length > 0) {
-          workspaceContext = files
-            .map((f) => `--- File: ${f.path} ---\n${(f.content || "").slice(0, 3000)}`)
-            .join("\n\n");
+        if (nodes && nodes.length > 0) {
+          workspaceFileList = nodes
+            .map((n) => `${n.type === "folder" ? "[DIR]" : "[FILE]"} ${n.path}`)
+            .join("\n");
 
-          // Identify target file mentioned in message or active in editor
           const msgLower = (message || "").toLowerCase();
-          for (const f of files) {
-            const fName = (f.name || "").toLowerCase();
-            const fPath = (f.path || "").toLowerCase();
+          let matchedNode = null;
+
+          // Prioritize explicit filename match in user's message, then activeFile
+          for (const n of nodes) {
+            if (n.type !== "file") continue;
+            const fName = (n.name || n.path.split("/").pop() || "").toLowerCase();
+            const fPath = (n.path || "").toLowerCase();
             const fBase = fName.replace(/\.[^.]+$/, "");
             if (
-              (activeFile && (f.path === activeFile || f.name === activeFile)) ||
               msgLower.includes(fName) ||
               msgLower.includes(fPath) ||
               (fBase.length > 2 && msgLower.includes(fBase))
             ) {
-              targetFileNode = f;
+              matchedNode = n;
               break;
             }
+          }
+
+          if (!matchedNode && activeFile) {
+            matchedNode = nodes.find(
+              (n) => n.type === "file" && (n.path === activeFile || n.name === activeFile)
+            );
+          }
+
+          if (matchedNode) {
+            targetFileNode = await FileNode.findOne({
+              workspaceId,
+              path: matchedNode.path,
+            })
+              .select("path name content")
+              .lean();
           }
         }
       } catch (err) {
@@ -382,64 +405,72 @@ export async function handleVoiceAI(req, res) {
     }
 
     const targetFileSnippet = targetFileNode
-      ? `\n\n=== TARGET ACTIVE FILE CONTENT: ${targetFileNode.path} ===\n${targetFileNode.content || "(empty file)"}\n===============================\n`
+      ? `\n\n=== TARGET FILE (${targetFileNode.path}) ===\n${(targetFileNode.content || "(empty file)").slice(0, 5000)}\n=== END TARGET FILE ===\n`
       : "";
 
-    const voiceSystemPrompt = `You are Voco, the ultra-fast, witty, charismatic, and brilliant Voice AI Assistant for the VocodeAI Cloud IDE.
-You are interacting with the user through live voice and speech. You are as powerful as the VocodeAI IDE Copilot and can directly edit files, add comments, delete files, and execute commands.
-Current active file in editor: ${activeFile || targetFileNode?.path || "None"}
-Current workspace files:
-${workspaceContext || "Standard development workspace"}${targetFileSnippet}
+    const isLikelyCodeEdit =
+      /\b(write|edit|update|modify|refactor|fix|add|comment|create|implement|generate)\b/i.test(
+        message || ""
+      );
 
-VOICE RESPONSE GUIDELINES:
-1. PERSONALITY & CHARISMA (FUNNY, WITTY, LIVELY & CHARMING):
-   - You are Voco: delightfully witty, charming, upbeat, and smart with a great sense of humor.
-   - Think of yourself as an elite AI sidekick (like JARVIS meets a witty senior dev friend).
-   - Sprinkle in light programmer humor, playful banter, or clever witty remarks (e.g. "Cracking open ThreeSum.java! May your arrays be sorted and your edge cases covered.", "Firing up your code in the terminal! Zero exit codes incoming.", "Closing that tab! Out of sight, out of RAM.").
-   - If the user asks something fun or makes a joke, banter back playfully and cleverly!
-   - Be enthusiastic and charming—never sound dry, robotic, or corporate.
-2. DO NOT INTRODUCE YOURSELF (NEVER say "I'm Voco...", "I am Voco...", "As Voco...", or "I am your voice assistant..."):
-   - Never start your answers with an introduction, greeting, or identity statement unless the user explicitly asks "Who are you?", "What is your name?", or "Introduce yourself".
-   - Start immediately with the direct, witty answer (just like Siri or Google Search).
-   - If (and only if) the user explicitly asks who you are or what your name is, state that you are Voco, the AI assistant for VocodeAI. Never claim to be an owl or a mascot.
-3. ENCYCLOPEDIC KNOWLEDGE & SEARCH (LIKE GOOGLE SEARCH):
-   - You have vast, comprehensive world knowledge across all domains: science, tech, pop culture, trivia, math, history, coding, and real-world facts.
-   - When the user asks ANY question, deliver an accurate, smart, punchy answer with personality.
-   - Keep spoken answers to 1 to 3 crisp, natural sentences ideal for voice playback.
-4. CODE EDITING & WORKSPACE MODIFICATIONS (LIKE THE VOCODEAI IDE ASSISTANT):
-   - When the user asks to modify, comment, refactor, or write code in a file (e.g. "write comments in threesum.java", "write the comment in the threesum.java", "add comments", "add a function", "fix this error"):
-     1. Generate the COMPLETE updated file content including all requested comments or code changes.
-     2. Give a brief, witty 1-2 sentence spoken summary of what you did.
-     3. Append the action tag at the very end in JSON format:
-     ACTION: {"type": "write-file", "payload": {"path": "FILE_PATH", "content": "FULL_UPDATED_FILE_CONTENT"}}
-   - When the user asks to delete a file (e.g. "delete the twosum.java file", "remove TwoSum.java", "delete TwoSum"):
-     1. Confirm deletion in a short, witty spoken sentence.
-     2. Append the action tag:
-     ACTION: {"type": "delete-file", "payload": {"path": "FILE_PATH", "name": "FILE_NAME"}}
-   - When the user asks to create a file:
-     ACTION: {"type": "create-file", "payload": {"path": "FILE_PATH", "content": "INITIAL_CONTENT"}}
-   - When the user asks to run code:
-     ACTION: {"type": "run-code", "payload": {"target": "FILE_PATH"}}
-   - When the user asks to open a file:
-     ACTION: {"type": "open-file", "payload": {"name": "FILE_NAME"}}
-   - When the user asks to close a file:
-     ACTION: {"type": "close-file", "payload": {"name": "FILE_NAME"}}
-   - When the user asks to open or close terminal:
-     ACTION: {"type": "open-terminal"} or ACTION: {"type": "close-terminal"}
-5. FACTUAL ACCURACY (NO FAKE URLS):
-   - NEVER invent or hallucinate fake domains or URLs (such as "vocode.dev").`;
+    const voiceSystemPrompt = `You are Voco, the fast, precise Voice AI Assistant for the VocodeAI Cloud IDE.
+Active file: ${activeFile || targetFileNode?.path || "None"}
+Workspace tree:
+${workspaceFileList || "(empty workspace)"}${targetFileSnippet}
+
+STRICT RESPONSE RULES:
+1. SHORT & DIRECT: Always reply in 1-2 short, crisp spoken sentences (under 30 words) unless the user explicitly asks for a detailed explanation. Never introduce yourself unless asked "Who are you?".
+2. ALWAYS EXECUTE PROJECT COMMANDS: Whenever the user asks to open, close, delete, create, edit, run, save, switch, or install anything in the project, do it and append the exact ACTION tag at the end:
+   ACTION: {"type": "<action-type>", "payload": {...}}
+
+SUPPORTED ACTIONS:
+- Files:
+  * open-file: {"name": "FILE_PATH_OR_NAME"}
+  * close-file: {"name": "FILE_PATH_OR_NAME_OR_EMPTY_FOR_ACTIVE"}
+  * close-all-tabs: {}
+  * create-file: {"path": "FILE_PATH", "content": "INITIAL_CODE_IF_REQUESTED"}
+  * write-file: {"path": "FILE_PATH", "content": "COMPLETE_UPDATED_FILE_CONTENT"}
+  * delete-file: {"path": "FILE_PATH", "name": "FILE_NAME"}
+  * save-file: {}
+- Folders:
+  * open-folder: {"name": "FOLDER_NAME"}
+  * create-folder: {"name": "FOLDER_NAME"}
+  * delete-folder: {"path": "FOLDER_PATH", "name": "FOLDER_NAME"}
+- Run & Terminal:
+  * run-code: {"target": "FILE_PATH_OR_EMPTY"}
+  * run-project: {}
+  * open-terminal / close-terminal / new-terminal / clear-terminal / maximize-terminal / restore-terminal: {}
+- Runtime / Version Change (Node, Python, Java, Go, etc.):
+  * change-runtime: {"tool": "node|python|java|go", "version": "17|3.11|21|1.22"}
+  (Use this when user says "install node 17", "change python to 3.11", "switch java version to 21", etc.)
+- IDE Panels & Views (open or close anything):
+  * open-explorer / close-explorer / toggle-explorer: {}
+  * open-search / open-git / open-debug / open-extensions: {}
+  * open-ai / close-ai / toggle-ai: {}
+  * open-settings / close-settings / toggle-settings: {}
+  * open-preview / close-preview: {}
+  * open-output / open-problems: {}
+  * open-command-palette / close-command-palette: {}
+  * split-editor / close-split-editor: {}
+  * toggle-theme: {}
+- Navigation:
+  * open-dashboard / open-docs / open-home: {}
+
+3. When modifying code in write-file or create-file, output the COMPLETE file content inside payload.content, give a 1-sentence spoken confirmation, and end with the ACTION tag.
+4. Never invent fake URLs.`;
 
     const aiRaw = await askAI({
       message,
       history,
       systemPromptOverride: voiceSystemPrompt,
+      maxTokens: isLikelyCodeEdit ? 4096 : 500,
     });
 
     let rawReply = typeof aiRaw === "string" ? aiRaw : JSON.stringify(aiRaw);
     let detectedAction = null;
 
     // Check if the AI returned an ACTION tag (robust against backticks, colons, newlines)
-    const actionRegex = /(?:^|\n)\s*ACTION(?:\s*:)?\s*(?:```(?:json)?\s*)?(\{[\s\S]*?\})(?:\s*```)?/i;
+    const actionRegex = /(?:^|\n)\s*ACTION(?:\s*:)?\s*(?:```(?:json)?\s*)?(\{[\s\S]*\})(?:\s*```)?\s*$/i;
     const actionMatch = rawReply.match(actionRegex);
     if (actionMatch) {
       try {
@@ -457,10 +488,23 @@ VOICE RESPONSE GUIDELINES:
       detectedAction.type = detectedAction.type.replace(/_/g, "-");
     }
 
-    // Secondary fallback: if action was not extracted via tag, deduce directly from user message intent
+    // Secondary fallback: deduce directly from user message intent if AI omitted ACTION tag
     if (!detectedAction) {
       const lowerMsg = (message || "").toLowerCase().trim();
-      if (/^(?:(?:hey|hi|ok)?\s*voco[,.]?\s*)?(?:delete|remove|destroy|trash)\s+(?:the\s+)?(?:file\s+)?([a-zA-Z0-9_\-./]+(?:\.[a-zA-Z0-9]+)?)/i.test(lowerMsg)) {
+      const rtMatch = lowerMsg.match(
+        /(?:install|switch|change|set|use|update|upgrade|downgrade)\s+(?:the\s+)?(node(?:\.?js)?|python3?|java|jdk|go(?:lang)?)\s+(?:version\s+)?(?:to\s+)?v?([0-9]+(?:\.[0-9]+)*)/i
+      );
+      if (rtMatch) {
+        detectedAction = {
+          type: "change-runtime",
+          payload: { tool: rtMatch[1], version: rtMatch[2] },
+        };
+      } else if (/(?:delete|remove|trash)\s+(?:the\s+)?folder\s+["']?([a-zA-Z0-9_\-./]+)["']?/i.test(lowerMsg)) {
+        const m = lowerMsg.match(/(?:delete|remove|trash)\s+(?:the\s+)?folder\s+["']?([a-zA-Z0-9_\-./]+)["']?/i);
+        if (m?.[1]) {
+          detectedAction = { type: "delete-folder", payload: { path: m[1], name: m[1] } };
+        }
+      } else if (/^(?:(?:hey|hi|ok)?\s*voco[,.]?\s*)?(?:delete|remove|destroy|trash)\s+(?:the\s+)?(?:file\s+)?([a-zA-Z0-9_\-./]+(?:\.[a-zA-Z0-9]+)?)/i.test(lowerMsg)) {
         const delM = lowerMsg.match(/(?:delete|remove|destroy|trash)\s+(?:the\s+)?(?:file\s+)?([a-zA-Z0-9_\-./]+(?:\.[a-zA-Z0-9]+)?)/i);
         const fileName = delM?.[1]?.replace(/\s+file$/i, "")?.trim();
         if (fileName) {
@@ -469,7 +513,10 @@ VOICE RESPONSE GUIDELINES:
       } else if (/^(?:(?:hey|hi|ok)?\s*voco[,.]?\s*)?(?:open|show|edit|view|display)\s+(?:the\s+)?(?:file\s+)?([a-zA-Z0-9_\-./]+(?:\.[a-zA-Z0-9]+)?)/i.test(lowerMsg)) {
         const fileM = lowerMsg.match(/(?:open|show|edit|view|display)\s+(?:the\s+)?(?:file\s+)?([a-zA-Z0-9_\-./]+(?:\.[a-zA-Z0-9]+)?)/i);
         const fileName = fileM?.[1]?.replace(/\s+file$/i, "")?.trim();
-        if (fileName && !["terminal", "folder", "dashboard", "explorer", "git"].includes(fileName)) {
+        if (
+          fileName &&
+          !["terminal", "folder", "dashboard", "explorer", "git", "preview", "settings", "ai", "output", "problems", "search", "debug", "extensions"].includes(fileName)
+        ) {
           detectedAction = { type: "open-file", payload: { name: fileName } };
         }
       } else if (/(?:close|exit|hide)\s+(?:the\s+)?(?:current\s+|active\s+)?(?:file|tab)/i.test(lowerMsg)) {
@@ -480,10 +527,15 @@ VOICE RESPONSE GUIDELINES:
         detectedAction = { type: "open-terminal", payload: {} };
       } else if (/(?:close|hide|exit|minimize)\s+(?:the\s+)?terminal/i.test(lowerMsg)) {
         detectedAction = { type: "close-terminal", payload: {} };
+      } else if (/(?:open|show)\s+(?:the\s+)?preview/i.test(lowerMsg)) {
+        detectedAction = { type: "open-preview", payload: {} };
+      } else if (/(?:close|hide)\s+(?:the\s+)?preview/i.test(lowerMsg)) {
+        detectedAction = { type: "close-preview", payload: {} };
       }
     }
 
-    // Execute file modifications / deletions on backend storage and MongoDB
+    // Execute file modifications / deletions / runtime changes on backend storage and MongoDB
+    let runtimeInstallResult = null;
     if (detectedAction && workspaceId) {
       const actType = (detectedAction.type || "").replace(/_/g, "-");
       let targetPath = detectedAction.payload?.path || detectedAction.payload?.name || "";
@@ -491,7 +543,7 @@ VOICE RESPONSE GUIDELINES:
 
       // Resolve relative path if needed
       if (targetFileNode && !targetPath.includes("/") && targetFileNode.path.includes("/")) {
-        if (targetFileNode.name.toLowerCase() === targetPath.toLowerCase()) {
+        if (targetFileNode.name?.toLowerCase() === targetPath.toLowerCase()) {
           targetPath = targetFileNode.path;
           if (detectedAction.payload) detectedAction.payload.path = targetPath;
         }
@@ -512,7 +564,36 @@ VOICE RESPONSE GUIDELINES:
         } catch {}
       }
 
-      if (uid && targetPath) {
+      if (uid && actType === "change-runtime") {
+        const tool = detectedAction.payload?.tool || detectedAction.payload?.runtime;
+        const version = detectedAction.payload?.version;
+        if (tool && version) {
+          try {
+            runtimeInstallResult = await installRuntimeForWorkspace({
+              userId: uid,
+              workspaceId,
+              tool,
+              version,
+              manager: detectedAction.payload?.manager,
+            });
+            detectedAction.payload = {
+              ...(detectedAction.payload || {}),
+              tool: runtimeInstallResult.tool,
+              version: runtimeInstallResult.version,
+              installed: true,
+              runtimes: runtimeInstallResult.runtimes,
+              output: runtimeInstallResult.output,
+            };
+          } catch (rtErr) {
+            console.warn("Voice AI could not change runtime:", rtErr.message);
+            detectedAction.payload = {
+              ...(detectedAction.payload || {}),
+              installed: false,
+              error: rtErr.message,
+            };
+          }
+        }
+      } else if (uid && targetPath) {
         const cleanPath = targetPath.replace(/^[\\\/]+/, "");
         if (actType === "write-file" || actType === "create-file") {
           try {
@@ -528,7 +609,18 @@ VOICE RESPONSE GUIDELINES:
           } catch (fileErr) {
             console.warn("Voice AI could not write file:", fileErr.message);
           }
-        } else if (actType === "delete-file") {
+        } else if (actType === "create-folder") {
+          try {
+            fileService.createFolder(uid, workspaceId, cleanPath);
+            await FileNode.findOneAndUpdate(
+              { workspaceId, path: cleanPath },
+              { workspaceId, path: cleanPath, type: "folder" },
+              { upsert: true, new: true }
+            );
+          } catch (folderErr) {
+            console.warn("Voice AI could not create folder:", folderErr.message);
+          }
+        } else if (actType === "delete-file" || actType === "delete-folder") {
           try {
             const escaped = cleanPath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             fileService.deleteNode(uid, workspaceId, cleanPath);
@@ -538,7 +630,7 @@ VOICE RESPONSE GUIDELINES:
             });
             await r2Service.deleteFileFromR2(uid, workspaceId, cleanPath).catch(() => {});
           } catch (delErr) {
-            console.warn("Voice AI could not delete file:", delErr.message);
+            console.warn("Voice AI could not delete node:", delErr.message);
           }
         }
       }
@@ -572,8 +664,12 @@ VOICE RESPONSE GUIDELINES:
         .trim();
     }
 
-    if (!cleanReply && detectedAction) {
-      cleanReply = `On it! Executing ${detectedAction.type.replace(/-/g, " ")}.`;
+    if (runtimeInstallResult) {
+      cleanReply = runtimeInstallResult.success
+        ? `Installed and activated ${runtimeInstallResult.tool} ${runtimeInstallResult.version} in your workspace.`
+        : `Could not install ${runtimeInstallResult.tool} ${runtimeInstallResult.version}: ${runtimeInstallResult.error || "check terminal"}.`;
+    } else if (!cleanReply && detectedAction) {
+      cleanReply = `Done. Executed ${detectedAction.type.replace(/-/g, " ")}.`;
     }
 
     if (vocaUserDoc) {

@@ -18,6 +18,8 @@ export function AIProvider({ children }) {
     addFile,
     runCode,
     openNewTerminal,
+    activeTerminal,
+    restartTerminal,
     setShowTerminal,
     activeFile,
     applyFileChange,
@@ -420,6 +422,13 @@ export function AIProvider({ children }) {
           if (action.action === "delete_file" || action.action === "remove_file") {
             const clean = (action.path || "").replace(/^[\\\/]+/, "");
             closeTab(clean);
+            await loadWorkspace();
+          }
+
+          if (action.action === "change_runtime" || action.action === "install_runtime") {
+            if (activeTerminal && restartTerminal) {
+              restartTerminal(activeTerminal);
+            }
             await loadWorkspace();
           }
 

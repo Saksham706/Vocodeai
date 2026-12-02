@@ -20,6 +20,7 @@ import {
   FileText,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { isIgnoredArtifact } from "../../utils/buildTree";
 import { useWorkspace } from "../../context/WorkspaceContext";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -121,6 +122,7 @@ export default function CollabPanel({ workspaceId, onClose, onUnreadChange }) {
   const mergedChannels = useMemo(() => {
     const map = new Map();
     for (const ch of channels) {
+      if (ch.folderPath && isIgnoredArtifact(ch.folderPath)) continue;
       map.set(ch.folderPath || "", ch);
     }
     for (const f of treeFolders) {

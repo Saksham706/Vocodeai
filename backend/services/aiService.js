@@ -233,6 +233,7 @@ export async function askAI({
   apiKey = null,
   apiKeys = [],
   backupKeys = [],
+  maxTokens: customMaxTokens = null,
 }) {
   const systemPrompt = `
 You are VocodeAI, an advanced proprietary coding and engineering AI model created for the VocodeAI Cloud IDE.
@@ -264,6 +265,7 @@ CRITICAL RULES:
    - "write_file": Edit / update an existing file.
    - "delete_file": Delete an existing file if user asks to remove/delete it. Format: { "action": "delete_file", "path": "filename.ext" }
    - "run_code": When the user asks to run, execute, test, or compile code/file in terminal. ALWAYS specify "path" with the file name (e.g. "ThreeSum.cpp") AND "command" with the exact shell execution command.
+   - "change_runtime": When the user asks to install, switch, or change a language/runtime version in this project (e.g., "install node 17", "change python to 3.11", "use java 21", "switch go to 1.22"). Specify "tool" (e.g. "node", "python", "java", "go") and "version" (e.g. "17", "3.11", "21", "1.22").
    - "chat": High-level explanation of the code, algorithm logic, and complexity.
 
 3. STRICT OUTPUT FORMAT:
@@ -272,10 +274,12 @@ CRITICAL RULES:
    {
      "actions": [
        {
-         "action": "create_file" | "write_file" | "delete_file" | "run_code" | "chat",
+         "action": "create_file" | "write_file" | "delete_file" | "run_code" | "change_runtime" | "chat",
          "path": "filename.ext",
          "content": "Full source code here",
          "command": "terminal command here",
+         "tool": "node",
+         "version": "17",
          "message": "Chat message explanation here"
        }
      ]
@@ -290,7 +294,7 @@ CRITICAL RULES:
       content: typeof h.content === "string" ? h.content : JSON.stringify(h.content),
     }));
 
-  const maxTokens = 4096;
+  const maxTokens = customMaxTokens || 4096;
   const candidateKeys = resolveCandidateKeys({ provider, apiKey, apiKeys, backupKeys });
 
   // Sequential failover loop: Attempt each key in strictly sequential order

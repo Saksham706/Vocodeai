@@ -1,17 +1,7 @@
 import { getAuthorizedWorkspace } from "../utils/workspaceAccess.js";
 import { execInWorkspace } from "../sandbox/execService.js";
 import { ensureWorkspace } from "../services/fileService.js";
-
-const JAVA_SDKMAN_MAP = {
-  "8": "8.0.432-tem",
-  "11": "11.0.25-tem",
-  "17": "17.0.13-tem",
-  "21": "21.0.5-tem",
-};
-
-function sanitizeVersion(v) {
-  return String(v || "").replace(/[^a-zA-Z0-9._@-]/g, "").trim();
-}
+import { installRuntimeForWorkspace } from "../services/runtimeService.js";
 
 /* ========== GET WORKSPACE RUNTIMES & DETECTED VERSIONS ========== */
 export async function getWorkspaceRuntimes(req, res) {
@@ -83,61 +73,15 @@ export async function installWorkspaceRuntime(req, res) {
       return res.status(403).json({ error: "Write access denied" });
     }
 
-    const cleanTool = sanitizeVersion(tool).toLowerCase();
-    const cleanVersion = sanitizeVersion(version);
-    if (!cleanTool || !cleanVersion) {
-      return res.status(400).json({ error: "Tool and version are required" });
-    }
-
-    const workspacePath = ensureWorkspace(access.ownerId, workspaceId);
-    let installCmd = "";
-
-    if (cleanTool === "java" && manager !== "mise") {
-      const sdkCandidate = JAVA_SDKMAN_MAP[cleanVersion] || cleanVersion;
-      installCmd = [
-        "export SDKMAN_DIR=/usr/local/sdkman",
-        'if [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then',
-        '  . "$SDKMAN_DIR/bin/sdkman-init.sh"',
-        `  yes n | sdk install java ${sdkCandidate} || true`,
-        `  sdk default java ${sdkCandidate}`,
-        `  java -version`,
-        "else",
-        `  export MISE_DATA_DIR=/usr/local/mise`,
-        `  mise use java@temurin-${cleanVersion} || mise use java@${cleanVersion}`,
-        "fi",
-      ].join("\n");
-    } else {
-      installCmd = [
-        "export MISE_DATA_DIR=/usr/local/mise",
-        "export MISE_CACHE_DIR=/usr/local/mise/cache",
-        'export PATH="/usr/local/mise/shims:$PATH"',
-        `mise use ${cleanTool}@${cleanVersion}`,
-        `mise reshim`,
-      ].join("\n");
-    }
-
-    const result = await execInWorkspace({
+    const result = await installRuntimeForWorkspace({
       userId: access.ownerId,
       workspaceId,
-      workspacePath,
-      command: installCmd,
+      tool,
+      version,
+      manager,
     });
 
-    const ws = access.workspace;
-    if (!ws.runtimes) ws.runtimes = {};
-    if (["node", "java", "python", "go"].includes(cleanTool)) {
-      ws.runtimes[cleanTool] = cleanVersion;
-      ws.markModified("runtimes");
-      await ws.save();
-    }
-
-    res.json({
-      success: true,
-      tool: cleanTool,
-      version: cleanVersion,
-      runtimes: ws.runtimes,
-      output: result?.output || result?.stdout || "Runtime updated.",
-    });
+    res.json(result);
   } catch (err) {
     console.error("INSTALL RUNTIME ERROR:", err);
     res.status(500).json({ error: err.message || "Failed to install runtime version" });

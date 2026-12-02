@@ -45,6 +45,7 @@ import {
   discardGitChanges,
 } from "../services/gitApi";
 import { saveFile } from "../services/fileApi";
+import { installWorkspaceRuntime } from "../services/runtimeApi";
 
 import { AIProvider, useAI } from "../context/AIContext";
 import { X, Puzzle } from "lucide-react";
@@ -70,6 +71,7 @@ function WorkspaceLayout() {
     restartTerminal,
     openNewTerminal,
     previewUrl,
+    openTabs,
     activeFile,
     fileContents,
     currentProject,
@@ -90,6 +92,7 @@ function WorkspaceLayout() {
     activeProjectPort,
     isSplitEditor,
     splitEditorFile,
+    toggleSplitEditor,
     closeSplitEditor,
     closeTab,
     deleteNode,
@@ -761,6 +764,144 @@ function WorkspaceLayout() {
         }
       } else if (action === "close-terminal") {
         setShowTerminal(false);
+      } else if (action === "new-terminal") {
+        setShowTerminal(true);
+        setActiveTermTab("terminal");
+        handleAddSession("bash");
+      } else if (action === "clear-terminal") {
+        handleClearTerminal();
+      } else if (action === "maximize-terminal") {
+        setShowTerminal(true);
+        setIsTermMaximized(true);
+      } else if (action === "restore-terminal") {
+        setIsTermMaximized(false);
+      } else if (action === "open-output") {
+        setShowTerminal(true);
+        setActiveTermTab("output");
+      } else if (action === "open-problems") {
+        setShowTerminal(true);
+        setActiveTermTab("problems");
+      } else if (action === "open-preview") {
+        refreshPreview(true);
+      } else if (action === "close-preview") {
+        refreshPreview(false);
+      } else if (action === "open-explorer") {
+        setShowSettings(false);
+        setActivityTab("explorer");
+        setIsExplorerOpen(true);
+      } else if (action === "close-explorer") {
+        setIsExplorerOpen(false);
+      } else if (action === "open-search") {
+        setShowSettings(false);
+        setActivityTab("search");
+        setIsExplorerOpen(true);
+      } else if (action === "open-debug") {
+        setShowSettings(false);
+        setActivityTab("run");
+        setIsExplorerOpen(true);
+      } else if (action === "open-extensions") {
+        setShowSettings(false);
+        setActivityTab("extensions");
+        setIsExplorerOpen(true);
+      } else if (action === "open-ai") {
+        setShowAI(true);
+      } else if (action === "close-ai") {
+        setShowAI(false);
+      } else if (action === "open-settings") {
+        setShowSettings(true);
+      } else if (action === "close-settings") {
+        setShowSettings(false);
+      } else if (action === "open-command-palette") {
+        setShowCommandPalette(true);
+      } else if (action === "close-command-palette") {
+        setShowCommandPalette(false);
+      } else if (action === "split-editor") {
+        toggleSplitEditor?.();
+      } else if (action === "close-split-editor") {
+        closeSplitEditor?.();
+      } else if (action === "close-all-tabs") {
+        if (Array.isArray(openTabs)) {
+          [...openTabs].forEach((tab) => closeTab(tab));
+        }
+      } else if (action === "run-project") {
+        setShowTerminal(true);
+        setActiveTermTab("terminal");
+        runProject();
+      } else if (action === "change-runtime" || action === "install-runtime") {
+        const tool = payload?.tool || "node";
+        const version = payload?.version || "";
+        if (tool && version) {
+          setShowTerminal(true);
+          setActiveTermTab("output");
+          if (payload?.installed) {
+            setOutputLogs?.((prev) => [
+              ...(prev || []),
+              `[Runtime] Activated ${tool}@${version}\n${payload.output || ""}`,
+            ]);
+            if (activeTerminal && restartTerminal) {
+              restartTerminal(activeTerminal);
+            }
+            await loadWorkspace();
+          } else {
+            setOutputLogs?.((prev) => [
+              ...(prev || []),
+              `[Runtime] Installing ${tool}@${version} in workspace...`,
+            ]);
+            try {
+              const rtRes = await installWorkspaceRuntime(workspaceId, {
+                tool,
+                version,
+                manager: payload?.manager,
+              });
+              setOutputLogs?.((prev) => [
+                ...(prev || []),
+                `[Runtime] ✅ Installed ${rtRes.tool}@${rtRes.version}\n${rtRes.output || ""}`,
+              ]);
+              if (activeTerminal && restartTerminal) {
+                restartTerminal(activeTerminal);
+              }
+              await loadWorkspace();
+            } catch (rtErr) {
+              setOutputLogs?.((prev) => [
+                ...(prev || []),
+                `[Runtime] ❌ Failed to install ${tool}@${version}: ${rtErr.message}`,
+              ]);
+            }
+          }
+        }
+      } else if (action === "delete-folder") {
+        const folderName = (payload?.path || payload?.name || "").replace(/["']/g, "").trim();
+        if (folderName) {
+          let folderTarget = folderName;
+          if (tree) {
+            const getL = (n) => (!n ? [] : Array.isArray(n) ? n : Array.isArray(n.children) ? n.children : [n]);
+            const findFolder = (input) => {
+              for (const n of getL(input)) {
+                if (n.type === "folder") {
+                  const nLower = (n.name || "").toLowerCase();
+                  const pLower = (n.path || "").toLowerCase();
+                  const tLower = folderName.toLowerCase();
+                  if (nLower === tLower || pLower === tLower || pLower.endsWith("/" + tLower)) {
+                    return n.path;
+                  }
+                }
+                if (n.children) {
+                  const found = findFolder(n.children);
+                  if (found) return found;
+                }
+              }
+              return null;
+            };
+            const resolved = findFolder(tree);
+            if (resolved) folderTarget = resolved;
+          }
+          try {
+            await deleteNode(folderTarget);
+          } catch (err) {
+            console.warn("Failed to delete folder:", err);
+          }
+          await loadWorkspace();
+        }
       } else if (action === "close-file") {
         let fileTarget = payload?.target || payload?.name || activeFile;
         fileTarget = typeof fileTarget === "string" ? fileTarget.replace(/["']/g, "").trim() : "";

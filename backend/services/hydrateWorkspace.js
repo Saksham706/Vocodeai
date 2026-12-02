@@ -36,6 +36,15 @@ export async function hydrateWorkspace(userId, workspaceId) {
   for (const node of nodes) {
     const cleanPath = (node.path || "").replace(/^[\\\/]+/, "").replace(/\\/g, "/");
     if (!cleanPath) continue;
+    // Skip container-internal runtime/cache state paths (e.g., .local/state/mise, .cache)
+    if (
+      cleanPath === ".local" ||
+      cleanPath.startsWith(".local/state/") ||
+      cleanPath.startsWith(".local/share/") ||
+      cleanPath.startsWith(".cache/")
+    ) {
+      continue;
+    }
     if (node.type === "folder") {
       folders.push(cleanPath);
     } else if (node.type === "file") {
@@ -72,11 +81,19 @@ export async function hydrateWorkspace(userId, workspaceId) {
           }
         }
 
-        if (typeof content === "string" && content.startsWith("data:") && content.includes(";base64,")) {
-          const base64Data = content.replace(/^data:.*?;base64,/, "");
-          await fs.writeFile(fullPath, Buffer.from(base64Data, "base64"));
-        } else {
-          await fs.writeFile(fullPath, content, "utf-8");
+        try {
+          if (typeof content === "string" && content.startsWith("data:") && content.includes(";base64,")) {
+            const base64Data = content.replace(/^data:.*?;base64,/, "");
+            await fs.writeFile(fullPath, Buffer.from(base64Data, "base64"));
+          } else {
+            await fs.writeFile(fullPath, content, "utf-8");
+          }
+        } catch (writeErr) {
+          if (writeErr.code === "EACCES" || writeErr.code === "EPERM" || writeErr.code === "EISDIR") {
+            console.warn(`[Hydrate Skip ${writeErr.code}] ${node.cleanPath}`);
+          } else {
+            throw writeErr;
+          }
         }
       })
     );

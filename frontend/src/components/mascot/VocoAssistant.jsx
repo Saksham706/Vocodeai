@@ -24,81 +24,184 @@ import "../../styles/VocoAssistant.css";
 
 // Voice command patterns for VocodeAI
 const COMMAND_PATTERNS = [
-  // 1. Code Execution (PRIORITY 1: Handles "run the current opened file in terminal", "run ThreeSum.java in terminal", "run code", "run this file in terminal", "run current file", "run")
+  // 0. Runtime / Version Change (e.g. "install node 17", "install the node 17 version", "change python to 3.11", "switch java to 21")
+  {
+    type: "change-runtime",
+    regex: /(?:install|switch|change|set|use|update|upgrade|downgrade)\s+(?:the\s+)?(node(?:\.?js)?|python3?|java|jdk|go(?:lang)?)\s+(?:version\s+)?(?:to\s+)?v?([0-9]+(?:\.[0-9]+)*)(?:\s+version)?/i,
+    feedback: (match) => {
+      const tool = (match?.[1] || "runtime").replace(/\.?js$/i, "");
+      const ver = match?.[2] || "";
+      return `Installing ${tool} ${ver} in your project...`;
+    },
+    extractPayload: (match) => ({
+      tool: (match?.[1] || "").toLowerCase(),
+      version: (match?.[2] || "").trim(),
+    }),
+  },
+  // 1. Code Execution & Run Project
+  {
+    type: "run-project",
+    regex: /^(?:(?:hey|hi|ok)\s+(?:voco|voko)[,.]?\s*)?(?:run|start|launch)\s+(?:the\s+|this\s+)?(?:project|app|application|server)$/i,
+    feedback: "Running project.",
+  },
   {
     type: "run-code",
-    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:run|execute|compile|start|test)(?:\s+(?:(?:the|this|my|current|active|opened|open|currently\s+opened)\s+)*(?:file|code|program|project|script)?|\s+["']?([a-zA-Z0-9_\-./]+\.[a-zA-Z0-9]+)["']?|\s+file(?:\s+(?:named|called))?\s+["']?([a-zA-Z0-9_\-./]+)["']?)?(?:\s+(?:in|inside|on)(?:\s+the)?\s+(?:integrated\s+|cloud\s+)?(?:terminal|console|sandbox))?$/i,
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:run|execute|compile|start|test)(?:\s+(?:(?:the|this|my|current|active|opened|open|currently\s+opened)\s+)*(?:file|code|program|script)?|\s+["']?([a-zA-Z0-9_\-./]+\.[a-zA-Z0-9]+)["']?|\s+file(?:\s+(?:named|called))?\s+["']?([a-zA-Z0-9_\-./]+)["']?)?(?:\s+(?:in|inside|on)(?:\s+the)?\s+(?:integrated\s+|cloud\s+)?(?:terminal|console|sandbox))?$/i,
     feedback: (match) => {
       const target = (match?.[1] || match?.[2] || "").replace(/["']/g, "").trim();
-      const wittyLines = [
-        target ? `Firing up ${target} in the terminal! Let's see it fly.` : "Firing up your code in the terminal! Zero exit codes incoming.",
-        target ? `Executing ${target}! Fingers crossed for clean green output.` : "Executing code now. No pressure, compiler!",
-        target ? `Launching ${target}! Let's see what wonders we cooked up.` : "Running your file right now! May your variables stay defined."
-      ];
-      return wittyLines[Math.floor(Math.random() * wittyLines.length)];
+      return target ? `Running ${target}.` : "Running current file.";
     },
     extractPayload: (match) => ({
       target: (match?.[1] || match?.[2] || "").replace(/["']/g, "").trim(),
       name: (match?.[1] || match?.[2] || "").replace(/["']/g, "").trim(),
     }),
   },
-  // 2. Open Folder (e.g. "open the hi folder in the workspace", "open hi folder", "open folder hi", "open folder called components")
+  // 2. Folder Commands (Delete / Open / Create)
+  {
+    type: "delete-folder",
+    regex: /(?:delete|remove|destroy|trash)\s+(?:the\s+)?(?:folder\s+(?:called\s+|named\s+)?["']?([a-zA-Z0-9_\-./]+)["']?|["']?([a-zA-Z0-9_\-./]+)["']?\s+folder)/i,
+    feedback: (match) => {
+      const name = (match?.[1] || match?.[2] || "folder").replace(/["']/g, "").trim();
+      return `Deleted folder ${name}.`;
+    },
+    extractPayload: (match) => {
+      const name = (match?.[1] || match?.[2] || "").replace(/["']/g, "").trim();
+      return { name, path: name };
+    },
+  },
   {
     type: "open-folder",
     regex: /(?:open|expand|show|view|navigate to|go to)(?:\s+the)?\s+(?:folder\s+(?:called\s+|named\s+)?["']?([a-zA-Z0-9_\-./]+)["']?|["']?([a-zA-Z0-9_\-./]+)["']?\s+folder|["']?([a-zA-Z0-9_\-./]+)["']?\s+(?:in|inside)(?:\s+the)?\s+workspace)(?:\s+(?:in|inside)(?:\s+the)?\s+workspace)?/i,
     feedback: (match) => {
       const name = (match?.[1] || match?.[2] || match?.[3] || "folder").replace(/["']/g, "").trim();
-      const wittyLines = [
-        `Cracking open the ${name} folder!`,
-        `Opening ${name} folder. Look at all those lovely files.`,
-        `Navigating right into ${name}. Let's explore!`
-      ];
-      return wittyLines[Math.floor(Math.random() * wittyLines.length)];
+      return `Opening ${name} folder.`;
     },
     extractPayload: (match) => ({
       name: (match?.[1] || match?.[2] || match?.[3] || "").replace(/["']/g, "").trim(),
     }),
   },
-  // 3. Terminal Commands (handles "open terminal", "show terminal", "launch terminal") - Put BEFORE open-file to avoid shadowing
+  // 3. Terminal Commands
+  {
+    type: "new-terminal",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:new|create|add|open\s+a\s+new)\s+terminal$/i,
+    feedback: "Opening new terminal.",
+  },
+  {
+    type: "clear-terminal",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?clear\s+(?:the\s+)?terminal$/i,
+    feedback: "Cleared terminal.",
+  },
+  {
+    type: "maximize-terminal",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:maximize|expand|fullscreen)\s+(?:the\s+)?terminal$/i,
+    feedback: "Maximized terminal.",
+  },
+  {
+    type: "restore-terminal",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:restore|unmaximize|shrink)\s+(?:the\s+)?terminal$/i,
+    feedback: "Restored terminal.",
+  },
   {
     type: "open-terminal",
     regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:open|show|start|launch|toggle|view)\s+(?:the\s+)?(?:integrated\s+|cloud\s+)?terminal$/i,
-    feedback: () => {
-      const wittyLines = [
-        "Integrated cloud terminal is live and ready for action!",
-        "Terminal summoned! Time to unleash some command-line wizardry.",
-        "Opening the terminal. Type away, commander!"
-      ];
-      return wittyLines[Math.floor(Math.random() * wittyLines.length)];
-    },
+    feedback: "Opening terminal.",
   },
   {
     type: "close-terminal",
     regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:close|hide|exit|minimize)\s+(?:the\s+)?(?:integrated\s+|cloud\s+)?terminal$/i,
-    feedback: () => {
-      const wittyLines = [
-        "Terminal tucked away! Sleek and tidy.",
-        "Hiding the terminal for you. Back to pure code focus!",
-        "Closed terminal. Clean workspace, clear mind."
-      ];
-      return wittyLines[Math.floor(Math.random() * wittyLines.length)];
-    },
+    feedback: "Closed terminal.",
+  },
+  // 3a. IDE Panels & Views (Open / Close)
+  {
+    type: "open-preview",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:open|show|launch|view)\s+(?:the\s+)?(?:live\s+)?preview$/i,
+    feedback: "Opening live preview.",
+  },
+  {
+    type: "close-preview",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:close|hide|exit)\s+(?:the\s+)?(?:live\s+)?preview$/i,
+    feedback: "Closed preview.",
+  },
+  {
+    type: "open-ai",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:open|show|launch)\s+(?:the\s+)?(?:ai|ai\s+assistant|ai\s+chat|copilot)$/i,
+    feedback: "Opening AI assistant.",
+  },
+  {
+    type: "close-ai",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:close|hide|exit)\s+(?:the\s+)?(?:ai|ai\s+assistant|ai\s+chat|copilot)$/i,
+    feedback: "Closed AI assistant.",
+  },
+  {
+    type: "open-settings",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:open|show|view)\s+(?:the\s+)?(?:settings|preferences)$/i,
+    feedback: "Opening settings.",
+  },
+  {
+    type: "close-settings",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:close|hide|exit)\s+(?:the\s+)?(?:settings|preferences)$/i,
+    feedback: "Closed settings.",
+  },
+  {
+    type: "open-explorer",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:open|show)\s+(?:the\s+)?(?:explorer|sidebar|file\s+explorer|file\s+tree|files)$/i,
+    feedback: "Opening explorer.",
+  },
+  {
+    type: "close-explorer",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:close|hide)\s+(?:the\s+)?(?:explorer|sidebar|file\s+explorer|file\s+tree)$/i,
+    feedback: "Closed explorer.",
+  },
+  {
+    type: "open-output",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:open|show)\s+(?:the\s+)?output(?:\s+panel|\s+tab)?$/i,
+    feedback: "Opening output panel.",
+  },
+  {
+    type: "open-problems",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:open|show)\s+(?:the\s+)?problems(?:\s+panel|\s+tab)?$/i,
+    feedback: "Opening problems panel.",
+  },
+  {
+    type: "open-command-palette",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:open|show)\s+(?:the\s+)?command\s+palette$/i,
+    feedback: "Opening command palette.",
+  },
+  {
+    type: "close-command-palette",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:close|hide)\s+(?:the\s+)?command\s+palette$/i,
+    feedback: "Closed command palette.",
+  },
+  {
+    type: "split-editor",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?(?:split\s+editor|open\s+split\s+view)$/i,
+    feedback: "Toggling split editor.",
+  },
+  {
+    type: "close-split-editor",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?close\s+split(?:\s+editor)?$/i,
+    feedback: "Closed split editor.",
+  },
+  {
+    type: "close-all-tabs",
+    regex: /^(?:(?:hey|hi|ok)\s+voco[,.]?\s*)?close\s+all\s+(?:files|tabs)$/i,
+    feedback: "Closed all tabs.",
   },
   // 3b. Page & Sidebar Route Navigation (Placed BEFORE open-file so routes never collide with filenames)
   {
     type: "open-home",
     regex: /^(?:(?:hey|hi|ok)?\s*(?:voco|voko|boco|vocode)[,.]?\s*)?(?:go to|open|show|navigate to|switch to|take me to|visit)?\s*(?:the\s+)?(?:home|landing)(?:\s+page)?$/i,
-    feedback: "Opening the home page.",
+    feedback: "Opening home page.",
   },
   {
     type: "open-login",
     regex: /^(?:(?:hey|hi|ok)?\s*(?:voco|voko|boco|vocode)[,.]?\s*)?(?:go to|open|show|navigate to|switch to|take me to)?\s*(?:the\s+)?(?:login|log in|sign in)(?:\s+page)?$/i,
-    feedback: "Taking you to the sign in page.",
+    feedback: "Opening sign in page.",
   },
   {
     type: "open-signup",
     regex: /^(?:(?:hey|hi|ok)?\s*(?:voco|voko|boco|vocode)[,.]?\s*)?(?:go to|open|show|navigate to|switch to|take me to)?\s*(?:the\s+)?(?:signup|sign up|register|create account)(?:\s+page)?$/i,
-    feedback: "Opening the create account page.",
+    feedback: "Opening sign up page.",
   },
   {
     type: "open-forgot",
@@ -108,19 +211,19 @@ const COMMAND_PATTERNS = [
   {
     type: "open-docs",
     regex: /^(?:(?:hey|hi|ok)?\s*(?:voco|voko|boco|vocode)[,.]?\s*)?(?:go to|open|show|read|navigate to|switch to|view)?\s*(?:the\s+)?(?:documentation|docs|guide|help docs)(?:\s+page)?$/i,
-    feedback: "Opening VocodeAI documentation.",
+    feedback: "Opening documentation.",
   },
   {
     type: "open-dashboard",
     regex: /^(?:(?:hey|hi|ok)?\s*(?:voco|voko|boco|vocode)[,.]?\s*)?(?:go to|open|show|navigate to|switch to|back to|view)?\s*(?:the\s+|my\s+)?(?:dashboard|workspaces page|my workspaces|workspaces)(?:\s+tab|\s+page)?$/i,
-    feedback: "Opening your dashboard.",
+    feedback: "Opening dashboard.",
   },
   {
     type: "dashboard-tab",
     regex: /^(?:(?:hey|hi|ok)?\s*(?:voco|voko|boco|vocode)[,.]?\s*)?(?:go to|open|show|navigate to|switch to|view)?\s*(?:the\s+)?(?:(templates|starter templates)|(recycle bin|trash|deleted files|bin)|(account settings|profile|my account))(?:\s+tab|\s+page)?$/i,
     feedback: (match) => {
-      if (match?.[1]) return "Opening starter templates.";
-      if (match?.[2]) return "Opening the recycle bin.";
+      if (match?.[1]) return "Opening templates.";
+      if (match?.[2]) return "Opening recycle bin.";
       return "Opening account settings.";
     },
     extractPayload: (match) => ({
@@ -131,12 +234,12 @@ const COMMAND_PATTERNS = [
     type: "workspace-tab",
     regex: /^(?:(?:hey|hi|ok)?\s*(?:voco|voko|boco|vocode)[,.]?\s*)?(?:go to|open|show|navigate to|switch to|view|toggle)?\s*(?:the\s+)?(?:(explorer|file explorer|file tree|files)|(search|global search|search files)|(git|source control|repository)|(debug|run and debug|run debug)|(extensions|marketplace|plugins)|(ai chat|ai assistant|assistant|chat panel))(?:\s+tab|\s+panel|\s+sidebar)?$/i,
     feedback: (match) => {
-      if (match?.[1]) return "Opening file explorer.";
-      if (match?.[2]) return "Opening global search.";
+      if (match?.[1]) return "Opening explorer.";
+      if (match?.[2]) return "Opening search.";
       if (match?.[3]) return "Opening source control.";
       if (match?.[4]) return "Opening run and debug.";
-      if (match?.[5]) return "Opening extensions marketplace.";
-      return "Opening AI assistant panel.";
+      if (match?.[5]) return "Opening extensions.";
+      return "Opening AI assistant.";
     },
     extractPayload: (match) => ({
       tab: match?.[1]
@@ -152,56 +255,39 @@ const COMMAND_PATTERNS = [
         : "ai",
     }),
   },
-  // 4. Open File (Handles "open the threesum.java file", "open ThreeSum.java", "open file TwoSum.java", "open threesum", "show me ThreeSum.java")
+  // 4. Open File
   {
     type: "open-file",
     regex: /^(?:(?:hey|hi|ok)?\s*voco[,.]?\s*)?(?:open|show|view|edit|display)\s+(?:the\s+)?(?:file(?:\s+(?:named|called))?\s+["']?([a-zA-Z0-9_\-./]+)["']?|["']?([a-zA-Z0-9_\-./]+)["']?\s+file|["']?([a-zA-Z0-9_\-./]+\.[a-zA-Z0-9]+)["']?|["']?([a-zA-Z0-9_\-./]+)["']?)$/i,
     feedback: (match) => {
       const name = (match?.[1] || match?.[2] || match?.[3] || match?.[4] || "file").replace(/["']/g, "").trim();
-      const wittyLines = [
-        `Cracking open ${name}! Let's write some beautiful code.`,
-        `Opening ${name} in the editor right away.`,
-        `Pulling up ${name}. May your bugs be few and your logic be flawless!`,
-        `Opening ${name}! Clean code incoming.`
-      ];
-      return wittyLines[Math.floor(Math.random() * wittyLines.length)];
+      return `Opening ${name}.`;
     },
     extractPayload: (match) => ({
       name: (match?.[1] || match?.[2] || match?.[3] || match?.[4] || "").replace(/["']/g, "").trim(),
       target: (match?.[1] || match?.[2] || match?.[3] || match?.[4] || "").replace(/["']/g, "").trim(),
     }),
   },
-  // 5. Close File / Tab (handles "close the file", "close file", "close this file", "close current file", "close tab", "close TwoSum.java")
+  // 5. Close File / Tab
   {
     type: "close-file",
     regex: /^(?:(?:hey|hi|ok)?\s*voco[,.]?\s*)?(?:(?:close|exit|hide)\s+(?:the\s+)?(?:current\s+|active\s+|opened\s+|open\s+|this\s+)?(?:file|tab)(?:\s+(?:named|called)?\s*["']?([a-zA-Z0-9_\-./]+)["']?)?|(?:close|exit)\s+["']?([a-zA-Z0-9_\-./]+\.[a-zA-Z0-9]+)["']?)$/i,
     feedback: (match) => {
-      const name = (match?.[1] || match?.[2] || "file").replace(/["']/g, "").trim();
-      const target = name && name !== "file" ? name : "active file";
-      const wittyLines = [
-        `Closing ${target}! Out of sight, out of RAM.`,
-        `Closed ${target} for you. More room for fresh ideas!`,
-        `Tab closed! Keeping your workspace sleek and clean.`
-      ];
-      return wittyLines[Math.floor(Math.random() * wittyLines.length)];
+      const name = (match?.[1] || match?.[2] || "").replace(/["']/g, "").trim();
+      return name ? `Closed ${name}.` : "Closed active file.";
     },
     extractPayload: (match) => ({
       name: (match?.[1] || match?.[2] || "").replace(/["']/g, "").trim(),
       target: (match?.[1] || match?.[2] || "").replace(/["']/g, "").trim(),
     }),
   },
-  // 6. Delete File (handles "delete the twosum.java file", "delete twosum.java", "remove TwoSum.java", "delete file TwoSum.java")
+  // 6. Delete File
   {
     type: "delete-file",
     regex: /^(?:(?:hey|hi|ok)?\s*voco[,.]?\s*)?(?:delete|remove|destroy|trash)\s+(?:the\s+)?(?:file(?:\s+(?:named|called))?\s+["']?([a-zA-Z0-9_\-./]+)["']?|["']?([a-zA-Z0-9_\-./]+)["']?\s+file|["']?([a-zA-Z0-9_\-./]+\.[a-zA-Z0-9]+)["']?|["']?([a-zA-Z0-9_\-./]+)["']?)$/i,
     feedback: (match) => {
       const name = (match?.[1] || match?.[2] || match?.[3] || match?.[4] || "file").replace(/["']/g, "").trim();
-      const wittyLines = [
-        `Deleting ${name}! Out of sight, out of RAM.`,
-        `Poof! Deleted ${name} from your workspace.`,
-        `Removed ${name}. Keeping your workspace clean and lean.`
-      ];
-      return wittyLines[Math.floor(Math.random() * wittyLines.length)];
+      return `Deleted ${name}.`;
     },
     extractPayload: (match) => ({
       name: (match?.[1] || match?.[2] || match?.[3] || match?.[4] || "").replace(/["']/g, "").trim(),
@@ -212,7 +298,7 @@ const COMMAND_PATTERNS = [
   {
     type: "open-workspace",
     regex: /(?:open|go to|launch|switch to)(?:\s+my)?\s+workspace/i,
-    feedback: "Opening your workspace! Time to build something epic.",
+    feedback: "Opening workspace.",
   },
   // 8. Create File & Folder
   {
@@ -220,7 +306,7 @@ const COMMAND_PATTERNS = [
     regex: /(?:create|make|add|new)\s+(?:a\s+)?file(?:\s+(?:named|called)?\s*["']?([a-zA-Z0-9_\-./]+)["']?)?/i,
     feedback: (match) => {
       const name = (match?.[1] || "").replace(/["']/g, "").trim();
-      return name ? `Creating ${name}! A fresh canvas for pure genius.` : "Creating a new file for you!";
+      return name ? `Creating ${name}.` : "Creating new file.";
     },
     extractPayload: (match) => ({
       name: (match?.[1] || "").replace(/["']/g, "").trim(),
@@ -231,47 +317,32 @@ const COMMAND_PATTERNS = [
     regex: /(?:create|make|add|new)\s+(?:a\s+)?folder(?:\s+(?:named|called)?\s*["']?([a-zA-Z0-9_\-./]+)["']?)?/i,
     feedback: (match) => {
       const name = (match?.[1] || "").replace(/["']/g, "").trim();
-      return name ? `Creating folder ${name}! Keeping the architecture tidy.` : "Creating a new folder!";
+      return name ? `Creating folder ${name}.` : "Creating new folder.";
     },
     extractPayload: (match) => ({
       name: (match?.[1] || "").replace(/["']/g, "").trim(),
     }),
   },
-  // 7. Navigation & Utilities
-  {
-    type: "open-dashboard",
-    regex: /(?:go to|open|show|view)\s+(?:my\s+)?dashboard/i,
-    feedback: "Taking you to your workspace dashboard.",
-  },
-  {
-    type: "open-docs",
-    regex: /(?:open|show|read|go to)\s+(?:the\s+)?(?:documentation|docs|guide)/i,
-    feedback: "Opening VocodeAI documentation.",
-  },
+  // 9. Navigation & Utilities
   {
     type: "toggle-theme",
     regex: /(?:switch|toggle|change)(?:\s+to)?\s+(?:the\s+)?(?:theme|dark mode|light mode)/i,
-    feedback: "Switching appearance theme.",
+    feedback: "Switching theme.",
   },
   {
     type: "open-git",
     regex: /(?:open|show|view|toggle)\s+(?:the\s+)?(?:git|source control|repository)/i,
-    feedback: "Opening source control panel.",
+    feedback: "Opening source control.",
   },
   {
     type: "save-file",
     regex: /(?:save|persist)(?:\s+this|\s+the)?\s+file/i,
-    feedback: "Saving active file to cloud storage.",
+    feedback: "Saved active file.",
   },
   {
     type: "toggle-explorer",
-    regex: /(?:open|toggle|show|close)\s+(?:the\s+)?(?:explorer|files|file tree)/i,
-    feedback: "Toggling file explorer.",
-  },
-  {
-    type: "open-settings",
-    regex: /(?:open|show|view|toggle)\s+(?:settings|preferences)/i,
-    feedback: "Opening settings and preferences.",
+    regex: /toggle\s+(?:the\s+)?(?:explorer|files|file tree|sidebar)/i,
+    feedback: "Toggling explorer.",
   },
 ];
 
@@ -446,7 +517,15 @@ export default function VocoAssistant() {
   const isListeningEnabledRef = useRef(true);
   const restartTimerRef = useRef(null);
   const autoDismissTimerRef = useRef(null);
+  const interimCommitTimerRef = useRef(null);
+  const lastCommittedRef = useRef({ text: "", time: 0 });
+  const orbStateRef = useRef("idle");
+  const voiceHistoryRef = useRef([]);
   const hasDeniedPermissionRef = useRef(false);
+
+  useEffect(() => {
+    orbStateRef.current = orbState;
+  }, [orbState]);
 
   // 2. Hardware Microphone Acquisition (Audio Meter Wave Visualizer)
   const initMicrophone = useCallback(async () => {
@@ -567,6 +646,11 @@ export default function VocoAssistant() {
       };
 
       rec.onresult = (event) => {
+        // Prevent echo / self-hearing while Voco is speaking or thinking
+        if (orbStateRef.current === "speaking" || orbStateRef.current === "thinking") {
+          return;
+        }
+
         let interimText = "";
         let finalText = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -579,13 +663,47 @@ export default function VocoAssistant() {
         }
 
         const spoken = (finalText || interimText).trim();
-        if (spoken) {
-          setTranscript(spoken);
-          checkWakeWord(spoken);
-        }
+        if (!spoken) return;
+
+        setTranscript(spoken);
+        checkWakeWord(spoken);
 
         if (finalText.trim()) {
-          handleFinalSpokenText(finalText.trim());
+          if (interimCommitTimerRef.current) {
+            clearTimeout(interimCommitTimerRef.current);
+            interimCommitTimerRef.current = null;
+          }
+          const cleanFinal = finalText.trim();
+          const now = Date.now();
+          // Deduplicate if interim timer already committed this exact utterance
+          if (
+            lastCommittedRef.current.text &&
+            now - lastCommittedRef.current.time < 2800 &&
+            (cleanFinal.toLowerCase() === lastCommittedRef.current.text.toLowerCase() ||
+              cleanFinal.toLowerCase().startsWith(lastCommittedRef.current.text.toLowerCase()))
+          ) {
+            return;
+          }
+          lastCommittedRef.current = { text: cleanFinal, time: now };
+          handleFinalSpokenText(cleanFinal);
+          return;
+        }
+
+        // Fast 650ms silence auto-commit on interim speech for ultra-low STT latency
+        if (interimText.trim()) {
+          const candidate = interimText.trim();
+          const hasWake = /^(?:hey|hi|ok)?\s*(?:voco|voko|boco|vocode)/i.test(candidate);
+          if (isOpenRef.current || hasWake) {
+            if (interimCommitTimerRef.current) {
+              clearTimeout(interimCommitTimerRef.current);
+            }
+            interimCommitTimerRef.current = setTimeout(() => {
+              interimCommitTimerRef.current = null;
+              if (orbStateRef.current === "speaking" || orbStateRef.current === "thinking") return;
+              lastCommittedRef.current = { text: candidate, time: Date.now() };
+              handleFinalSpokenText(candidate);
+            }, 650);
+          }
         }
       };
 
@@ -664,12 +782,12 @@ export default function VocoAssistant() {
       clearTimeout(autoDismissTimerRef.current);
       autoDismissTimerRef.current = null;
     }
+    stopVocaSpeech();
     hasDeniedPermissionRef.current = false;
     setIsOpen(true);
     setOrbState("listening");
     setTranscript("Listening...");
-    playVocaSound("open"); // Signature Apple Siri double-chime
-    speakVocaText("Hey! How can I help you?");
+    playVocaSound("open"); // Instant Siri chime so user can speak immediately without TTS collision
     await initMicrophone();
   };
 
@@ -737,6 +855,7 @@ export default function VocoAssistant() {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
       if (autoDismissTimerRef.current) clearTimeout(autoDismissTimerRef.current);
+      if (interimCommitTimerRef.current) clearTimeout(interimCommitTimerRef.current);
       if (recognitionRef.current) {
         try {
           recognitionRef.current.onend = null;
@@ -804,20 +923,47 @@ export default function VocoAssistant() {
     const isWorkspaceAction = [
       "open-workspace",
       "open-folder",
+      "delete-folder",
       "open-file",
       "close-file",
+      "close-all-tabs",
       "delete-file",
       "delete_file",
       "write-file",
       "write_file",
       "open-terminal",
       "close-terminal",
+      "new-terminal",
+      "clear-terminal",
+      "maximize-terminal",
+      "restore-terminal",
       "run-code",
+      "run-project",
       "create-file",
       "create-folder",
       "save-file",
       "open-git",
+      "open-search",
+      "open-debug",
+      "open-extensions",
+      "open-explorer",
+      "close-explorer",
       "toggle-explorer",
+      "open-ai",
+      "close-ai",
+      "toggle-ai",
+      "open-preview",
+      "close-preview",
+      "open-output",
+      "open-problems",
+      "open-command-palette",
+      "close-command-palette",
+      "split-editor",
+      "close-split-editor",
+      "close-settings",
+      "toggle-settings",
+      "change-runtime",
+      "install-runtime",
       "workspace-tab",
     ].includes(actionType);
 
@@ -1002,11 +1148,12 @@ export default function VocoAssistant() {
     try {
       const activeWorkspaceId = localStorage.getItem("vocode_recent_workspace");
       const activeFile = localStorage.getItem("vocode_active_file") || null;
-      const res = await askVoiceAI(accessToken, prompt, activeWorkspaceId, activeFile, []);
+      const historyToSend = voiceHistoryRef.current.slice(-6);
+      const res = await askVoiceAI(accessToken, prompt, activeWorkspaceId, activeFile, historyToSend);
 
       let aiText =
         res?.reply ||
-        (typeof res === "string" ? res : "I'm ready to help you build.");
+        (typeof res === "string" ? res : "Done.");
 
       // Clean out identity if not specifically requested
       const isAskingIdentity = /(?:who\s+(?:are\s+you|is\s+voco)|what\s+is\s+your\s+name|what\s+are\s+you|introduce\s+yourself)/i.test(prompt);
@@ -1026,16 +1173,25 @@ export default function VocoAssistant() {
         .trim();
 
       if (!aiText && res?.action?.type) {
-        aiText = `On it! Executing ${res.action.type.replace(/-/g, " ")}.`;
+        aiText = `Done. Executed ${res.action.type.replace(/-/g, " ")}.`;
       }
+
+      // Save turn to short-term voice history
+      voiceHistoryRef.current = [
+        ...voiceHistoryRef.current.slice(-5),
+        { role: "user", content: prompt },
+        { role: "assistant", content: aiText },
+      ];
 
       setAiResponse(aiText);
       setOrbState("speaking");
 
       if (soundEnabled) {
-        speakVocaText(aiText, () => setOrbState("idle"));
+        speakVocaText(aiText, () => {
+          setOrbState(isOpenRef.current && isListeningRef.current ? "listening" : "idle");
+        });
       } else {
-        setOrbState("idle");
+        setOrbState(isOpenRef.current && isListeningRef.current ? "listening" : "idle");
       }
 
       // If the AI identified an executable IDE action, dispatch it to workspace directly!
@@ -1046,13 +1202,15 @@ export default function VocoAssistant() {
     } catch (err) {
       console.warn("AI connection fallback:", err);
       const fallbackMsg =
-        "I'm ready to help you code, run terminal commands, or answer questions about your project.";
+        "I couldn't reach the AI right now. Try a direct command or check your connection.";
       setAiResponse(fallbackMsg);
       setOrbState("speaking");
       if (soundEnabled) {
-        speakVocaText(fallbackMsg, () => setOrbState("idle"));
+        speakVocaText(fallbackMsg, () => {
+          setOrbState(isOpenRef.current && isListeningRef.current ? "listening" : "idle");
+        });
       } else {
-        setOrbState("idle");
+        setOrbState(isOpenRef.current && isListeningRef.current ? "listening" : "idle");
       }
     }
   };
