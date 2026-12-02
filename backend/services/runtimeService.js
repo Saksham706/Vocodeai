@@ -90,10 +90,10 @@ export async function installRuntimeForWorkspace({
     installCmd = [
       "export MISE_DATA_DIR=/usr/local/mise",
       "export MISE_CACHE_DIR=/usr/local/mise/cache",
+      "export MISE_CONFIG_DIR=/usr/local/mise",
       'export PATH="/usr/local/mise/shims:$PATH"',
       `mise use -g ${cleanTool}@${cleanVersion} || mise use ${cleanTool}@${cleanVersion}`,
       "mise reshim",
-      'grep -q "set +h" /etc/vocode_bashrc 2>/dev/null || sed -i "1i set +h" /etc/vocode_bashrc 2>/dev/null || true',
       versionCheckCmd,
     ].join("\n");
   }

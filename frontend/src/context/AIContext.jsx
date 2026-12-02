@@ -18,6 +18,7 @@ export function AIProvider({ children }) {
     addFile,
     runCode,
     openNewTerminal,
+    terminals,
     activeTerminal,
     restartTerminal,
     setShowTerminal,
@@ -426,8 +427,9 @@ export function AIProvider({ children }) {
           }
 
           if (action.action === "change_runtime" || action.action === "install_runtime") {
-            if (activeTerminal && restartTerminal) {
-              restartTerminal(activeTerminal);
+            const targetTerm = activeTerminal || terminals?.[0]?.id;
+            if (targetTerm && restartTerminal) {
+              restartTerminal(targetTerm);
             }
             await loadWorkspace();
           }

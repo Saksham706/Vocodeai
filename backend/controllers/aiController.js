@@ -239,7 +239,10 @@ export async function handleAI(req, res) {
       if (createdFiles.length > 0) {
         summary = `Created ${createdFiles.join(", ")} with the requested code.`;
       } else if (runtimeAction) {
-        summary = `Installed ${runtimeAction.tool || "runtime"} ${runtimeAction.version || ""} in your workspace.`;
+        const rtMsg = (result?.results || []).find(
+          (r) => typeof r === "string" && (r.startsWith("Installed ") || r.startsWith("Failed to install"))
+        );
+        summary = rtMsg || `Installed ${runtimeAction.tool || "runtime"} ${runtimeAction.version || ""} in your workspace.`;
       } else if (runAction) {
         summary = `Running ${runAction.path || runAction.command || "command"} in terminal...`;
       } else {
