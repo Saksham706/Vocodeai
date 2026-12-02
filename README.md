@@ -8,10 +8,19 @@
 
 <br/><br/>
 
-### **AI-Powered Cloud IDE, Voice Companion & Containerized Micro-VM Development Platform**
+### **AI-Powered Cloud IDE, Voice Companion, Real-Time Collaboration & Docker Sandboxes**
 
 <p align="center">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&size=22&duration=3000&pause=1000&color=00FF66&center=true&vCenter=true&width=900&lines=Full-Featured+Cloud+IDE+Powered+by+Monaco+Editor;Real-Time+Docker+Container+Micro-VM+Sandboxes;Interactive+PTY+Terminal+via+node-pty+%2B+xterm.js;Voca+AI+Voice+Coding+Companion+%26+Automation;VS+Code-Grade+Settings+%26+Reactive+Visual+Profiles;Enterprise+JWT+%2B+Google+%26+GitHub+OAuth" />
+  <a href="https://vocodeai.com">
+    <img src="https://img.shields.io/badge/Launch_VocodeAI-vocodeai.com-43E65C?style=for-the-badge&logo=vercel&logoColor=020B08" alt="Launch VocodeAI" />
+  </a>
+  <a href="https://vocodeai.com/docs">
+    <img src="https://img.shields.io/badge/Documentation-vocodeai.com%2Fdocs-0A0F0D?style=for-the-badge&logo=readthedocs&logoColor=43E65C" alt="VocodeAI Documentation" />
+  </a>
+</p>
+
+<p align="center">
+  <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&size=22&duration=3000&pause=1000&color=00FF66&center=true&vCenter=true&width=900&lines=Full-Featured+Cloud+IDE+Powered+by+Monaco+Editor;Real-Time+Multiplayer+Team+Collaboration+%26+Chat;Isolated+Docker+Container+Micro-VM+Sandboxes;Interactive+PTY+Terminal+via+node-pty+%2B+xterm.js;Voca+AI+Voice+Coding+Companion+%26+Automation;Enterprise+JWT+%2B+Google+%26+GitHub+OAuth" />
 </p>
 
 <p align="center">
@@ -33,13 +42,15 @@
 ## 📑 Table of Contents
 
 - [🌟 What is VocodeAI?](#-what-is-vocodeai)
+- [🖼️ Visual & Runtime Showcase](#️-visual--runtime-showcase)
 - [✨ Core Capabilities](#-core-capabilities)
   - [1. Cloud IDE & Code Workspace](#1-cloud-ide--code-workspace)
-  - [2. Docker Micro-VM Sandboxes & Interactive Terminal](#2-docker-micro-vm-sandboxes--interactive-terminal)
-  - [3. Voca AI Voice & Coding Companion](#3-voca-ai-voice--coding-companion)
-  - [4. Professional Settings & Customization Engine](#4-professional-settings--customization-engine)
-  - [5. Visual Identity & Reactive User Profiles](#5-visual-identity--reactive-user-profiles)
-  - [6. Project Templates & Recycle Bin Lifecycle](#6-project-templates--recycle-bin-lifecycle)
+  - [2. Real-Time Team Collaboration](#2-real-time-team-collaboration)
+  - [3. Docker Micro-VM Sandboxes & Interactive Terminal](#3-docker-micro-vm-sandboxes--interactive-terminal)
+  - [4. Voca AI Voice & Coding Companion](#4-voca-ai-voice--coding-companion)
+  - [5. Professional Settings & Customization Engine](#5-professional-settings--customization-engine)
+  - [6. Visual Identity & Reactive User Profiles](#6-visual-identity--reactive-user-profiles)
+  - [7. Project Templates & Recycle Bin Lifecycle](#7-project-templates--recycle-bin-lifecycle)
 - [🏗️ System Architecture](#️-system-architecture)
 - [📁 Codebase Structure](#-codebase-structure)
 - [🚀 Getting Started](#-getting-started)
@@ -56,11 +67,48 @@
 
 ## 🌟 What is VocodeAI?
 
-**VocodeAI** is a cloud developer ecosystem combining:
+**[VocodeAI](https://vocodeai.com)** is a cloud developer ecosystem combining:
 1. A **full-featured cloud IDE** powered by Monaco Editor with live web preview.
-2. An **isolated container sandbox** powered by Docker and WebSocket-driven `node-pty` / `xterm.js` terminals.
-3. An **interactive AI voice & coding companion (Voca)** that writes, debugs, explains, and runs your code hands-free.
-4. A **VS Code-grade customizable preferences engine** supporting both global user settings and per-workspace configurations.
+2. **Real-time multiplayer team collaboration** with workspace invite codes, Editor/Viewer roles, live file sync, active-file presence badges, and folder-based team chat.
+3. An **isolated container sandbox** powered by Docker and WebSocket-driven `node-pty` / `xterm.js` terminals.
+4. An **interactive AI voice & coding companion (Voca)** that writes, debugs, explains, and runs your code hands-free.
+5. A **VS Code-grade customizable preferences engine** supporting both global user settings and per-workspace configurations.
+
+---
+
+## 🖼️ Visual & Runtime Showcase
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./frontend/public/icon.png" alt="VocodeAI Cloud IDE Icon" width="140" />
+      <br />
+      <strong>VocodeAI Cloud Platform</strong>
+      <br />
+      <sub>Instant browser-based IDE &amp; isolated Docker micro-VMs at <a href="https://vocodeai.com">vocodeai.com</a></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./frontend/public/mascot.png" alt="Voca AI Voice Coding Mascot" width="140" />
+      <br />
+      <strong>Voca AI Voice Companion</strong>
+      <br />
+      <sub>Hands-free voice coding, debugging, and terminal execution</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <strong>Supported Languages &amp; Runtimes</strong>
+</p>
+<p align="center">
+  <img src="./frontend/src/assets/pythonlogo.png" alt="Python" width="44" />&nbsp;&nbsp;
+  <img src="./frontend/src/assets/jslogo.png" alt="JavaScript" width="44" />&nbsp;&nbsp;
+  <img src="./frontend/src/assets/javalogo.png" alt="Java" width="44" />&nbsp;&nbsp;
+  <img src="./frontend/src/assets/cpplogo.png" alt="C++" width="44" />&nbsp;&nbsp;
+  <img src="./frontend/src/assets/clogo.png" alt="C" width="44" />&nbsp;&nbsp;
+  <img src="./frontend/src/assets/htmllogo.png" alt="HTML5" width="44" />&nbsp;&nbsp;
+  <img src="./frontend/src/assets/csslogo.png" alt="CSS3" width="44" />
+</p>
 
 ---
 
@@ -74,7 +122,13 @@
 - **Universal Document Viewers**: Embedded viewers for `.docx` (via Mammoth), `.xlsx` (via SheetJS), and `.md` (via Marked).
 - **Import & Export**: 1-click ZIP export of entire workspaces and ZIP project file import.
 
-### 2. Docker Micro-VM Sandboxes & Interactive Terminal
+### 2. Real-Time Team Collaboration
+- **Invite Codes & Email Invites**: Invite teammates via email (with Pending/Accept workflow) or an 8-character **Workspace Invite Code**.
+- **Role-Based Access**: Grant full editing rights (**Editor**) or read-only review access (**Viewer**).
+- **Live Sync & Active-File Presence**: Code edits, file creations, and renames sync across teammates over WebSockets with live initials badges showing who is in each file.
+- **Folder-Based Group Chat**: Dedicated chat channels for `#general` and each project folder (e.g., `#src`, `#backend`) with typing indicators and rich file/folder/image attachments.
+
+### 3. Docker Micro-VM Sandboxes & Interactive Terminal
 - **Dedicated Container Runners**: Workspaces run inside isolated Linux containers (`vocodeai/universal-dev:latest` on Ubuntu 22.04 LTS).
 - **Preloaded Dev Environments**: Node.js 20 LTS, Python 3.10+, Java, Git, Build essentials, and developer utilities.
 - **Real-Time PTY Stream**: Full POSIX terminal emulation via `node-pty` over low-latency WebSockets directly to `xterm.js`.
@@ -82,13 +136,13 @@
 - **Multi-Terminal & Split-Screen**: Split terminal panels side-by-side inside the workspace and manage parallel execution tabs.
 - **Graceful Local Fallback**: Automatically connects to native local terminal fallback if Docker Desktop daemon is offline.
 
-### 3. Voca AI Voice & Coding Companion
+### 4. Voca AI Voice & Coding Companion
 - **Voice-First Coding**: Speak coding commands, prompts, or questions into your microphone.
 - **Speech-to-Text & Natural TTS**: Instant voice transcription and natural conversational audio output.
 - **AI Coding Agent**: Generates boilerplate, fixes runtime errors, explains complex algorithms, and generates terminal commands.
 - **Interactive Voca Mascot**: Animated assistant avatar on your screen with quick-action chips and responsive states.
 
-### 4. Professional Settings & Customization Engine
+### 5. Professional Settings & Customization Engine
 Configurable across **Global User Preferences** and **Workspace Overrides**:
 
 | Category | Available Customizations |
@@ -102,13 +156,13 @@ Configurable across **Global User Preferences** and **Workspace Overrides**:
 | **🔐 Account & Security** | Two-factor authentication toggles, session token management, connected OAuth identities. |
 | **📊 Diagnostics & Telemetry**| Raw JSON preference viewer, reset-to-defaults, performance and error telemetry. |
 
-### 5. Visual Identity & Reactive User Profiles
+### 6. Visual Identity & Reactive User Profiles
 - **Reactive Avatar System**: Switch between custom preset developer badges (**🦉 Voca Robot Owl**, **⚡ Cyber Coder**, **💻 Matrix Terminal**, **🚀 Rocket Pioneer**, **🛡️ Code Guardian**, or Initial Letter badge).
 - **Custom Photo Upload**: In-browser client-side image compression using HTML5 Canvas with instant avatar persistence to MongoDB (`PUT /api/auth/profile`).
 - **Real-Time UI Synchronization**: Profile changes instantly reflect across the dashboard sidebar, workspace header, and user popovers.
 - **Storage & Sandbox Quota Widget**: Visualizes allocated Docker disk usage (e.g. 1.4 GB / 10.0 GB) and micro-VM resource allocation.
 
-### 6. Project Templates & Recycle Bin Lifecycle
+### 7. Project Templates & Recycle Bin Lifecycle
 - **Starter Templates**: 1-click workspace generation for Vanilla Web Apps, React Vite, Node.js REST APIs, Python Data Science, and Express.
 - **Safe Recycle Bin**: Soft deletion moves projects to the Recycle Bin with workspace badges and metadata intact.
 - **Restore & Permanent Purge**: Restore projects back to active workspaces or permanently purge with confirmation modals.
@@ -303,8 +357,8 @@ VITE_BACKEND_URL=http://localhost:8000
 **Full Stack Developer & AI Platform Architect**  
 *React • Node.js • Express • Monaco Editor • Docker • MongoDB • Google Gemini*
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin)](https://linkedin.com)
-[![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=for-the-badge&logo=github)](https://github.com)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/saksham-agarwal706)
+[![Website](https://img.shields.io/badge/Website-vocodeai.com-43E65C?style=for-the-badge&logo=googlechrome&logoColor=020B08)](https://vocodeai.com)
 
 </div>
 
