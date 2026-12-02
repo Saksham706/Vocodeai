@@ -44,8 +44,14 @@ export function createDockerPty(
   } else if (isSh) {
     execArgs.push("sh");
   } else {
-    // Force bash to load the custom vocode bashrc and run interactively with clean prompt
-    execArgs.push("bash", "--rcfile", "/etc/vocode_bashrc", "-i");
+    // Ensure bash hash caching is disabled (set +h) and mise's _mise_hook is preserved even on older Docker images
+    const initCmd =
+      "if ! grep -q 'set +h' /etc/vocode_bashrc 2>/dev/null; then " +
+      "printf 'set +h\\n' > /tmp/.vrc && cat /etc/vocode_bashrc >> /tmp/.vrc && " +
+      "printf '\\ncommand -v _mise_hook >/dev/null 2>&1 && PROMPT_COMMAND=\"prompt_func;_mise_hook\"\\n' >> /tmp/.vrc && " +
+      "mv /tmp/.vrc /etc/vocode_bashrc 2>/dev/null || true; " +
+      "fi; exec bash --rcfile /etc/vocode_bashrc -i";
+    execArgs.push("bash", "-c", initCmd);
   }
 
   const isWindows = process.platform === "win32";
