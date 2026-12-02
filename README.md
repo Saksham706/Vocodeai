@@ -241,8 +241,8 @@ Make sure you have the following installed on your system:
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/yourusername/VocodeAI.git
-cd VocodeAI
+git clone https://github.com/Saksham706/Vocodeai.git
+cd Vocodeai
 ```
 
 ---
@@ -347,6 +347,7 @@ VITE_BACKEND_URL=http://localhost:8000
 *React • Node.js • Express • Monaco Editor • Docker • MongoDB • Google Gemini*
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/saksham-agarwal706)
+[![GitHub](https://img.shields.io/badge/GitHub-VocodeAI-181717?style=for-the-badge&logo=github)](https://github.com/Saksham706/Vocodeai)
 [![Website](https://img.shields.io/badge/Website-vocodeai.com-43E65C?style=for-the-badge&logo=googlechrome&logoColor=020B08)](https://vocodeai.com)
 
 </div>
