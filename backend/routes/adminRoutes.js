@@ -20,6 +20,9 @@ import {
   deleteAnnouncement,
   getActiveAnnouncements,
   getSystemHealth,
+  getSupportFeedback,
+  updateSupportFeedback,
+  deleteSupportFeedback,
 } from "../controllers/adminController.js";
 
 const router = express.Router();
@@ -58,6 +61,11 @@ router.get("/announcements", getAnnouncements);
 router.post("/announcements", createAnnouncement);
 router.patch("/announcements/:id", updateAnnouncement);
 router.delete("/announcements/:id", deleteAnnouncement);
+
+// Support & Feedback (admin view & triage)
+router.get("/support", getSupportFeedback);
+router.patch("/support/:id", updateSupportFeedback);
+router.delete("/support/:id", deleteSupportFeedback);
 
 // System Health
 router.get("/system", getSystemHealth);

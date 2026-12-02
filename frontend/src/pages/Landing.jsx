@@ -5,6 +5,7 @@ import { BACKEND_URL } from "../config/apiConfig";
 import VocodeLogo from "../components/common/VocodeLogo";
 import PricingSection from "../components/billing/PricingSection";
 import AnnouncementTicker from "../components/dashboard/AnnouncementTicker";
+import FooterSupportFeedback from "../components/landing/FooterSupportFeedback";
 const AuthPopupModal = lazy(() => import("../auth/AuthPopupModal"));
 import {
   Rocket,
@@ -960,67 +961,184 @@ export default function Landing() {
           </main>
 
           {/* =========================================================
-         12. FOOTER (Scene 5 — Bugatti Spotlight)
+         12. FOOTER (Scene 5 — Rolls-Royce & Bugatti Atelier Finale)
          ========================================================= */}
-          <footer className={`site-footer pagani-scene pagani-footer-scene ${activeScene === 4 ? "is-in-view" : "is-future"}`} style={{ zIndex: 5 }}>
-            {/* Giant Bugatti-style Cursor-Spotlight Wordmark */}
-            <div
-              className="footer-wordmark-wrap"
-              onClick={() => scrollToSection("top")}
-              onMouseMove={(e) => {
-                const wordmark = e.currentTarget.querySelector(".footer-giant-wordmark");
-                if (!wordmark) return;
-                const rect = wordmark.getBoundingClientRect();
-                wordmark.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-                wordmark.style.setProperty("--my", `${e.clientY - rect.top}px`);
-                wordmark.style.setProperty("--spot-opacity", "1");
-              }}
-              onMouseLeave={(e) => {
-                const wordmark = e.currentTarget.querySelector(".footer-giant-wordmark");
-                if (wordmark) wordmark.style.setProperty("--spot-opacity", "0");
-              }}
-              onTouchStart={(e) => {
-                const wordmark = e.currentTarget.querySelector(".footer-giant-wordmark");
-                const touch = e.touches?.[0];
-                if (!wordmark || !touch) return;
-                const rect = wordmark.getBoundingClientRect();
-                wordmark.style.setProperty("--mx", `${touch.clientX - rect.left}px`);
-                wordmark.style.setProperty("--my", `${touch.clientY - rect.top}px`);
-                wordmark.style.setProperty("--spot-opacity", "1");
-              }}
-              onTouchMove={(e) => {
-                const wordmark = e.currentTarget.querySelector(".footer-giant-wordmark");
-                const touch = e.touches?.[0];
-                if (!wordmark || !touch) return;
-                const rect = wordmark.getBoundingClientRect();
-                wordmark.style.setProperty("--mx", `${touch.clientX - rect.left}px`);
-                wordmark.style.setProperty("--my", `${touch.clientY - rect.top}px`);
-                wordmark.style.setProperty("--spot-opacity", "1");
-              }}
-              onTouchEnd={(e) => {
-                const wordmark = e.currentTarget.querySelector(".footer-giant-wordmark");
-                if (!wordmark) return;
-                setTimeout(() => {
-                  wordmark.style.setProperty("--spot-opacity", "0");
-                }, 650);
-              }}
-              role="button"
-              tabIndex={0}
-              title="VocodeAI — Back to Top"
-            >
-              <span className="footer-giant-wordmark" data-text="VOCODEAI">
-                VOCODEAI
-              </span>
+          <footer
+            className={`site-footer pagani-scene pagani-footer-scene ${activeScene === 4 ? "is-in-view" : "is-future"}`}
+            style={{ zIndex: 5 }}
+          >
+            <div className="footer-atelier-shell">
+              {/* Top Architectural Eyebrow */}
+              <div className="footer-atelier-eyebrow" aria-hidden="true">
+                <span className="footer-eyebrow-rule" />
+                <span className="footer-eyebrow-text">ATELIER VOCODEAI · PRECISION CLOUD ENGINEERING</span>
+                <span className="footer-eyebrow-rule" />
+              </div>
+
+              {/* Giant Bugatti-style Cursor-Spotlight Wordmark */}
+              <div
+                className="footer-wordmark-wrap"
+                onClick={() => scrollToSection("top")}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    scrollToSection("top");
+                  }
+                }}
+                onMouseMove={(e) => {
+                  const wordmark = e.currentTarget.querySelector(".footer-giant-wordmark");
+                  if (!wordmark) return;
+                  const rect = wordmark.getBoundingClientRect();
+                  wordmark.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+                  wordmark.style.setProperty("--my", `${e.clientY - rect.top}px`);
+                  wordmark.style.setProperty("--spot-opacity", "1");
+                }}
+                onMouseLeave={(e) => {
+                  const wordmark = e.currentTarget.querySelector(".footer-giant-wordmark");
+                  if (wordmark) wordmark.style.setProperty("--spot-opacity", "0");
+                }}
+                onTouchStart={(e) => {
+                  const wordmark = e.currentTarget.querySelector(".footer-giant-wordmark");
+                  const touch = e.touches?.[0];
+                  if (!wordmark || !touch) return;
+                  const rect = wordmark.getBoundingClientRect();
+                  wordmark.style.setProperty("--mx", `${touch.clientX - rect.left}px`);
+                  wordmark.style.setProperty("--my", `${touch.clientY - rect.top}px`);
+                  wordmark.style.setProperty("--spot-opacity", "1");
+                }}
+                onTouchMove={(e) => {
+                  const wordmark = e.currentTarget.querySelector(".footer-giant-wordmark");
+                  const touch = e.touches?.[0];
+                  if (!wordmark || !touch) return;
+                  const rect = wordmark.getBoundingClientRect();
+                  wordmark.style.setProperty("--mx", `${touch.clientX - rect.left}px`);
+                  wordmark.style.setProperty("--my", `${touch.clientY - rect.top}px`);
+                  wordmark.style.setProperty("--spot-opacity", "1");
+                }}
+                onTouchEnd={(e) => {
+                  const wordmark = e.currentTarget.querySelector(".footer-giant-wordmark");
+                  if (!wordmark) return;
+                  setTimeout(() => {
+                    wordmark.style.setProperty("--spot-opacity", "0");
+                  }, 650);
+                }}
+                role="button"
+                tabIndex={0}
+                title="VocodeAI — Return to Summit"
+              >
+                <span className="footer-giant-wordmark" data-text="VOCODEAI">
+                  VOCODEAI
+                </span>
+              </div>
+
+              {/* Bespoke Atelier Grid: Brand House & Navigation + Client Concierge */}
+              <div className="footer-atelier-grid">
+                {/* Left: Brand House & Curated Navigation */}
+                <div className="footer-house-panel">
+                  <div className="footer-brand-lockup">
+                    <div className="footer-brand-title-row">
+                      <VocodeLogo size={26} glow={true} />
+                      <span className="footer-brand-name">VocodeAI</span>
+                      <span className="footer-brand-edition">STUDIO</span>
+                    </div>
+                    <p className="footer-mission-statement">
+                      Voice-first cloud engineering atelier crafted for zero-latency creation across every device.
+                    </p>
+                  </div>
+
+                  <nav className="footer-nav-columns" aria-label="Footer navigation">
+                    <div className="footer-nav-col">
+                      <h4 className="footer-col-header">Architecture</h4>
+                      <ul className="footer-links-list">
+                        <li>
+                          <button type="button" onClick={() => scrollToSection("top")}>
+                            Overview
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" onClick={() => scrollToSection("any-device")}>
+                            Any Device
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" onClick={() => scrollToSection("how-it-works")}>
+                            Workflow
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" onClick={() => scrollToSection("pricing")}>
+                            Pricing
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="footer-nav-col">
+                      <h4 className="footer-col-header">Atelier</h4>
+                      <ul className="footer-links-list">
+                        <li>
+                          <button type="button" onClick={() => handleEnter("login")}>
+                            {accessToken ? "Open Workspace" : "Sign In"}
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" onClick={() => handleEnter("signup")}>
+                            Create Account
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" onClick={() => navigate("/docs")}>
+                            Documentation
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="footer-nav-col">
+                      <h4 className="footer-col-header">Connect</h4>
+                      <ul className="footer-links-list">
+                        <li>
+                          <a
+                            href="https://www.linkedin.com/in/saksham-agarwal706"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            LinkedIn
+                          </a>
+                        </li>
+                        <li>
+                          <a
+                            href="https://www.instagram.com/agsaksham._0706"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Instagram
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+                  </nav>
+                </div>
+
+                {/* Right: Bespoke Client Concierge (Support & Feedback) */}
+                <div className="footer-concierge-panel">
+                  <FooterSupportFeedback
+                    accessToken={accessToken}
+                    onRequireAuth={() => handleEnter("signup")}
+                  />
+                </div>
+              </div>
             </div>
 
-            {/* Bottom Sub-bar */}
+            {/* Bottom Signature & Telemetry Bar */}
             <div className="footer-bottom-bar">
               <p className="footer-copyright">
-                © {new Date().getFullYear()} Vocodeai Inc. All rights reserved. Built for developers worldwide.
+                © {new Date().getFullYear()} VocodeAI Inc. All rights reserved.
               </p>
+
               <div className="footer-creator-credit">
                 <span>
-                  Made with <span className="footer-heart" aria-label="love">❤️</span> • Created by{" "}
+                  Crafted with <span className="footer-heart" aria-label="love">♥</span> by{" "}
                   <strong>Saksham Agarwal</strong>
                 </span>
                 <div className="footer-creator-socials">
@@ -1032,7 +1150,7 @@ export default function Landing() {
                     title="LinkedIn"
                     className="footer-social-icon-link"
                   >
-                    <FaLinkedin size={15} />
+                    <FaLinkedin size={14} />
                   </a>
                   <a
                     href="https://www.instagram.com/agsaksham._0706"
@@ -1042,13 +1160,25 @@ export default function Landing() {
                     title="Instagram"
                     className="footer-social-icon-link"
                   >
-                    <FaInstagram size={15} />
+                    <FaInstagram size={14} />
                   </a>
                 </div>
               </div>
-              <div className="footer-system-status">
-                <span className="status-indicator-green" />
-                <span>All Cloud Systems Operational (99.99%)</span>
+
+              <div className="footer-bottom-actions">
+                <div className="footer-system-status">
+                  <span className="status-indicator-green" />
+                  <span>All Systems Operational · 99.99%</span>
+                </div>
+                <button
+                  type="button"
+                  className="footer-top-pill"
+                  onClick={() => scrollToSection("top")}
+                  aria-label="Return to top"
+                >
+                  <span>Summit</span>
+                  <ArrowUp size={12} />
+                </button>
               </div>
             </div>
           </footer>

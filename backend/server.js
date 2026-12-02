@@ -31,6 +31,7 @@ import billingRoutes from "./routes/billingRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import collabRoutes from "./routes/collabRoutes.js";
 import runtimeRoutes from "./routes/runtimeRoutes.js";
+import supportRoutes from "./routes/supportRoutes.js";
 
 import { setupTerminalServer } from "./terminalServer.js";
 import { announcementWss } from "./services/announcementSocket.js";
@@ -199,6 +200,7 @@ app.use("/api/billing", billingRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/collab", collabRoutes);
 app.use("/api/runtimes", runtimeRoutes);
+app.use("/api/support", supportRoutes);
 
 /* ================= STATIC WORKSPACE PREVIEW ================= */
 import fs from "fs";

@@ -3,7 +3,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import {
   LayoutDashboard, Users, CreditCard, FolderOpen,
-  BarChart2, Megaphone, Server, LogOut, ShieldCheck, ArrowLeft,
+  BarChart2, Megaphone, Server, LogOut, ShieldCheck, ArrowLeft, LifeBuoy,
 } from "lucide-react";
 import "../../styles/admin.css";
 
@@ -32,6 +32,7 @@ const NAV = [
     label: "PLATFORM",
     items: [
       { to: "/admin/announcements", label: "Announcements", icon: Megaphone },
+      { to: "/admin/support", label: "Support & Feedback", icon: LifeBuoy },
       { to: "/admin/system", label: "System Health", icon: Server },
     ],
   },

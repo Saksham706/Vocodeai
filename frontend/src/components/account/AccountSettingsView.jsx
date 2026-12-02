@@ -27,6 +27,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { fetchBillingStatus } from "../../services/billingApi";
 import PricingSection from "../billing/PricingSection";
 
 function GithubIcon({ size = 16, className = "" }) {
@@ -151,30 +152,28 @@ export default function AccountSettingsView({ onBack, onSignOut }) {
     loading: true,
   });
 
-  // Load real storage quota and calculation from server
+  // Load real storage quota and billing plan from server
   useEffect(() => {
     if (!accessToken) return;
-    fetchStorageUsage(accessToken)
-      .then((data) => {
-        if (data) {
-          setStorageData({
-            usedFormatted: data.usedFormatted,
-            maxFormatted: data.maxFormatted,
-            percentUtilized: data.percentUtilized,
-            availableFormatted: data.availableFormatted,
-            workspaceCount: data.workspaceCount,
-            loading: false,
-          });
-        }
-      })
-      .catch(() => {
-        setStorageData((prev) => ({
-          ...prev,
-          usedFormatted: "0.0 MB",
-          loading: false,
-        }));
-      });
-  }, [accessToken]);
+    Promise.allSettled([
+      fetchStorageUsage(accessToken),
+      fetchBillingStatus(accessToken),
+    ]).then(([storageRes, billingRes]) => {
+      const data = storageRes.status === "fulfilled" ? storageRes.value : null;
+      const billing = billingRes.status === "fulfilled" ? billingRes.value : null;
+      setStorageData((prev) => ({
+        ...prev,
+        ...(data || {}),
+        usedFormatted: data?.usedFormatted || "0.0 MB",
+        planId: billing?.planId || data?.planId || user?.plan || "free",
+        planName: billing?.plan?.name || data?.planName || undefined,
+        maxWorkspaces: billing?.usage?.maxWorkspaces ?? data?.maxWorkspaces,
+        containerMemoryLabel:
+          billing?.plan?.limits?.containerMemoryLabel || data?.containerMemoryLabel,
+        loading: false,
+      }));
+    });
+  }, [accessToken, user?.plan]);
 
   // Reactive Avatar Switcher: Updates local state, localStorage, dispatches event to bottom sidebar & syncs backend
   const handleSelectAvatar = (newAvatar) => {
@@ -423,10 +422,27 @@ export default function AccountSettingsView({ onBack, onSignOut }) {
         </div>
 
         <div className="account-header-actions">
-          <span className="account-plan-badge">
-            <Sparkles size={13} />
-            <span>Developer Cloud Pro</span>
-          </span>
+          {(() => {
+            const rawPlan = String(storageData.planId || user?.plan || "free").toLowerCase();
+            const planLabel =
+              rawPlan === "ultra"
+                ? "Ultra Plan"
+                : rawPlan === "pro"
+                ? "Pro Plan"
+                : "Free Plan";
+            return (
+              <button
+                type="button"
+                className={`account-plan-badge plan-${rawPlan}`}
+                onClick={() => setActiveTab("billing")}
+                title="View Plans & Billing"
+                style={{ cursor: "pointer" }}
+              >
+                <Sparkles size={13} />
+                <span>{planLabel}</span>
+              </button>
+            );
+          })()}
 
           <button
             type="button"

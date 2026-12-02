@@ -24,6 +24,7 @@ const AdminSubscriptions = lazy(() => import("./pages/admin/AdminSubscriptions")
 const AdminWorkspaces    = lazy(() => import("./pages/admin/AdminWorkspaces"));
 const AdminAnalytics     = lazy(() => import("./pages/admin/AdminAnalytics"));
 const AdminAnnouncements = lazy(() => import("./pages/admin/AdminAnnouncements"));
+const AdminSupport       = lazy(() => import("./pages/admin/AdminSupport"));
 const AdminSystem        = lazy(() => import("./pages/admin/AdminSystem"));
 
 /* =========================
@@ -284,6 +285,7 @@ export default function App() {
               <Route path="workspaces" element={<AdminWorkspaces />} />
               <Route path="analytics" element={<AdminAnalytics />} />
               <Route path="announcements" element={<AdminAnnouncements />} />
+              <Route path="support" element={<AdminSupport />} />
               <Route path="system" element={<AdminSystem />} />
             </Route>
           </Routes>

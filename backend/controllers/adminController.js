@@ -3,6 +3,7 @@ import User from "../models/User.js";
 import Workspace from "../models/Workspace.js";
 import Chat from "../models/Chat.js";
 import Announcement from "../models/Announcement.js";
+import SupportFeedback from "../models/SupportFeedback.js";
 import { PLANS } from "../config/plans.js";
 import { isR2Configured } from "../config/r2.js";
 import { broadcastAnnouncements } from "../services/announcementSocket.js";
@@ -786,5 +787,92 @@ export async function getSystemHealth(req, res) {
     });
   } catch (err) {
     res.status(500).json({ error: "Failed to get system health" });
+  }
+}
+
+/* ─────────────────────────────────────────────
+   SUPPORT & FEEDBACK (ADMIN)
+───────────────────────────────────────────── */
+
+export async function getSupportFeedback(req, res) {
+  try {
+    const { type = "", status = "", search = "", page = 1, limit = 25 } = req.query;
+    const query = {};
+    if (type === "support" || type === "feedback") query.type = type;
+    if (["open", "in_progress", "resolved"].includes(status)) query.status = status;
+    if (search && search.trim()) {
+      const rx = new RegExp(search.trim(), "i");
+      query.$or = [
+        { userName: rx },
+        { userEmail: rx },
+        { subject: rx },
+        { message: rx },
+      ];
+    }
+
+    const pageNum = Math.max(1, Number(page) || 1);
+    const limitNum = Math.min(100, Math.max(1, Number(limit) || 25));
+
+    const [items, total, openCount, supportCount, feedbackCount] = await Promise.all([
+      SupportFeedback.find(query)
+        .sort({ createdAt: -1 })
+        .skip((pageNum - 1) * limitNum)
+        .limit(limitNum)
+        .lean(),
+      SupportFeedback.countDocuments(query),
+      SupportFeedback.countDocuments({ status: "open" }),
+      SupportFeedback.countDocuments({ type: "support" }),
+      SupportFeedback.countDocuments({ type: "feedback" }),
+    ]);
+
+    res.json({
+      success: true,
+      items,
+      total,
+      page: pageNum,
+      pages: Math.max(1, Math.ceil(total / limitNum)),
+      counts: {
+        open: openCount,
+        support: supportCount,
+        feedback: feedbackCount,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to load support & feedback" });
+  }
+}
+
+export async function updateSupportFeedback(req, res) {
+  try {
+    const { id } = req.params;
+    const { status, adminNote } = req.body;
+    const updates = {};
+    if (status && ["open", "in_progress", "resolved"].includes(status)) {
+      updates.status = status;
+    }
+    if (adminNote !== undefined) {
+      updates.adminNote = String(adminNote || "").trim().slice(0, 1000);
+    }
+
+    const updated = await SupportFeedback.findByIdAndUpdate(id, updates, { new: true }).lean();
+    if (!updated) {
+      return res.status(404).json({ error: "Entry not found" });
+    }
+    res.json({ success: true, item: updated });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to update support/feedback entry" });
+  }
+}
+
+export async function deleteSupportFeedback(req, res) {
+  try {
+    const { id } = req.params;
+    const deleted = await SupportFeedback.findByIdAndDelete(id);
+    if (!deleted) {
+      return res.status(404).json({ error: "Entry not found" });
+    }
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to delete entry" });
   }
 }

@@ -30,6 +30,11 @@ const adminApi = {
   updateAnnouncement: (id, body) => api.patch(`/admin/announcements/${id}`, body).then((r) => r.data),
   deleteAnnouncement: (id) => api.delete(`/admin/announcements/${id}`).then((r) => r.data),
 
+  // Support & Feedback
+  getSupportFeedback: (params) => api.get("/admin/support", { params }).then((r) => r.data),
+  updateSupportFeedback: (id, body) => api.patch(`/admin/support/${id}`, body).then((r) => r.data),
+  deleteSupportFeedback: (id) => api.delete(`/admin/support/${id}`).then((r) => r.data),
+
   // System
   getSystemHealth: () => api.get("/admin/system").then((r) => r.data),
 };
