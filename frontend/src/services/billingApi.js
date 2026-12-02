@@ -1,4 +1,5 @@
 import { BACKEND_URL } from "../config/apiConfig";
+import { authFetch } from "../utils/api";
 
 export async function fetchPlans() {
   const res = await fetch(`${BACKEND_URL}/api/billing/plans`);
@@ -9,8 +10,8 @@ export async function fetchPlans() {
 
 export async function fetchBillingStatus(token) {
   const activeToken = token || localStorage.getItem("accessToken") || "";
-  const res = await fetch(`${BACKEND_URL}/api/billing/status`, {
-    headers: { Authorization: `Bearer ${activeToken}` },
+  const res = await authFetch(`${BACKEND_URL}/api/billing/status`, {
+    headers: activeToken ? { Authorization: `Bearer ${activeToken}` } : {},
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "Failed to load billing status");
@@ -19,11 +20,11 @@ export async function fetchBillingStatus(token) {
 
 export async function createRazorpayOrder(token, planId) {
   const activeToken = token || localStorage.getItem("accessToken") || "";
-  const res = await fetch(`${BACKEND_URL}/api/billing/create-order`, {
+  const res = await authFetch(`${BACKEND_URL}/api/billing/create-order`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${activeToken}`,
+      ...(activeToken ? { Authorization: `Bearer ${activeToken}` } : {}),
     },
     body: JSON.stringify({ planId }),
   });
@@ -34,11 +35,11 @@ export async function createRazorpayOrder(token, planId) {
 
 export async function verifyRazorpayPayment(token, payload) {
   const activeToken = token || localStorage.getItem("accessToken") || "";
-  const res = await fetch(`${BACKEND_URL}/api/billing/verify-payment`, {
+  const res = await authFetch(`${BACKEND_URL}/api/billing/verify-payment`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${activeToken}`,
+      ...(activeToken ? { Authorization: `Bearer ${activeToken}` } : {}),
     },
     body: JSON.stringify(payload),
   });

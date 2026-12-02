@@ -5,7 +5,7 @@ import {
   useEffect,
   useCallback,
 } from "react";
-import api from "../utils/api";
+import api, { getTokenExpiryMs, refreshAccessToken } from "../utils/api";
 
 const AuthContext = createContext();
 
@@ -66,13 +66,14 @@ export function AuthProvider({ children }) {
           }
         }
 
-        // Try refresh token endpoint
-        const { data } = await api.post("/auth/refresh-token");
-        if (isMounted && data?.user) {
-          setAccessToken(data.accessToken);
-          setUser(data.user);
-          localStorage.setItem("accessToken", data.accessToken);
-          localStorage.setItem("user", JSON.stringify(data.user));
+        // Try refresh token endpoint (deduplicated)
+        const newToken = await refreshAccessToken();
+        if (isMounted && newToken) {
+          setAccessToken(newToken);
+          try {
+            const savedUser = JSON.parse(localStorage.getItem("user") || "null");
+            if (savedUser) setUser(savedUser);
+          } catch {}
           setLoading(false);
           return;
         }
@@ -82,6 +83,7 @@ export function AuthProvider({ children }) {
           setAccessToken(null);
           setUser(null);
           localStorage.removeItem("accessToken");
+          localStorage.removeItem("refreshToken");
           localStorage.removeItem("user");
         }
       } finally {
@@ -97,6 +99,42 @@ export function AuthProvider({ children }) {
       isMounted = false;
     };
   }, []);
+
+  /* ================= PROACTIVE SILENT REFRESH (BEFORE 15-MIN EXPIRY) ================= */
+  useEffect(() => {
+    if (!accessToken) return;
+
+    let timerId = null;
+    const scheduleRefresh = () => {
+      if (timerId) clearTimeout(timerId);
+      const expMs = getTokenExpiryMs(accessToken);
+      if (!expMs) return;
+
+      // Refresh 60s before JWT expiry (at ~14m for a 15m token)
+      const delayMs = Math.max(5_000, expMs - Date.now() - 60_000);
+      timerId = setTimeout(() => {
+        refreshAccessToken();
+      }, delayMs);
+    };
+
+    const handleResume = () => {
+      if (document.visibilityState === "hidden") return;
+      const expMs = getTokenExpiryMs(localStorage.getItem("accessToken") || accessToken);
+      if (!expMs || expMs - Date.now() <= 120_000) {
+        refreshAccessToken();
+      }
+    };
+
+    scheduleRefresh();
+    window.addEventListener("focus", handleResume);
+    document.addEventListener("visibilitychange", handleResume);
+
+    return () => {
+      if (timerId) clearTimeout(timerId);
+      window.removeEventListener("focus", handleResume);
+      document.removeEventListener("visibilitychange", handleResume);
+    };
+  }, [accessToken]);
 
   /* ================= SYNC ACROSS TABS / WINDOWS ================= */
   useEffect(() => {
@@ -157,6 +195,7 @@ export function AuthProvider({ children }) {
       setAccessToken(null);
       setUser(null);
       localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
       localStorage.removeItem("user");
       localStorage.removeItem("vocode_has_session");
       localStorage.removeItem("vocode_ai_provider_config");

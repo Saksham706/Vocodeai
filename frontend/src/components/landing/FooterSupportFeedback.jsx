@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { LifeBuoy, MessageSquareHeart, Send, Star, Lock, CheckCircle2, AlertCircle } from "lucide-react";
 import { BACKEND_URL } from "../../config/apiConfig";
+import { authFetch } from "../../utils/api";
 
 export default function FooterSupportFeedback({ accessToken, onRequireAuth }) {
   // Support state
@@ -49,7 +50,7 @@ export default function FooterSupportFeedback({ accessToken, onRequireAuth }) {
 
     setState({ loading: true, error: "", success: "", authPrompt: false });
     try {
-      const res = await fetch(`${BACKEND_URL}/api/support`, {
+      const res = await authFetch(`${BACKEND_URL}/api/support`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

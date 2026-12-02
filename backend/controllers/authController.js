@@ -8,7 +8,7 @@ import User from "../models/User.js";
 import PendingSignup from "../models/PendingSignup.js";
 import Workspace from "../models/Workspace.js";
 import { getWorkspacesRoot } from "../config/paths.js";
-import { generateAccessToken, generateRefreshToken } from "../utils/token.js";
+import { generateAccessToken, generateRefreshToken, getRefreshCookieOptions } from "../utils/token.js";
 import { generateOTP, hashOTP } from "../utils/otp.js";
 import { sendEmail } from "../utils/sendEmail.js";
 import {
@@ -256,15 +256,11 @@ export async function login(req, res) {
     user.refreshToken = refreshToken;
     await user.save();
 
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-      path: "/",
-    });
+    res.cookie("refreshToken", refreshToken, getRefreshCookieOptions());
 
     res.json({
       accessToken,
+      refreshToken,
       user: {
         id: user._id,
         email: user.email,
@@ -402,19 +398,19 @@ export async function refreshToken(req, res) {
     user.refreshToken = newRefreshToken;
     await user.save();
 
-    res.cookie("refreshToken", newRefreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-      path: "/",
-    });
+    res.cookie("refreshToken", newRefreshToken, getRefreshCookieOptions());
 
     res.json({
       accessToken: newAccessToken,
+      refreshToken: newRefreshToken,
       user: {
         id: user._id,
         email: user.email,
         firstName: user.firstName,
+        lastName: user.lastName,
+        avatar: user.avatar || "default",
+        phone: user.phone || "",
+        plan: getEffectivePlanId(user),
         isAdmin: Boolean(user.isAdmin),
       },
     });

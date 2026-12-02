@@ -19,7 +19,7 @@ import {
   changePassword,
   getStorageUsage,
 } from "../controllers/authController.js";
-import { generateAccessToken, generateRefreshToken } from "../utils/token.js";
+import { generateAccessToken, generateRefreshToken, getRefreshCookieOptions } from "../utils/token.js";
 import { auth } from "../middleware/auth.js";
 
 const router = express.Router();
@@ -76,12 +76,7 @@ router.get("/google/callback", (req, res, next) => {
       user.refreshToken = refreshToken;
       await user.save();
 
-      res.cookie("refreshToken", refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-        path: "/",
-      });
+      res.cookie("refreshToken", refreshToken, getRefreshCookieOptions());
 
       const userJson = encodeURIComponent(
         JSON.stringify({
