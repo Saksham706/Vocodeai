@@ -50,6 +50,7 @@ import {
   Lock,
   ChevronDown,
   Flame,
+  Download,
 } from "lucide-react";
 import { FaGithub, FaTwitter, FaLinkedin, FaInstagram, FaEnvelope } from "react-icons/fa";
 import "../styles/landing.css";
@@ -473,8 +474,20 @@ export default function Landing() {
             </span>
           </div>
 
-          {/* Right: Enter Experience (Dashboard / Auth) */}
+          {/* Right: Download for PC + Enter Experience (Dashboard / Auth) */}
           <div className="header-actions rr-nav-right">
+            <a
+              href="https://github.com/Saksham706/Vocodeai-app/releases/download/v1.0.1/VocodeAI.Setup.1.0.0.exe"
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+              className="bugatti-download-pc-btn"
+              title="Download VocodeAI for Windows PC"
+              aria-label="Download VocodeAI for PC"
+            >
+              <Download size={14} strokeWidth={2} />
+              <span className="bugatti-download-pc-label">Download for PC</span>
+            </a>
             <button
               type="button"
               className="bugatti-enter-link bugatti-user-btn"

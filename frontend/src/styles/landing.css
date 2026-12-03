@@ -4622,6 +4622,48 @@ html {
   border: 1.5px solid rgba(45, 212, 191, 0.6);
 }
 
+.bugatti-download-pc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 212, 191, 0.34);
+  background: rgba(20, 184, 166, 0.1);
+  color: #e2ece9;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bugatti-download-pc-btn svg {
+  color: #2dd4bf;
+  flex-shrink: 0;
+}
+
+.bugatti-download-pc-btn:hover {
+  border-color: rgba(45, 212, 191, 0.75);
+  background: rgba(20, 184, 166, 0.2);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(45, 212, 191, 0.2);
+}
+
+@media (max-width: 540px) {
+  .bugatti-download-pc-btn {
+    padding: 0 9px;
+    height: 30px;
+  }
+  .bugatti-download-pc-label {
+    display: none;
+  }
+}
+
 .enter-text-mobile {
   display: none;
 }
