@@ -166,7 +166,9 @@ function WorkspaceRedirect() {
 
 function AppExtras({ mountExtras }) {
   const { pathname } = useLocation();
+  const { accessToken } = useAuth();
   const isAdmin = pathname.startsWith("/admin");
+  const isLanding = pathname === "/";
   const [vocoEnabled, setVocoEnabled] = useState(
     () => localStorage.getItem("vocode_voco_disabled") !== "1"
   );
@@ -192,7 +194,7 @@ function AppExtras({ mountExtras }) {
     return () => document.body.classList.remove("admin-plain-cursor");
   }, [isAdmin]);
 
-  if (!mountExtras || isAdmin || !vocoEnabled) return null;
+  if (!mountExtras || isAdmin || isLanding || !accessToken || !vocoEnabled) return null;
 
   return (
     <Suspense fallback={null}>
