@@ -4,11 +4,7 @@
   "main": "server.js",
   "type": "module",
   "scripts": {
-<<<<<<< HEAD
     "start": "nodemon server.js",
-=======
-    "start": "node init && nodemon server.js",
->>>>>>> origin/main
     "prod": "node server.js",
     "worker": "node workers/codeWorker.js"
   },
