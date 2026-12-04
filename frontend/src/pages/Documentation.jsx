@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
   Sparkles,
@@ -41,6 +41,8 @@ import {
   Users,
   MessageSquare,
   KeyRound,
+  Download,
+  Monitor,
 } from "lucide-react";
 import "../styles/Documentation.css";
 
@@ -85,6 +87,19 @@ const DOCS_TOPICS = [
       { id: "step-2-workspace", label: "2. Create Workspace" },
       { id: "step-3-code", label: "3. Speak or Code" },
       { id: "step-4-execute", label: "4. Run in Cloud VM" },
+    ],
+  },
+  {
+    id: "pc-download",
+    label: "PC Download & Desktop App",
+    category: "GETTING STARTED",
+    icon: Monitor,
+    badge: "Windows v1.0.0",
+    readTime: "2 min read",
+    subheadings: [
+      { id: "pc-installer-download", label: "Download Windows Installer" },
+      { id: "smartscreen-launch-steps", label: "Launch & SmartScreen Steps" },
+      { id: "pc-system-requirements", label: "System Requirements" },
     ],
   },
   {
@@ -211,12 +226,16 @@ const DOCS_TOPICS = [
 
 export default function Documentation() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { accessToken } = useAuth();
 
 
   const theme = "dark";
 
-  const [activeTopicId, setActiveTopicId] = useState("overview");
+  const [activeTopicId, setActiveTopicId] = useState(() => {
+    const topicParam = new URLSearchParams(location.search).get("topic");
+    return DOCS_TOPICS.some((t) => t.id === topicParam) ? topicParam : "overview";
+  });
   const [activeSubheadingId, setActiveSubheadingId] = useState("");
   const [progress, setProgress] = useState(0);
   const [copiedId, setCopiedId] = useState(null);
@@ -233,6 +252,16 @@ export default function Documentation() {
     localStorage.setItem("vocode_theme", "dark");
     document.documentElement.setAttribute("data-theme", "dark");
   }, []);
+
+  useEffect(() => {
+    const topicParam = new URLSearchParams(location.search).get("topic");
+    if (topicParam && DOCS_TOPICS.some((t) => t.id === topicParam)) {
+      setActiveTopicId(topicParam);
+      if (mainContentRef.current) {
+        mainContentRef.current.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+  }, [location.search]);
 
   const handleEnterApp = () => {
     if (accessToken) {
@@ -601,6 +630,125 @@ export default function Documentation() {
                     </p>
                   </div>
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* TOPIC 2B: PC DOWNLOAD & DESKTOP APP */}
+          {activeTopicId === "pc-download" && (
+            <div className="docs-topic-body animate-fade-in">
+              <p className="docs-lead-text">
+                Prefer a dedicated native window? Download <strong>VocodeAI Desktop</strong> for Windows PC to run the full Cloud IDE, Monaco Editor, integrated terminal, and Voca AI voice companion as a standalone desktop app.
+              </p>
+
+              <div className="docs-subheading-anchor" id="pc-installer-download">
+                <h2 className="docs-h2">Download Windows Installer</h2>
+                <p className="docs-paragraph">
+                  Click the <strong>Download for PC</strong> button in the top-right navigation bar on the home page, or download the latest Windows installer directly below:
+                </p>
+                <div style={{ marginTop: "0.9rem", marginBottom: "1.4rem" }}>
+                  <a
+                    href="https://github.com/Saksham706/Vocodeai-app/releases/download/v1.0.0/VocodeAI.Setup.1.0.0.exe"
+                    rel="noopener noreferrer"
+                    download
+                    className="docs-enter-cta-btn"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      width: "auto",
+                      padding: "0.65rem 1.2rem",
+                      textDecoration: "none",
+                      fontSize: "0.88rem",
+                      fontWeight: 600,
+                    }}
+                  >
+                    <Download size={15} />
+                    <span>Download VocodeAI.Setup.1.0.0.exe (Windows)</span>
+                  </a>
+                </div>
+              </div>
+
+              <div className="docs-subheading-anchor" id="smartscreen-launch-steps">
+                <h2 className="docs-h2">How to Launch the App (Windows SmartScreen)</h2>
+                <p className="docs-paragraph">
+                  Follow these steps after downloading the installer to launch VocodeAI Desktop on Windows:
+                </p>
+              </div>
+
+              <div className="docs-steps-timeline">
+                <div className="timeline-step">
+                  <div className="step-badge">1</div>
+                  <div className="step-content">
+                    <h3>Open the Downloaded Installer</h3>
+                    <p>
+                      Go to your <code>Downloads</code> folder and double-click <code>VocodeAI.Setup.1.0.0.exe</code>.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="timeline-step">
+                  <div className="step-badge">2</div>
+                  <div className="step-content">
+                    <h3>Click &ldquo;More info&rdquo; on Windows SmartScreen</h3>
+                    <p>
+                      If Windows Defender SmartScreen displays a prompt saying <em>&ldquo;Windows protected your PC&rdquo;</em>, click the <strong>More info</strong> link.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="timeline-step">
+                  <div className="step-badge">3</div>
+                  <div className="step-content">
+                    <h3>Click &ldquo;Run anyway&rdquo; to Launch</h3>
+                    <p>
+                      Once expanded, click the <strong>Run anyway</strong> button at the bottom of the dialog to run the installer and launch VocodeAI Desktop.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="docs-glass-callout pro-tip" style={{ marginTop: "1.5rem" }}>
+                <div className="callout-indicator-bar info" />
+                <div>
+                  <h4 className="callout-title">Why does Windows show &ldquo;Windows protected your PC&rdquo;?</h4>
+                  <p className="callout-desc">
+                    Newly published Windows desktop installers that do not yet carry an EV code-signing certificate trigger Windows SmartScreen by default. Clicking <strong>More info</strong> &rarr; <strong>Run anyway</strong> safely launches the official VocodeAI installer from our GitHub release.
+                  </p>
+                </div>
+              </div>
+
+              <div className="docs-subheading-anchor" id="pc-system-requirements" style={{ marginTop: "1.75rem" }}>
+                <h2 className="docs-h2">System Requirements &amp; Notes</h2>
+              </div>
+
+              <div className="docs-table-wrapper">
+                <table className="docs-table">
+                  <thead>
+                    <tr>
+                      <th>Requirement</th>
+                      <th>Details</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Operating System</strong></td>
+                      <td>Windows 10 or Windows 11 (64-bit)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Installer Package</strong></td>
+                      <td><code>VocodeAI.Setup.1.0.0.exe</code> (NSIS Setup)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Network</strong></td>
+                      <td>Active internet connection for cloud workspaces, Docker sandboxes, and Voca AI</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Account Sync</strong></td>
+                      <td>Sign in with your VocodeAI account to access all existing cloud projects seamlessly</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           )}

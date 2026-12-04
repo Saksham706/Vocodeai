@@ -55,6 +55,9 @@ import {
 import { FaGithub, FaTwitter, FaLinkedin, FaInstagram, FaEnvelope } from "react-icons/fa";
 import "../styles/landing.css";
 
+const PC_DOWNLOAD_URL =
+  "https://github.com/Saksham706/Vocodeai-app/releases/download/v1.0.0/VocodeAI.Setup.1.0.0.exe";
+
 export default function Landing() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -64,6 +67,7 @@ export default function Landing() {
   const [theme] = useState("dark");
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pcDownloadModalOpen, setPcDownloadModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState("login");
   const [authModalError, setAuthModalError] = useState("");
@@ -89,6 +93,15 @@ export default function Landing() {
       window.removeEventListener("storage", syncAvatar);
     };
   }, [user?.avatar]);
+
+  useEffect(() => {
+    if (!pcDownloadModalOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setPcDownloadModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [pcDownloadModalOpen]);
 
   // Open auth popup automatically when redirected via /?auth=login, /?auth=signup, or /?auth=forgot
   useEffect(() => {
@@ -477,9 +490,10 @@ export default function Landing() {
           {/* Right: Download for PC + Enter Experience (Dashboard / Auth) */}
           <div className="header-actions rr-nav-right">
             <a
-              href="https://github.com/Saksham706/Vocodeai-app/releases/download/v1.0.0/VocodeAI.Setup.1.0.0.exe"
+              href={PC_DOWNLOAD_URL}
               rel="noopener noreferrer"
               download
+              onClick={() => setPcDownloadModalOpen(true)}
               className="bugatti-download-pc-btn"
               title="Download VocodeAI for Windows PC"
               aria-label="Download VocodeAI for PC"
@@ -1265,6 +1279,102 @@ export default function Landing() {
       >
         <ArrowUp size={18} />
       </button>
+
+      {pcDownloadModalOpen && (
+        <div
+          className="pc-download-modal-backdrop"
+          onClick={() => setPcDownloadModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pc-download-modal-title"
+        >
+          <div
+            className="pc-download-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="pc-download-modal-header">
+              <div className="pc-download-modal-title-wrap">
+                <span className="pc-download-modal-icon">
+                  <Monitor size={18} />
+                </span>
+                <div>
+                  <h3 id="pc-download-modal-title">VocodeAI for Windows PC</h3>
+                  <span className="pc-download-modal-badge">
+                    VocodeAI.Setup.1.0.0.exe · Windows 10/11
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="pc-download-modal-close"
+                onClick={() => setPcDownloadModalOpen(false)}
+                aria-label="Close download instructions"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="pc-download-status-banner">
+              <CheckCircle2 size={16} />
+              <span>
+                Your download has started.{" "}
+                <a
+                  href={PC_DOWNLOAD_URL}
+                  rel="noopener noreferrer"
+                  download
+                >
+                  Click here if it didn&apos;t start automatically
+                </a>
+                .
+              </span>
+            </div>
+
+            <div className="pc-download-steps">
+              <p className="pc-download-steps-heading">
+                How to launch the app (Windows SmartScreen):
+              </p>
+              <ol className="pc-download-steps-list">
+                <li>
+                  <strong>Open the installer:</strong> Double-click{" "}
+                  <code>VocodeAI.Setup.1.0.0.exe</code> in your{" "}
+                  <code>Downloads</code> folder.
+                </li>
+                <li>
+                  <strong>Click &ldquo;More info&rdquo;:</strong> When Windows
+                  SmartScreen shows <em>&ldquo;Windows protected your PC&rdquo;</em>,
+                  click the <strong>More info</strong> link.
+                </li>
+                <li>
+                  <strong>Click &ldquo;Run anyway&rdquo;:</strong> Click the{" "}
+                  <strong>Run anyway</strong> button to launch the installer and
+                  start VocodeAI Desktop.
+                </li>
+              </ol>
+            </div>
+
+            <div className="pc-download-modal-footer">
+              <button
+                type="button"
+                className="pc-download-docs-link"
+                onClick={() => {
+                  setPcDownloadModalOpen(false);
+                  navigate("/docs?topic=pc-download");
+                }}
+              >
+                <BookOpen size={14} />
+                <span>View PC Download Docs</span>
+              </button>
+              <button
+                type="button"
+                className="pc-download-got-it-btn"
+                onClick={() => setPcDownloadModalOpen(false)}
+              >
+                Got it
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {authModalOpen && (
         <Suspense fallback={null}>
