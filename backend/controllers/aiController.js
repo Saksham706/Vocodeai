@@ -311,99 +311,108 @@ export async function deleteChatHistory(req, res) {
 /* ================= VOCO VOICE AI ASSISTANT ================= */
 export async function handleVoiceAI(req, res) {
   try {
-    const { message, workspaceId, activeFile, history = [] } = req.body;
-    if (!message || !message.trim()) {
-      return res.status(400).json({ error: "Message is required." });
+    const {
+      message = "",
+      audioBase64 = null,
+      audioMimeType = "audio/webm",
+      workspaceId,
+      activeFile,
+      history = [],
+    } = req.body;
+    const hasAudio = typeof audioBase64 === "string" && audioBase64.length > 0;
+    if ((!message || !message.trim()) && !hasAudio) {
+      return res.status(400).json({ error: "Message or audio is required." });
     }
 
-    // Check Voco daily quota if user is authenticated
+    // Run quota user lookup and workspace file tree fetch in parallel to minimize latency
     const vocaTodayKey = new Date().toISOString().slice(0, 10);
-    let vocaUserDoc = null;
+    let uid = null;
     try {
       const authHeader = req.headers.authorization || "";
       const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
       if (token && token !== "demo-token" && !token.startsWith("demo-") && process.env.JWT_SECRET) {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const uid = decoded?.id || decoded?._id;
-        if (uid && mongoose.Types.ObjectId.isValid(String(uid))) {
-          vocaUserDoc = await User.findById(uid);
-          if (vocaUserDoc) {
-            const vPlan = getPlanConfig(vocaUserDoc);
-            if (!vocaUserDoc.vocaDailyUsage || vocaUserDoc.vocaDailyUsage.date !== vocaTodayKey) {
-              vocaUserDoc.vocaDailyUsage = {
-                date: vocaTodayKey,
-                count: 0,
-                lifetimeCount: vocaUserDoc.vocaDailyUsage?.lifetimeCount || 0,
-              };
-            }
-            const vLimit = vPlan.limits.vocaDailyLimit;
-            if (vLimit !== -1 && vocaUserDoc.vocaDailyUsage.count >= vLimit) {
-              return res.status(429).json({
-                error: `Daily Voco AI voice limit reached (${vLimit}/${vLimit} commands today on the ${vPlan.name} plan). Upgrade to Pro or Ultra for more voice commands.`,
-                vocaLimitReached: true,
-                planId: vPlan.id,
-                vocaDailyLimit: vLimit,
-              });
-            }
-          }
+        const candidateId = decoded?.id || decoded?._id;
+        if (candidateId && mongoose.Types.ObjectId.isValid(String(candidateId))) {
+          uid = candidateId;
         }
       }
-    } catch (vocaQuotaErr) {
-      // Non-fatal if token is expired or absent; continue for guest/demo
+    } catch {
+      // Non-fatal if token is expired or absent
+    }
+
+    const hasValidWorkspace =
+      workspaceId && mongoose.Types.ObjectId.isValid(String(workspaceId));
+
+    const [vocaUserDoc, nodes] = await Promise.all([
+      uid ? User.findById(uid).catch(() => null) : Promise.resolve(null),
+      hasValidWorkspace
+        ? FileNode.find({ workspaceId }).select("path name type").limit(60).lean().catch(() => [])
+        : Promise.resolve([]),
+    ]);
+
+    if (vocaUserDoc) {
+      const vPlan = getPlanConfig(vocaUserDoc);
+      if (!vocaUserDoc.vocaDailyUsage || vocaUserDoc.vocaDailyUsage.date !== vocaTodayKey) {
+        vocaUserDoc.vocaDailyUsage = {
+          date: vocaTodayKey,
+          count: 0,
+          lifetimeCount: vocaUserDoc.vocaDailyUsage?.lifetimeCount || 0,
+        };
+      }
+      const vLimit = vPlan.limits.vocaDailyLimit;
+      if (vLimit !== -1 && vocaUserDoc.vocaDailyUsage.count >= vLimit) {
+        return res.status(429).json({
+          error: `Daily Voco AI voice limit reached (${vLimit}/${vLimit} commands today on the ${vPlan.name} plan). Upgrade to Pro or Ultra for more voice commands.`,
+          vocaLimitReached: true,
+          planId: vPlan.id,
+          vocaDailyLimit: vLimit,
+        });
+      }
     }
 
     // Optional workspace context if workspaceId is supplied (compact paths + active/target file only for ultra-low latency)
     let workspaceFileList = "";
     let targetFileNode = null;
 
-    if (workspaceId && mongoose.Types.ObjectId.isValid(String(workspaceId))) {
-      try {
-        const nodes = await FileNode.find({ workspaceId })
-          .select("path name type")
-          .limit(60)
-          .lean();
+    if (nodes && nodes.length > 0) {
+      workspaceFileList = nodes
+        .map((n) => `${n.type === "folder" ? "[DIR]" : "[FILE]"} ${n.path}`)
+        .join("\n");
 
-        if (nodes && nodes.length > 0) {
-          workspaceFileList = nodes
-            .map((n) => `${n.type === "folder" ? "[DIR]" : "[FILE]"} ${n.path}`)
-            .join("\n");
+      const msgLower = (message || "").toLowerCase();
+      let matchedNode = null;
 
-          const msgLower = (message || "").toLowerCase();
-          let matchedNode = null;
-
-          // Prioritize explicit filename match in user's message, then activeFile
-          for (const n of nodes) {
-            if (n.type !== "file") continue;
-            const fName = (n.name || n.path.split("/").pop() || "").toLowerCase();
-            const fPath = (n.path || "").toLowerCase();
-            const fBase = fName.replace(/\.[^.]+$/, "");
-            if (
-              msgLower.includes(fName) ||
-              msgLower.includes(fPath) ||
-              (fBase.length > 2 && msgLower.includes(fBase))
-            ) {
-              matchedNode = n;
-              break;
-            }
-          }
-
-          if (!matchedNode && activeFile) {
-            matchedNode = nodes.find(
-              (n) => n.type === "file" && (n.path === activeFile || n.name === activeFile)
-            );
-          }
-
-          if (matchedNode) {
-            targetFileNode = await FileNode.findOne({
-              workspaceId,
-              path: matchedNode.path,
-            })
-              .select("path name content")
-              .lean();
-          }
+      // Prioritize explicit filename match in user's message, then activeFile
+      for (const n of nodes) {
+        if (n.type !== "file") continue;
+        const fName = (n.name || n.path.split("/").pop() || "").toLowerCase();
+        const fPath = (n.path || "").toLowerCase();
+        const fBase = fName.replace(/\.[^.]+$/, "");
+        if (
+          msgLower.includes(fName) ||
+          msgLower.includes(fPath) ||
+          (fBase.length > 2 && msgLower.includes(fBase))
+        ) {
+          matchedNode = n;
+          break;
         }
-      } catch (err) {
-        console.warn("Could not load workspace context for voice:", err.message);
+      }
+
+      if (!matchedNode && activeFile) {
+        matchedNode = nodes.find(
+          (n) => n.type === "file" && (n.path === activeFile || n.name === activeFile)
+        );
+      }
+
+      if (matchedNode) {
+        targetFileNode = await FileNode.findOne({
+          workspaceId,
+          path: matchedNode.path,
+        })
+          .select("path name content")
+          .lean()
+          .catch(() => null);
       }
     }
 
@@ -460,13 +469,14 @@ SUPPORTED ACTIONS:
   * open-dashboard / open-docs / open-home: {}
 
 3. When modifying code in write-file or create-file, output the COMPLETE file content inside payload.content, give a 1-sentence spoken confirmation, and end with the ACTION tag.
-4. Never invent fake URLs.`;
+4. Never invent fake URLs.${hasAudio ? `\n5. AUDIO INPUT: You are receiving raw spoken audio. First line MUST be "TRANSCRIPT: <exact words spoken by user>", followed on the next line by your 1-2 sentence spoken response and optional ACTION tag.` : ""}`;
 
     const aiRaw = await askAI({
-      message,
+      message: message || (hasAudio ? "Transcribe and execute this voice command." : ""),
+      audio: hasAudio ? { data: audioBase64, mimeType: audioMimeType } : null,
       history,
       systemPromptOverride: voiceSystemPrompt,
-      maxTokens: isLikelyCodeEdit ? 4096 : 500,
+      maxTokens: isLikelyCodeEdit ? 4096 : 200,
     });
 
     let rawReply = typeof aiRaw === "string" ? aiRaw : JSON.stringify(aiRaw);
@@ -639,8 +649,18 @@ SUPPORTED ACTIONS:
       }
     }
 
+    let extractedTranscript = null;
+    if (hasAudio) {
+      const trMatch = rawReply.match(/^\s*TRANSCRIPT\s*:\s*(.+?)(?:\r?\n|$)/i);
+      if (trMatch) {
+        extractedTranscript = trMatch[1].trim();
+        rawReply = rawReply.slice(trMatch[0].length).trim();
+      }
+    }
+
     // Clean up reply: strip ACTION tags, JSON blocks, and code fences so they NEVER leak to voice or UI
     let cleanReply = rawReply
+      .replace(/^\s*TRANSCRIPT\s*:\s*.*(?:\r?\n|$)/im, "")
       .replace(/(?:^|\n)\s*ACTION(?:\s*:\s*|\s+)?[\s\S]*$/i, "")
       .replace(/\bACTION\b\s*:?/gi, "")
       .replace(/```(?:json)?[\s\S]*?```/gi, "")
@@ -688,6 +708,7 @@ SUPPORTED ACTIONS:
     return res.json({
       success: true,
       reply: cleanReply,
+      ...(extractedTranscript ? { transcript: extractedTranscript } : {}),
       action: detectedAction,
     });
   } catch (err) {

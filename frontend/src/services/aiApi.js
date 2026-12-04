@@ -5,7 +5,8 @@ export async function askVoiceAI(
   message,
   workspaceId,
   activeFile,
-  history = []
+  history = [],
+  audio = null
 ) {
   const activeToken = token || localStorage.getItem("accessToken") || "";
   const res = await fetch(`${BACKEND_URL}/api/ai/voice`, {
@@ -15,10 +16,11 @@ export async function askVoiceAI(
       ...(activeToken ? { Authorization: `Bearer ${activeToken}` } : {}),
     },
     body: JSON.stringify({
-      message,
+      message: message || "",
       workspaceId,
       activeFile,
       history,
+      ...(audio?.data ? { audioBase64: audio.data, audioMimeType: audio.mimeType || "audio/webm" } : {}),
     }),
   });
 

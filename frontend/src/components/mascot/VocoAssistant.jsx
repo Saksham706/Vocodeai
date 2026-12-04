@@ -506,15 +506,36 @@ export default function VocoAssistant() {
   const [micActive, setMicActive] = useState(false);
   const [micPermission, setMicPermission] = useState("unknown");
   const [audioLevel, setAudioLevel] = useState(0);
+  const [micDevices, setMicDevices] = useState([]);
+  const [selectedMicId, setSelectedMicId] = useState(() => {
+    return localStorage.getItem("vocode_mic_device_id") || "";
+  });
+  const [micMuted, setMicMuted] = useState(() => {
+    return localStorage.getItem("vocode_mic_muted") === "1";
+  });
+  const [sttMode, setSttMode] = useState(() => {
+    const saved = localStorage.getItem("vocode_stt_mode");
+    if (saved === "direct" || saved === "auto") return saved;
+    return typeof window !== "undefined" && window.electronAPI?.isElectron ? "auto" : "auto";
+  });
+  const [isRecordingDirect, setIsRecordingDirect] = useState(false);
 
   const mediaStreamRef = useRef(null);
   const audioContextRef = useRef(null);
   const analyserRef = useRef(null);
   const animFrameRef = useRef(null);
+  const mediaRecorderRef = useRef(null);
+  const recordedChunksRef = useRef([]);
+  const vadHeardSpeechRef = useRef(false);
+  const vadSilenceTimerRef = useRef(null);
+  const sttModeRef = useRef(sttMode);
+  const micMutedRef = useRef(micMuted);
+  const selectedMicIdRef = useRef(selectedMicId);
+  const speechNetworkFailuresRef = useRef(0);
 
   const recognitionRef = useRef(null);
   const isListeningRef = useRef(false);
-  const isListeningEnabledRef = useRef(true);
+  const isListeningEnabledRef = useRef(!micMuted);
   const restartTimerRef = useRef(null);
   const autoDismissTimerRef = useRef(null);
   const interimCommitTimerRef = useRef(null);
@@ -527,40 +548,95 @@ export default function VocoAssistant() {
     orbStateRef.current = orbState;
   }, [orbState]);
 
+  useEffect(() => {
+    sttModeRef.current = sttMode;
+    localStorage.setItem("vocode_stt_mode", sttMode);
+  }, [sttMode]);
+
+  useEffect(() => {
+    micMutedRef.current = micMuted;
+    isListeningEnabledRef.current = !micMuted;
+    localStorage.setItem("vocode_mic_muted", micMuted ? "1" : "0");
+  }, [micMuted]);
+
+  useEffect(() => {
+    selectedMicIdRef.current = selectedMicId;
+    if (selectedMicId) {
+      localStorage.setItem("vocode_mic_device_id", selectedMicId);
+    } else {
+      localStorage.removeItem("vocode_mic_device_id");
+    }
+  }, [selectedMicId]);
+
+  const refreshMicDevices = useCallback(async () => {
+    try {
+      if (!navigator.mediaDevices?.enumerateDevices) return;
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const inputs = devices.filter((d) => d.kind === "audioinput");
+      setMicDevices(inputs);
+    } catch {}
+  }, []);
+
   // 2. Hardware Microphone Acquisition (Audio Meter Wave Visualizer)
-  const initMicrophone = useCallback(async () => {
+  const initMicrophone = useCallback(async (overrideDeviceId = null) => {
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         return false;
       }
+      if (micMutedRef.current) {
+        setMicActive(false);
+        return false;
+      }
 
-      // Check if we already hold an active live audio stream
-      if (mediaStreamRef.current && mediaStreamRef.current.active) {
+      const targetDeviceId = overrideDeviceId !== null ? overrideDeviceId : selectedMicIdRef.current;
+
+      // Reuse active live audio stream if device hasn't changed
+      if (overrideDeviceId === null && mediaStreamRef.current && mediaStreamRef.current.active) {
         const liveTracks = mediaStreamRef.current
           .getAudioTracks()
           .filter((t) => t.readyState === "live");
         if (liveTracks.length > 0) {
           liveTracks.forEach((t) => {
-            t.enabled = true;
+            t.enabled = !micMutedRef.current;
           });
-          setMicActive(true);
+          setMicActive(!micMutedRef.current);
           setMicPermission("granted");
           return true;
         }
       }
 
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
+      if (overrideDeviceId !== null && mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+        mediaStreamRef.current = null;
+      }
+
+      const audioConstraints = {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+        ...(targetDeviceId ? { deviceId: { exact: targetDeviceId } } : {}),
+      };
+
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+      } catch (exactErr) {
+        // Fallback to default mic if saved deviceId is no longer connected
+        if (targetDeviceId) {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          });
+          setSelectedMicId("");
+        } else {
+          throw exactErr;
+        }
+      }
 
       mediaStreamRef.current = stream;
       setMicActive(true);
       setMicPermission("granted");
       hasDeniedPermissionRef.current = false;
+      refreshMicDevices();
 
       // Hook stream to Web Audio API for real-time waveform reactions
       try {
@@ -575,7 +651,7 @@ export default function VocoAssistant() {
           const source = audioContextRef.current.createMediaStreamSource(stream);
           const analyser = audioContextRef.current.createAnalyser();
           analyser.fftSize = 64;
-          analyser.smoothingTimeConstant = 0.65;
+          analyser.smoothingTimeConstant = 0.55;
           source.connect(analyser);
           analyserRef.current = analyser;
 
@@ -588,7 +664,7 @@ export default function VocoAssistant() {
               sum += pcmData[i];
             }
             const avg = sum / pcmData.length;
-            const level = Math.min(1, avg / 85);
+            const level = Math.min(1, avg / 75);
             setAudioLevel(level);
             animFrameRef.current = requestAnimationFrame(updateAudioMeter);
           };
@@ -608,11 +684,12 @@ export default function VocoAssistant() {
       setMicActive(false);
       return false;
     }
-  }, []);
+  }, [refreshMicDevices]);
 
   // 3. Continuous Background Speech Recognition for Wake Word & Commands
   const startListening = useCallback(() => {
-    if (hasDeniedPermissionRef.current || !isListeningEnabledRef.current) return;
+    if (hasDeniedPermissionRef.current || !isListeningEnabledRef.current || micMutedRef.current) return;
+    if (sttModeRef.current === "direct") return;
 
     const SpeechRecognition =
       typeof window !== "undefined"
@@ -620,7 +697,7 @@ export default function VocoAssistant() {
         : null;
 
     if (!SpeechRecognition) {
-      console.warn("SpeechRecognition not supported in this browser.");
+      setSttMode("direct");
       return;
     }
 
@@ -689,7 +766,7 @@ export default function VocoAssistant() {
           return;
         }
 
-        // Fast 650ms silence auto-commit on interim speech for ultra-low STT latency
+        // Fast 380ms silence auto-commit on interim speech for ultra-low STT latency
         if (interimText.trim()) {
           const candidate = interimText.trim();
           const hasWake = /^(?:hey|hi|ok)?\s*(?:voco|voko|boco|vocode)/i.test(candidate);
@@ -702,7 +779,7 @@ export default function VocoAssistant() {
               if (orbStateRef.current === "speaking" || orbStateRef.current === "thinking") return;
               lastCommittedRef.current = { text: candidate, time: Date.now() };
               handleFinalSpokenText(candidate);
-            }, 650);
+            }, 380);
           }
         }
       };
@@ -715,6 +792,18 @@ export default function VocoAssistant() {
           if (restartTimerRef.current) {
             clearTimeout(restartTimerRef.current);
             restartTimerRef.current = null;
+          }
+          return;
+        }
+        if (e.error === "network" || e.error === "audio-capture") {
+          speechNetworkFailuresRef.current += 1;
+          // In Electron or offline SpeechRecognition, auto-switch to Direct Mic audio capture
+          if (speechNetworkFailuresRef.current >= 2) {
+            setSttMode("direct");
+            if (restartTimerRef.current) {
+              clearTimeout(restartTimerRef.current);
+              restartTimerRef.current = null;
+            }
           }
           return;
         }
@@ -777,6 +866,149 @@ export default function VocoAssistant() {
     }
   };
 
+  // Direct Audio Recorder + VAD (works reliably in Electron & offline Web Speech)
+  const stopDirectRecording = useCallback(() => {
+    if (vadSilenceTimerRef.current) {
+      clearTimeout(vadSilenceTimerRef.current);
+      vadSilenceTimerRef.current = null;
+    }
+    const mr = mediaRecorderRef.current;
+    if (mr && mr.state !== "inactive") {
+      try {
+        mr.stop();
+      } catch {}
+    }
+    setIsRecordingDirect(false);
+  }, []);
+
+  const startDirectRecording = useCallback(async () => {
+    if (micMutedRef.current) {
+      setMicMuted(false);
+      micMutedRef.current = false;
+      isListeningEnabledRef.current = true;
+    }
+    const ok = await initMicrophone();
+    if (!ok || !mediaStreamRef.current) return;
+
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      stopDirectRecording();
+      return;
+    }
+
+    try {
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? "audio/webm;codecs=opus"
+        : "audio/webm";
+      const mr = new MediaRecorder(mediaStreamRef.current, { mimeType });
+      recordedChunksRef.current = [];
+      vadHeardSpeechRef.current = false;
+
+      mr.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) {
+          recordedChunksRef.current.push(ev.data);
+        }
+      };
+
+      mr.onstop = async () => {
+        setIsRecordingDirect(false);
+        if (vadSilenceTimerRef.current) {
+          clearTimeout(vadSilenceTimerRef.current);
+          vadSilenceTimerRef.current = null;
+        }
+        const blob = new Blob(recordedChunksRef.current, { type: mimeType });
+        recordedChunksRef.current = [];
+        if (blob.size < 800) {
+          setOrbState("idle");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const dataUrl = String(reader.result || "");
+          const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
+          if (!base64) return;
+          setTranscript("Processing voice...");
+          await queryAI("", { data: base64, mimeType });
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      mediaRecorderRef.current = mr;
+      mr.start(150);
+      setIsRecordingDirect(true);
+      setOrbState("listening");
+      setTranscript("Listening (Direct Mic)...");
+
+      // Auto-stop after 650ms of silence once speech starts (or 6s max)
+      const startedAt = Date.now();
+      const checkVad = () => {
+        if (!mediaRecorderRef.current || mediaRecorderRef.current.state === "inactive") return;
+        const pcm = analyserRef.current
+          ? new Uint8Array(analyserRef.current.frequencyBinCount)
+          : null;
+        let avg = 0;
+        if (pcm && analyserRef.current) {
+          analyserRef.current.getByteFrequencyData(pcm);
+          for (let i = 0; i < pcm.length; i++) avg += pcm[i];
+          avg /= pcm.length;
+        }
+        if (avg > 14) {
+          vadHeardSpeechRef.current = true;
+          if (vadSilenceTimerRef.current) {
+            clearTimeout(vadSilenceTimerRef.current);
+            vadSilenceTimerRef.current = null;
+          }
+        } else if (vadHeardSpeechRef.current && !vadSilenceTimerRef.current) {
+          vadSilenceTimerRef.current = setTimeout(() => {
+            stopDirectRecording();
+          }, 550);
+        }
+        if (Date.now() - startedAt > 7000) {
+          stopDirectRecording();
+          return;
+        }
+        requestAnimationFrame(checkVad);
+      };
+      requestAnimationFrame(checkVad);
+    } catch (err) {
+      console.warn("Direct mic recording error:", err);
+      setIsRecordingDirect(false);
+    }
+  }, [initMicrophone, stopDirectRecording]);
+
+  const toggleMicMute = useCallback(async () => {
+    const nextMuted = !micMutedRef.current;
+    setMicMuted(nextMuted);
+    micMutedRef.current = nextMuted;
+    isListeningEnabledRef.current = !nextMuted;
+
+    if (nextMuted) {
+      stopDirectRecording();
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.onend = null;
+          recognitionRef.current.abort();
+        } catch {}
+      }
+      if (mediaStreamRef.current) {
+        mediaStreamRef.current.getAudioTracks().forEach((t) => {
+          t.enabled = false;
+        });
+      }
+      setMicActive(false);
+      setOrbState("idle");
+      playVocaSound("toggle-off");
+    } else {
+      playVocaSound("toggle-on");
+      await initMicrophone();
+      if (sttModeRef.current === "direct") {
+        startDirectRecording();
+      } else {
+        startListening();
+        setOrbState("listening");
+      }
+    }
+  }, [initMicrophone, startDirectRecording, startListening, stopDirectRecording]);
+
   const handleWakeUp = async () => {
     if (autoDismissTimerRef.current) {
       clearTimeout(autoDismissTimerRef.current);
@@ -785,10 +1017,17 @@ export default function VocoAssistant() {
     stopVocaSpeech();
     hasDeniedPermissionRef.current = false;
     setIsOpen(true);
-    setOrbState("listening");
-    setTranscript("Listening...");
+    setOrbState(micMutedRef.current ? "idle" : "listening");
+    setTranscript(micMutedRef.current ? "Mic muted — unmute or type below" : "Listening...");
     playVocaSound("open"); // Instant Siri chime so user can speak immediately without TTS collision
-    await initMicrophone();
+    if (!micMutedRef.current) {
+      await initMicrophone();
+      if (sttModeRef.current === "direct") {
+        startDirectRecording();
+      } else if (!isListeningRef.current) {
+        startListening();
+      }
+    }
   };
 
   // Check existing permissions, start continuous listening & hook gestures
@@ -845,6 +1084,9 @@ export default function VocoAssistant() {
     window.addEventListener("keydown", handleUserGesture);
     window.addEventListener("click", handleUserGesture);
     window.addEventListener("vocode-toggle-voice", handleVoiceToggle);
+    if (navigator.mediaDevices?.addEventListener) {
+      navigator.mediaDevices.addEventListener("devicechange", refreshMicDevices);
+    }
 
     return () => {
       isListeningEnabledRef.current = false;
@@ -852,6 +1094,15 @@ export default function VocoAssistant() {
       window.removeEventListener("keydown", handleUserGesture);
       window.removeEventListener("click", handleUserGesture);
       window.removeEventListener("vocode-toggle-voice", handleVoiceToggle);
+      if (navigator.mediaDevices?.removeEventListener) {
+        navigator.mediaDevices.removeEventListener("devicechange", refreshMicDevices);
+      }
+      if (vadSilenceTimerRef.current) clearTimeout(vadSilenceTimerRef.current);
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+        try {
+          mediaRecorderRef.current.stop();
+        } catch {}
+      }
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
       if (autoDismissTimerRef.current) clearTimeout(autoDismissTimerRef.current);
@@ -880,6 +1131,8 @@ export default function VocoAssistant() {
     const clean = rawText
       .replace(/^(?:hey|hi|ok)\s+(?:voco|voko|boco|vocode)[,.]?\s*/i, "")
       .replace(/^(?:voco|voko|boco|vocode)[,.]?\s*/i, "")
+      .replace(/^(?:please|kindly|just|can\s+you|could\s+you|would\s+you)\s+/i, "")
+      .replace(/\s+(?:please|for\s+me)$/i, "")
       .trim();
 
     setTranscript(rawText);
@@ -1139,7 +1392,7 @@ export default function VocoAssistant() {
   };
 
   // 6. Connect to AI Engine
-  const queryAI = async (prompt) => {
+  const queryAI = async (prompt, audioPayload = null) => {
     if (autoDismissTimerRef.current) clearTimeout(autoDismissTimerRef.current);
     setOrbState("thinking");
     setAiResponse(null);
@@ -1149,7 +1402,18 @@ export default function VocoAssistant() {
       const activeWorkspaceId = localStorage.getItem("vocode_recent_workspace");
       const activeFile = localStorage.getItem("vocode_active_file") || null;
       const historyToSend = voiceHistoryRef.current.slice(-6);
-      const res = await askVoiceAI(accessToken, prompt, activeWorkspaceId, activeFile, historyToSend);
+      const res = await askVoiceAI(
+        accessToken,
+        prompt,
+        activeWorkspaceId,
+        activeFile,
+        historyToSend,
+        audioPayload
+      );
+
+      if (res?.transcript) {
+        setTranscript(res.transcript);
+      }
 
       let aiText =
         res?.reply ||
@@ -1387,12 +1651,24 @@ export default function VocoAssistant() {
                 state={orbState}
                 audioLevel={audioLevel}
                 onClick={async () => {
+                  if (isRecordingDirect) {
+                    stopDirectRecording();
+                    return;
+                  }
                   if (orbState === "listening") {
                     setOrbState("idle");
                   } else {
-                    setOrbState("listening");
-                    await initMicrophone();
-                    speakVocaText("I am listening.");
+                    if (micMuted) {
+                      await toggleMicMute();
+                    } else if (sttMode === "direct") {
+                      playVocaSound("open");
+                      await startDirectRecording();
+                    } else {
+                      playVocaSound("open");
+                      setOrbState("listening");
+                      await initMicrophone();
+                      if (!isListeningRef.current) startListening();
+                    }
                   }
                 }}
               />
@@ -1484,6 +1760,70 @@ export default function VocoAssistant() {
               </button>
             </div>
 
+            {/* Mic Controller Bar (Device selector, Mute, Mode & Live Input Meter) */}
+            <div className="voco-mic-controller">
+              <button
+                type="button"
+                className={`voco-mic-ctrl-btn ${micMuted ? "is-muted" : "is-live"}`}
+                onClick={toggleMicMute}
+                title={micMuted ? "Unmute Microphone" : "Mute Microphone"}
+              >
+                {micMuted ? <MicOff size={13} /> : <Mic size={13} />}
+                <span>{micMuted ? "Muted" : isRecordingDirect ? "Rec" : "Live"}</span>
+              </button>
+
+              <div className="voco-mic-meter" title="Live Microphone Input Level">
+                <div
+                  className="voco-mic-meter-fill"
+                  style={{ width: `${micMuted ? 0 : Math.max(4, Math.round(audioLevel * 100))}%` }}
+                />
+              </div>
+
+              <select
+                className="voco-mic-select"
+                value={selectedMicId}
+                onChange={async (e) => {
+                  const nextId = e.target.value;
+                  setSelectedMicId(nextId);
+                  selectedMicIdRef.current = nextId;
+                  await initMicrophone(nextId);
+                }}
+                title="Select Microphone Input Device"
+              >
+                <option value="">Default Mic</option>
+                {micDevices.map((dev, idx) => (
+                  <option key={dev.deviceId || idx} value={dev.deviceId}>
+                    {dev.label || `Microphone ${idx + 1}`}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                className={`voco-mic-mode-btn ${sttMode === "direct" ? "is-direct" : ""}`}
+                onClick={() => {
+                  const next = sttMode === "direct" ? "auto" : "direct";
+                  setSttMode(next);
+                  sttModeRef.current = next;
+                  if (next === "direct") {
+                    if (recognitionRef.current) {
+                      try {
+                        recognitionRef.current.onend = null;
+                        recognitionRef.current.abort();
+                      } catch {}
+                    }
+                    startDirectRecording();
+                  } else {
+                    stopDirectRecording();
+                    startListening();
+                  }
+                }}
+                title="Switch between Auto Web Speech and Direct Mic Capture (recommended if Web Speech fails on Desktop)"
+              >
+                {sttMode === "direct" ? "Direct Mic" : "Auto STT"}
+              </button>
+            </div>
+
             {/* Text Input Fallback Bar */}
             <form className="voco-card-footer" onSubmit={handleTextSubmit}>
               <input
@@ -1496,20 +1836,31 @@ export default function VocoAssistant() {
               <button
                 type="button"
                 className={`voco-action-btn voco-mic-toggle-btn ${
-                  orbState === "listening" ? "is-active" : ""
+                  orbState === "listening" || isRecordingDirect ? "is-active" : ""
                 }`}
                 onClick={async () => {
-                  if (orbState === "listening") {
-                    setOrbState("idle");
-                  } else {
-                    setOrbState("listening");
-                    await initMicrophone();
-                    speakVocaText("Listening.");
+                  if (isRecordingDirect) {
+                    stopDirectRecording();
+                    return;
                   }
+                  if (sttMode === "direct") {
+                    playVocaSound("open");
+                    await startDirectRecording();
+                    return;
+                  }
+                  await toggleMicMute();
                 }}
-                title={orbState === "listening" ? "Listening" : "Start Voice Dictation"}
+                title={
+                  isRecordingDirect
+                    ? "Stop & Send Voice Command"
+                    : sttMode === "direct"
+                    ? "Click to Speak (Direct Mic)"
+                    : micMuted
+                    ? "Unmute Microphone"
+                    : "Mute Microphone"
+                }
               >
-                {orbState === "listening" ? <Mic size={16} /> : <MicOff size={16} />}
+                {micMuted ? <MicOff size={16} /> : <Mic size={16} />}
               </button>
               <button type="submit" className="voco-action-btn" title="Send to Voco">
                 <Send size={15} />

@@ -90,14 +90,14 @@ export default function VoiceInput({ onCommand, onInterim }) {
           return;
         }
 
-        // Fast 700ms silence auto-commit so user doesn't wait for slow browser isFinal
+        // Fast 400ms silence auto-commit so user doesn't wait for slow browser isFinal
         if (interimChunk.trim()) {
           clearTimers();
           silenceTimerRef.current = setTimeout(() => {
             if (latestTranscriptRef.current && !committedRef.current) {
               commitAndStop(latestTranscriptRef.current);
             }
-          }, 700);
+          }, 400);
         }
       };
 

@@ -227,6 +227,7 @@ export async function askAI({
   history = [],
   workspaceContext = "",
   images = [],
+  audio = null,
   systemPromptOverride = null,
   provider = null,
   model = null,
@@ -374,8 +375,20 @@ CRITICAL RULES:
             }
 
             const userParts = [];
-            if (Array.isArray(images) && images.length > 0) {
+            if (message && message.trim()) {
               userParts.push({ text: message });
+            } else if (audio?.data) {
+              userParts.push({ text: "Listen to this voice command and respond." });
+            }
+            if (audio?.data) {
+              userParts.push({
+                inlineData: {
+                  mimeType: audio.mimeType || "audio/webm",
+                  data: audio.data,
+                },
+              });
+            }
+            if (Array.isArray(images) && images.length > 0) {
               for (const img of images) {
                 if (img.url && img.url.startsWith("data:")) {
                   const match = img.url.match(/^data:([^;]+);base64,(.+)$/);
@@ -386,8 +399,6 @@ CRITICAL RULES:
                   }
                 }
               }
-            } else {
-              userParts.push({ text: message });
             }
 
             contents.push({ role: "user", parts: userParts });

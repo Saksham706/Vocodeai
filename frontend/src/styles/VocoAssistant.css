@@ -995,3 +995,114 @@
 [data-theme="light"] .voco-toast-close:hover {
   color: #0f172a;
 }
+
+/* ========================================================
+   MIC CONTROLLER BAR (DEVICE, MUTE, LEVEL METER, MODE)
+   ======================================================== */
+.voco-mic-controller {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  margin: 0 12px 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .voco-mic-controller {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.voco-mic-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(67, 230, 92, 0.35);
+  background: rgba(67, 230, 92, 0.14);
+  color: #43e65c;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.voco-mic-ctrl-btn.is-muted {
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+}
+
+.voco-mic-meter {
+  width: 44px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .voco-mic-meter {
+  background: rgba(15, 23, 42, 0.12);
+}
+
+.voco-mic-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #43e65c, #00f2fe);
+  transition: width 60ms linear;
+}
+
+.voco-mic-select {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 7px;
+  color: #e2e8f0;
+  font-size: 11px;
+  padding: 3px 6px;
+  outline: none;
+  text-overflow: ellipsis;
+}
+
+.voco-mic-select option {
+  background: #0b131d;
+  color: #e2e8f0;
+}
+
+[data-theme="light"] .voco-mic-select {
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.15);
+}
+
+[data-theme="light"] .voco-mic-select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.voco-mic-mode-btn {
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.voco-mic-mode-btn.is-direct {
+  border-color: rgba(0, 242, 254, 0.45);
+  background: rgba(0, 242, 254, 0.14);
+  color: #00f2fe;
+}
+
+[data-theme="light"] .voco-mic-mode-btn {
+  color: #334155;
+  border-color: rgba(15, 23, 42, 0.15);
+}
