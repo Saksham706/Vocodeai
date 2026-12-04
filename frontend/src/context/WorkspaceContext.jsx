@@ -953,27 +953,35 @@ export function WorkspaceProvider({ userId, workspaceId, children }) {
   /* ================= PREVIEW ================= */
   const refreshPreview = async (openInNewTab = true, targetFile = activeFile) => {
     const fileToPreview = targetFile || activeFile;
-    const isHtml =
-      fileToPreview &&
-      (fileToPreview.toLowerCase().endsWith(".html") ||
-       fileToPreview.toLowerCase().endsWith(".htm"));
+    const isHtmlFile = (f) =>
+      typeof f === "string" &&
+      (f.toLowerCase().endsWith(".html") || f.toLowerCase().endsWith(".htm"));
 
-    if (isHtml) {
-      const contentToSave = fileContentsRef.current[fileToPreview] ?? "";
-      try {
-        await fileApi.saveFile(
-          accessToken,
-          workspaceId,
-          fileToPreview,
-          contentToSave
-        );
-      } catch (saveErr) {
-        console.warn("Could not save before preview:", saveErr);
+    const fallbackHtmlFile = !isHtmlFile(fileToPreview) && !activeProjectPort
+      ? files.find((f) => f.toLowerCase() === "index.html") ||
+        files.find((f) => isHtmlFile(f))
+      : null;
+
+    const htmlTarget = isHtmlFile(fileToPreview) ? fileToPreview : fallbackHtmlFile;
+
+    if (htmlTarget) {
+      const contentToSave = fileContentsRef.current[htmlTarget];
+      if (typeof contentToSave === "string") {
+        try {
+          await fileApi.saveFile(
+            accessToken,
+            workspaceId,
+            htmlTarget,
+            contentToSave
+          );
+        } catch (saveErr) {
+          console.warn("Could not save before preview:", saveErr);
+        }
       }
 
       const uId = String(userId || "user");
       const wId = String(workspaceId || "ws");
-      const url = `${backendUrl}/preview/${uId}/${wId}/${fileToPreview}`;
+      const url = `${backendUrl}/preview/${uId}/${wId}/${htmlTarget}`;
 
       if (openInNewTab) {
         window.open(url, "_blank");
@@ -985,16 +993,19 @@ export function WorkspaceProvider({ userId, workspaceId, children }) {
     }
 
     // Server-based project preview (Flask, Spring Boot, Angular, Flutter, MERN, FastAPI, etc.)
-    const targetPort = activeProjectPort || 3000;
-    const url = `http://localhost:${targetPort}`;
+    if (activeProjectPort) {
+      const url = `${backendUrl}/proxy/${activeProjectPort}/`;
 
-    if (openInNewTab) {
-      window.open(url, "_blank");
-    } else {
-      setPreviewUrl(url);
+      if (openInNewTab) {
+        window.open(url, "_blank");
+      } else {
+        setPreviewUrl(url);
+      }
+
+      return url;
     }
 
-    return url;
+    return null;
   };
 
   useEffect(() => {
