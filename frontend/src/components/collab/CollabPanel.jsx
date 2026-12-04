@@ -29,7 +29,6 @@ import {
   updateCollaboratorRole,
   removeCollaborator,
   generateInviteLink,
-  joinWorkspaceByInvite,
   getFolderChannels,
   getFolderMessages,
   sendFolderMessage,
@@ -91,7 +90,6 @@ export default function CollabPanel({ workspaceId, onClose, onUnreadChange }) {
   // Team / Invite state
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("editor");
-  const [joinCodeInput, setJoinCodeInput] = useState("");
   const [feedback, setFeedback] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -431,23 +429,6 @@ export default function CollabPanel({ workspaceId, onClose, onUnreadChange }) {
       setFeedback({ type: "success", text: "Invite code regenerated." });
     } catch {
       setFeedback({ type: "error", text: "Failed to regenerate code." });
-    }
-  };
-
-  const handleJoinByCode = async (e) => {
-    e.preventDefault();
-    const code = joinCodeInput.trim();
-    if (!code) return;
-    setFeedback(null);
-    try {
-      const res = await joinWorkspaceByInvite(code);
-      setJoinCodeInput("");
-      navigate(`/workspace/${res.workspaceId}`);
-    } catch (err) {
-      setFeedback({
-        type: "error",
-        text: err.response?.data?.error || "Invalid invite code.",
-      });
     }
   };
 
@@ -951,23 +932,6 @@ export default function CollabPanel({ workspaceId, onClose, onUnreadChange }) {
               </div>
             </>
           )}
-
-          <div className="collab-section">
-            <span className="collab-section-title">Join Workspace by Code</span>
-            <form className="collab-invite-row" onSubmit={handleJoinByCode}>
-              <input
-                type="text"
-                className="collab-input"
-                placeholder="Enter invite code (e.g. A8F2K9B4)"
-                value={joinCodeInput}
-                onChange={(e) => setJoinCodeInput(e.target.value)}
-                style={{ fontFamily: "monospace", textTransform: "uppercase" }}
-              />
-              <button type="submit" className="collab-secondary-btn">
-                Join
-              </button>
-            </form>
-          </div>
 
           <div className="collab-section">
             <span className="collab-section-title">
