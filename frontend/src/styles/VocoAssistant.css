@@ -508,9 +508,8 @@
   align-items: flex-end;
   justify-content: flex-end;
   padding: 24px;
-  background: rgba(2, 7, 8, 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: transparent;
+  pointer-events: none;
   animation: vocoOverlayFade 0.25s ease-out;
 }
 
@@ -520,11 +519,12 @@
 }
 
 [data-theme="light"] .voco-assistant-overlay {
-  background: rgba(240, 244, 248, 0.45);
+  background: transparent;
 }
 
 /* Glassmorphic Siri Card (Compact) */
 .voco-siri-card {
+  pointer-events: auto;
   width: 330px;
   max-width: calc(100vw - 24px);
   max-height: calc(100vh - 36px);
