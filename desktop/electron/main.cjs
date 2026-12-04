@@ -357,13 +357,15 @@ async function createMainWindow() {
     }
 
     if (url.startsWith("http://127.0.0.1") || url.startsWith("http://localhost")) {
+      const isPreviewWindow =
+        url.includes("/preview/") || url.includes("/proxy/");
       return {
         action: "allow",
         overrideBrowserWindowOptions: {
           width: 1280,
           height: 820,
           icon: appIcon,
-          backgroundColor: "#020B08",
+          backgroundColor: isPreviewWindow ? "#ffffff" : "#020B08",
           autoHideMenuBar: true,
         },
       };
