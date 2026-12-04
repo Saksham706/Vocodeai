@@ -5,7 +5,16 @@ import {
   extractMissingModulesFromOutput,
   installPythonPackages,
 } from "../services/pythonPackageService.js";
+import { PassThrough } from "stream";
 import { exec as localExec } from "child_process";
+
+function stripAnsi(str) {
+  return String(str || "")
+    .replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "")
+    .replace(/\x1b\][^\x07]*(?:\x07|\x1b\\)/g, "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n");
+}
 
 function getContainerKey(userId, workspaceId) {
   return `${userId}-${workspaceId}`;
@@ -46,7 +55,7 @@ export async function execInWorkspace({
       Cmd: ["bash", "-lc", command],
       AttachStdout: true,
       AttachStderr: true,
-      Tty: true,
+      Tty: false,
       WorkingDir: "/workspace",
     });
 
@@ -74,14 +83,34 @@ export async function execInWorkspace({
     });
 
     return new Promise((resolve) => {
-      let output = "";
+      let stdout = "";
+      let stderr = "";
+      const stdoutStream = new PassThrough();
+      const stderrStream = new PassThrough();
 
-      stream.on("data", (chunk) => {
-        output += chunk.toString("utf-8");
+      stdoutStream.on("data", (chunk) => {
+        stdout += chunk.toString("utf-8");
+      });
+      stderrStream.on("data", (chunk) => {
+        stderr += chunk.toString("utf-8");
       });
 
+      container.modem.demuxStream(stream, stdoutStream, stderrStream);
+
       stream.on("end", async () => {
-        const trimmed = output.trim();
+        stdoutStream.end();
+        stderrStream.end();
+        const combined = stripAnsi(stdout + (stderr ? (stdout ? "\n" : "") + stderr : ""));
+        const trimmed = combined.trim();
+
+        let exitCode = 0;
+        try {
+          const info = await execInstance.inspect();
+          if (typeof info?.ExitCode === "number") {
+            exitCode = info.ExitCode;
+          }
+        } catch {}
+
         if (!skipAutoPip) {
           const missingPkgs = extractMissingModulesFromOutput(trimmed);
           if (missingPkgs.length > 0) {
@@ -114,15 +143,17 @@ export async function execInWorkspace({
           }
         }
         resolve({
-          success: true,
+          success: exitCode === 0,
+          exitCode,
           output: trimmed,
         });
       });
 
       stream.on("error", (err) => {
+        const combined = stripAnsi(stdout + (stderr ? (stdout ? "\n" : "") + stderr : "")).trim();
         resolve({
           success: false,
-          output,
+          output: combined,
           error: err.message,
         });
       });

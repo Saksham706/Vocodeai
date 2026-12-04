@@ -7,6 +7,9 @@ const JAVA_SDKMAN_MAP = {
   "11": "11.0.25-tem",
   "17": "17.0.13-tem",
   "21": "21.0.5-tem",
+  "23": "23.0.1-tem",
+  lts: "21.0.5-tem",
+  latest: "23.0.1-tem",
 };
 
 const TOOL_ALIASES = {
@@ -62,27 +65,49 @@ export async function installRuntimeForWorkspace({
   let installCmd = "";
 
   if (cleanTool === "java" && manager !== "mise") {
+    const isLatest = cleanVersion === "latest";
     const sdkCandidate = JAVA_SDKMAN_MAP[cleanVersion] || cleanVersion;
+    const miseTarget = isLatest
+      ? '$(mise ls-remote java 2>/dev/null | grep -E "^temurin-[0-9]+\\." | tail -n 1 || echo "temurin-21")'
+      : `temurin-${cleanVersion}`;
+
     installCmd = [
       "export SDKMAN_DIR=/usr/local/sdkman",
+      "export MISE_DATA_DIR=/usr/local/mise",
+      "export MISE_CACHE_DIR=/usr/local/mise/cache",
+      "export MISE_CONFIG_DIR=/usr/local/mise",
+      'export PATH="/usr/local/mise/shims:$PATH"',
       'if [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then',
       '  . "$SDKMAN_DIR/bin/sdkman-init.sh"',
-      `  yes n | sdk install java ${sdkCandidate} || true`,
-      `  sdk default java ${sdkCandidate}`,
-      "  java -version",
+      isLatest
+        ? '  SDK_CANDIDATE=$(sdk list java 2>/dev/null | grep -oE "[0-9]+\\.[0-9]+\\.[0-9]+-tem" | head -n 1); SDK_CANDIDATE=${SDK_CANDIDATE:-21.0.5-tem}'
+        : `  SDK_CANDIDATE="${sdkCandidate}"`,
+      '  if yes n | sdk install java "$SDK_CANDIDATE" && sdk default java "$SDK_CANDIDATE"; then',
+      "    java -version",
+      "  else",
+      `    mise use -g "java@${miseTarget}" && mise reshim && java -version`,
+      "  fi",
       "else",
-      "  export MISE_DATA_DIR=/usr/local/mise",
-      '  export PATH="/usr/local/mise/shims:$PATH"',
-      `  mise use java@temurin-${cleanVersion} || mise use java@${cleanVersion}`,
+      `  mise use -g "java@${miseTarget}" || mise use "java@${cleanVersion}"`,
+      "  mise reshim",
       "  java -version",
       "fi",
     ].join("\n");
   } else {
+    const miseVersion =
+      cleanTool === "java" && cleanVersion === "latest"
+        ? '$(mise ls-remote java 2>/dev/null | grep -E "^temurin-[0-9]+\\." | tail -n 1 || echo "temurin-21")'
+        : cleanTool === "java" && /^\d+$/.test(cleanVersion)
+        ? `temurin-${cleanVersion}`
+        : cleanVersion;
+
     const versionCheckCmd =
       cleanTool === "node"
         ? "node -v"
         : cleanTool === "python"
         ? "python3 --version || python --version"
+        : cleanTool === "java"
+        ? "java -version"
         : cleanTool === "go"
         ? "go version"
         : `${cleanTool} --version || true`;
@@ -92,7 +117,7 @@ export async function installRuntimeForWorkspace({
       "export MISE_CACHE_DIR=/usr/local/mise/cache",
       "export MISE_CONFIG_DIR=/usr/local/mise",
       'export PATH="/usr/local/mise/shims:$PATH"',
-      `mise use -g ${cleanTool}@${cleanVersion} || mise use ${cleanTool}@${cleanVersion}`,
+      `mise use -g "${cleanTool}@${miseVersion}" || mise use "${cleanTool}@${miseVersion}"`,
       "mise reshim",
       versionCheckCmd,
     ].join("\n");
@@ -105,8 +130,16 @@ export async function installRuntimeForWorkspace({
     command: installCmd,
   });
 
+  const rawOutput = result?.output || result?.stdout || "";
+  const hasExplicitFailure =
+    result?.success === false ||
+    /Stop!\s+java\s+.*\s+is\s+not\s+available/i.test(rawOutput) ||
+    /is\s+not\s+installed/i.test(rawOutput) && !/openjdk version|java version/i.test(rawOutput);
+
+  const succeeded = result?.success !== false && !hasExplicitFailure;
+
   const ws = await Workspace.findById(workspaceId);
-  if (ws) {
+  if (ws && succeeded) {
     if (!ws.runtimes) ws.runtimes = {};
     if (["node", "java", "python", "go"].includes(cleanTool)) {
       ws.runtimes[cleanTool] = cleanVersion;
@@ -116,11 +149,11 @@ export async function installRuntimeForWorkspace({
   }
 
   return {
-    success: result?.success !== false,
+    success: succeeded,
     tool: cleanTool,
     version: cleanVersion,
     runtimes: ws?.runtimes || { [cleanTool]: cleanVersion },
-    output: result?.output || result?.stdout || `Installed ${cleanTool}@${cleanVersion}.`,
-    error: result?.error || null,
+    output: rawOutput || `Installed ${cleanTool}@${cleanVersion}.`,
+    error: result?.error || (succeeded ? null : rawOutput || "Failed to install runtime"),
   };
 }

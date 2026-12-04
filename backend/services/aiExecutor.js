@@ -148,9 +148,15 @@ export async function executeAI({
             version,
             manager: cmd.manager,
           });
-          results.push(
-            `Installed ${rtResult.tool}@${rtResult.version}: ${rtResult.output || "done"}`
-          );
+          if (rtResult.success) {
+            results.push(
+              `Installed ${rtResult.tool}@${rtResult.version}: ${rtResult.output || "done"}`
+            );
+          } else {
+            results.push(
+              `Failed to install ${rtResult.tool}@${rtResult.version}: ${rtResult.error || rtResult.output || "unknown error"}`
+            );
+          }
         } catch (rtErr) {
           results.push(`Failed to install ${tool || "runtime"} ${version || ""}: ${rtErr.message}`);
         }
