@@ -1,0 +1,380 @@
+/* ========================================================
+   VOCODEAI GLOBAL OPTIMIZATION & RESPONSIVENESS STYLES
+   ======================================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden !important;
+  background: #010d0a;
+  position: relative;
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background: #010d0a;
+  position: relative;
+}
+
+/* Global Light Theme Root Overrides */
+html[data-theme="light"],
+body[data-theme="light"],
+[data-theme="light"] body,
+[data-theme="light"] #root {
+  background: #F8FAFB !important;
+  background-color: #F8FAFB !important;
+  color: #0F172A !important;
+  --bg-primary: #F8FAFB;
+  --bg-secondary: #F1F5F9;
+  --surface-primary: #FFFFFF;
+  --surface-secondary: #F8FAFC;
+  --surface-hover: #F1F5F9;
+  --text-primary: #0F172A !important;
+  --text-secondary: #334155 !important;
+  --text-muted: #64748B !important;
+  --border-primary: rgba(15, 23, 42, 0.12);
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-secondary: rgba(15, 23, 42, 0.18);
+  --accent-primary: #059669;
+  --accent-secondary: #0284C7;
+  --accent-green: #059669;
+  --accent-orange: #EA580C;
+}
+
+/* Light Theme Modal & Card Text Clarity */
+[data-theme="light"] .modal-content,
+[data-theme="light"] .modal-card,
+[data-theme="light"] .dash-modal-card,
+[data-theme="light"] .dash-rename-modal,
+[data-theme="light"] .dash-delete-modal,
+[data-theme="light"] .dash-export-modal,
+[data-theme="light"] .dash-import-modal,
+[data-theme="light"] .template-preview-modal,
+[data-theme="light"] .template-launch-modal,
+[data-theme="light"] .ide-modal-box {
+  background-color: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12) !important;
+  color: #0F172A !important;
+}
+
+[data-theme="light"] .modal-title,
+[data-theme="light"] .dash-modal-title,
+[data-theme="light"] .modal-header h2,
+[data-theme="light"] .modal-header h3 {
+  color: #0F172A !important;
+}
+
+[data-theme="light"] .modal-subtitle,
+[data-theme="light"] .dash-modal-subtitle,
+[data-theme="light"] .modal-desc,
+[data-theme="light"] .modal-header p {
+  color: #64748B !important;
+}
+
+[data-theme="light"] input[type="text"],
+[data-theme="light"] input[type="email"],
+[data-theme="light"] input[type="password"],
+[data-theme="light"] textarea {
+  color: #0F172A !important;
+}
+
+/* Prevent media and embeds from overflowing parent containers */
+img,
+svg,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+  background-color: #050709;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ========================================================
+   GLOBAL INSTANT BUTTON & INTERACTION OPTIMIZATIONS
+   Eliminate 300ms tap delay and provide snappy tactile feedback
+   ======================================================== */
+
+button,
+[role="button"],
+a,
+input[type="submit"],
+input[type="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Snappy hardware-accelerated press response for all interactive buttons */
+button:active:not(:disabled),
+[role="button"]:active:not([aria-disabled="true"]),
+.btn:active:not(:disabled),
+.ide-tool-btn:active:not(:disabled),
+.term-tool-icon-btn:active:not(:disabled),
+.term-mode-tab:active:not(:disabled),
+.term-session-tab:active:not(:disabled) {
+  transform: scale(0.972);
+  transition: transform 0.05s ease-out;
+}
+
+/* ========================================================
+   GLOBAL PILL BUTTON SYSTEM (MATCHING LANDING CTA)
+   ======================================================== */
+.vocode-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #f3f8f6;
+  font-family: "Manrope", "Inter", -apple-system, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    background 0.35s ease,
+    box-shadow 0.35s ease,
+    color 0.35s ease;
+}
+
+.vocode-pill-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(20, 184, 166, 0.65);
+  background: rgba(20, 184, 166, 0.1);
+  color: #ffffff;
+  box-shadow: 0 10px 28px rgba(20, 184, 166, 0.18);
+}
+
+.vocode-pill-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+[data-theme="light"] .vocode-pill-btn {
+  border-color: rgba(15, 23, 42, 0.18);
+  background: rgba(15, 23, 42, 0.04);
+  color: #0f172a;
+}
+
+[data-theme="light"] .vocode-pill-btn:hover:not(:disabled) {
+  border-color: rgba(13, 148, 136, 0.55);
+  background: rgba(20, 184, 166, 0.1);
+  color: #0f172a;
+}
+
+/* Smooth transitions for interactive elements without layout jank */
+button,
+[role="button"],
+.btn,
+.sidebar-nav-item,
+.ide-menu-trigger,
+.term-tool-icon-btn,
+.term-mode-tab {
+  will-change: transform;
+}
+
+/* Clean accessible focus indicators - no green halos or borders */
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 1.5px solid rgba(255, 255, 255, 0.25);
+  outline-offset: 1px;
+}
+
+input:focus,
+input:focus-visible,
+textarea:focus,
+textarea:focus-visible {
+  outline: none !important;
+}
+
+/* Explicitly eliminate green outline and borders across all search inputs */
+input[type="search"],
+.explorer-filter-input,
+.search-text-input,
+.search-filter-input,
+.ide-quickopen-input,
+.cmd-palette-input,
+.settings-search-input,
+.docs-search-input,
+.templates-search-input,
+.search-input-field,
+.ai-history-search-input {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+input[type="search"]:focus,
+input[type="search"]:focus-visible,
+.explorer-filter-input:focus,
+.explorer-filter-input:focus-visible,
+.search-text-input:focus,
+.search-text-input:focus-visible,
+.search-filter-input:focus,
+.search-filter-input:focus-visible,
+.ide-quickopen-input:focus,
+.ide-quickopen-input:focus-visible,
+.cmd-palette-input:focus,
+.cmd-palette-input:focus-visible,
+.settings-search-input:focus,
+.settings-search-input:focus-visible,
+.docs-search-input:focus,
+.docs-search-input:focus-visible,
+.templates-search-input:focus,
+.templates-search-input:focus-visible,
+.search-input-field:focus,
+.search-input-field:focus-visible,
+.ai-history-search-input:focus,
+.ai-history-search-input:focus-visible {
+  outline: none !important;
+}
+
+/* Smooth custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+
+/* ========================================================
+   FERRARI-STYLE CENTERED LOGO PRELOADER ON RELOAD
+   ======================================================== */
+.vocode-splash-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 50%, #071316 0%, #030709 70%);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+}
+
+.vocode-splash-preloader.is-fading {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.vocode-splash-preloader.is-fading .vocode-splash-inner {
+  transform: scale(1.06);
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+[data-theme="light"] .vocode-splash-preloader {
+  background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f1f5f9 75%);
+}
+
+.vocode-splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  opacity: 0;
+  animation: vocodeSplashEntrance 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+}
+
+.vocode-splash-logo {
+  height: 58px;
+  width: auto;
+  object-fit: contain;
+  animation: vocodeSplashBreathe 1.4s ease-in-out infinite alternate;
+}
+
+.vocode-splash-line {
+  width: 120px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+[data-theme="light"] .vocode-splash-line {
+  background: rgba(15, 23, 42, 0.12);
+}
+
+.vocode-splash-line-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent 0%, #34d399 50%, #38bdf8 100%);
+  transform-origin: left center;
+  animation: vocodeSplashBar 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes vocodeSplashEntrance {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) translateY(14px);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes vocodeSplashBreathe {
+  0% {
+    filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.25));
+  }
+  100% {
+    filter: drop-shadow(0 0 34px rgba(16, 185, 129, 0.55));
+  }
+}
+
+@keyframes vocodeSplashBar {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}

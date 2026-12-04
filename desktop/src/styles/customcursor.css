@@ -1,0 +1,97 @@
+/* =========================================================
+   VOCODEAI — GLOBAL CIRCULAR MOUSE POINTER SYSTEM
+   Small, clean, dot-free circle ring.
+   No native pointer or mouse type ever shows.
+   ========================================================= */
+
+@media (hover: hover) and (pointer: fine) {
+  *,
+  *::before,
+  *::after,
+  html,
+  body,
+  #root,
+  div,
+  span,
+  p,
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  label,
+  svg,
+  path,
+  pre,
+  code,
+  .monaco-editor,
+  .monaco-editor *,
+  .xterm,
+  .xterm * {
+    cursor: none !important;
+  }
+}
+
+.custom-cursor-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2147483647;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.custom-cursor-container.visible {
+  opacity: 1;
+}
+
+/* Small, Pure Circular Pointer (No center dot, NO shadow) */
+.custom-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 15px;
+  height: 15px;
+  border: 1.4px solid #2DD4BF;
+  background: transparent !important;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+  box-shadow: none !important;
+  filter: none !important;
+  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.2s ease,
+              background 0.2s ease;
+}
+
+/* Interactive Hover (Expands noticeably, no shadow) */
+.custom-cursor-container.hovered .custom-cursor-ring {
+  width: 32px;
+  height: 32px;
+  border-width: 1.5px;
+  border-color: #2DD4BF;
+  background: rgba(45, 212, 191, 0.08) !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+/* Tactile Click / MouseDown */
+.custom-cursor-container.clicked .custom-cursor-ring {
+  width: 12px;
+  height: 12px;
+  border-width: 2px;
+  background: rgba(45, 212, 191, 0.2) !important;
+  border-color: #2DD4BF;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+@media (pointer: coarse) {
+  .custom-cursor-container {
+    display: none !important;
+  }
+}

@@ -1,0 +1,96 @@
+/* ============================================================
+   Announcement Ticker (Landing Page Banner)
+   ============================================================ */
+.vocode-ticker-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 12px;
+  margin: 0 24px 14px;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 10px;
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  position: relative;
+  z-index: 5;
+}
+
+.vocode-landing-ticker-wrap {
+  position: fixed;
+  top: 76px;
+  left: 0;
+  right: 0;
+  z-index: 45;
+  display: flex;
+  justify-content: center;
+  padding: 0 24px;
+  pointer-events: none;
+}
+
+.vocode-landing-ticker-wrap .vocode-ticker-bar {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0;
+  pointer-events: auto;
+}
+
+.vocode-ticker-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #0b0f14;
+  flex-shrink: 0;
+}
+
+.vocode-ticker-viewport {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+}
+
+.vocode-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: vocode-ticker-scroll 26s linear infinite;
+}
+
+.vocode-ticker-bar:hover .vocode-ticker-track {
+  animation-play-state: paused;
+}
+
+.vocode-ticker-group {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  padding-right: 48px;
+}
+
+.vocode-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.vocode-ticker-sep {
+  opacity: 0.5;
+}
+
+@keyframes vocode-ticker-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}

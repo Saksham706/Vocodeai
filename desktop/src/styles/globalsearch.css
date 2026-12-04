@@ -1,0 +1,402 @@
+/* ========================================================
+   VOCODEAI IDE — GLOBAL SEARCH SIDEBAR STYLES (VS CODE STYLE)
+   ======================================================== */
+
+.global-search-sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  background: var(--explorer-bg, rgba(2, 7, 8, 0.85));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.search-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.search-inputs-container {
+  padding: 10px 14px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.search-input-box-wrap,
+.search-replace-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.search-replace-toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--explorer-text-muted, #94A3B8);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.search-replace-toggle-btn:hover {
+  color: var(--explorer-text, #FFFFFF);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.search-replace-spacer {
+  width: 18px;
+  flex-shrink: 0;
+}
+
+.search-field-inner {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 3px 6px 3px 10px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.search-field-inner:focus-within {
+  border-color: rgba(0, 240, 152, 0.45);
+  box-shadow: 0 0 14px rgba(0, 240, 152, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.search-text-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--explorer-text, #FFFFFF);
+  font-size: 12px;
+  padding: 4px 0;
+  font-family: inherit;
+}
+
+.search-text-input::placeholder {
+  color: var(--explorer-text-muted, #94A3B8);
+  opacity: 0.65;
+}
+
+.search-clear-input-btn {
+  background: transparent;
+  border: none;
+  color: var(--explorer-text-muted, #94A3B8);
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+}
+
+.search-clear-input-btn:hover {
+  color: #EF4444;
+}
+
+.search-regex-toggles {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+}
+
+.search-toggle-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--explorer-text-muted, #94A3B8);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.search-toggle-btn:hover {
+  color: var(--explorer-text, #FFFFFF);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.search-toggle-btn.active {
+  background: rgba(0, 240, 152, 0.14);
+  border-color: rgba(0, 240, 152, 0.45);
+  color: #00F098;
+  box-shadow: 0 0 10px rgba(0, 240, 152, 0.2);
+}
+
+.search-replace-all-btn {
+  background: transparent;
+  border: none;
+  color: var(--explorer-text-muted, #94A3B8);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  transition: all 0.15s ease;
+}
+
+.search-replace-all-btn:hover:not(:disabled) {
+  color: #00F098;
+  background: rgba(0, 240, 152, 0.12);
+}
+
+.search-replace-all-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.search-details-toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--explorer-text-muted, #94A3B8);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 0;
+  text-align: left;
+}
+
+.search-details-toggle-btn:hover {
+  color: #00F098;
+}
+
+.search-filters-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.search-filter-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.search-filter-label {
+  font-size: 10.5px;
+  color: var(--explorer-text-muted, #94A3B8);
+}
+
+.search-filter-input {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: var(--explorer-text, #FFFFFF);
+  font-size: 11px;
+  padding: 4px 8px;
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.search-filter-input:focus {
+  border-color: rgba(0, 240, 152, 0.4);
+  box-shadow: 0 0 10px rgba(0, 240, 152, 0.15);
+  outline: none;
+}
+
+.search-results-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+
+.search-status-bar {
+  padding: 6px 14px;
+  font-size: 11px;
+  color: var(--explorer-text-muted, #94A3B8);
+  font-weight: 500;
+}
+
+.search-placeholder-view {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--explorer-text-muted, #94A3B8);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* File Group */
+.search-file-group {
+  margin-bottom: 3px;
+}
+
+.search-file-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 12px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--explorer-text, #FFFFFF);
+  position: relative;
+  transition: background 0.15s ease;
+}
+
+.search-file-header:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.search-file-chevron {
+  color: var(--explorer-text-muted, #94A3B8);
+  display: flex;
+}
+
+.search-file-icon {
+  color: #00F098;
+  flex-shrink: 0;
+}
+
+.search-file-name {
+  white-space: nowrap;
+}
+
+.search-file-path {
+  font-size: 10.5px;
+  color: var(--explorer-text-muted, #94A3B8);
+  margin-left: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  opacity: 0.65;
+}
+
+.search-match-count-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgba(0, 240, 152, 0.12);
+  border: 1px solid rgba(0, 240, 152, 0.28);
+  color: #00F098;
+  padding: 1px 7px;
+  border-radius: 999px;
+  margin-left: auto;
+}
+
+.search-file-replace-btn {
+  background: transparent;
+  border: none;
+  color: var(--explorer-text-muted, #94A3B8);
+  cursor: pointer;
+  padding: 2px 4px;
+  margin-left: 4px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.search-file-header:hover .search-file-replace-btn {
+  opacity: 1;
+}
+
+.search-file-replace-btn:hover {
+  color: #00F098;
+}
+
+.search-file-matches {
+  padding-left: 14px;
+}
+
+.search-match-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 12px;
+  cursor: pointer;
+  font-size: 11.5px;
+  color: var(--explorer-text, #E2E8F0);
+  font-family: 'Fira Code', Consolas, monospace;
+  transition: background 0.12s ease;
+}
+
+.search-match-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.search-match-lineno {
+  color: var(--explorer-text-muted, #94A3B8);
+  font-size: 10.5px;
+  min-width: 22px;
+  text-align: right;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.search-match-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.search-highlight {
+  background-color: rgba(0, 240, 152, 0.22);
+  color: #00F098;
+  font-weight: 600;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+/* Light Theme Overrides for Global Search */
+[data-theme="light"] .search-field-inner {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.15) !important;
+}
+
+[data-theme="light"] .search-field-inner:focus-within {
+  border-color: #059669 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+}
+
+[data-theme="light"] .search-text-input {
+  color: #0F172A !important;
+}
+
+[data-theme="light"] .search-text-input::placeholder {
+  color: #64748B !important;
+}
+
+[data-theme="light"] .search-match-count-badge {
+  background: rgba(15, 23, 42, 0.06) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  color: #334155 !important;
+}
+
+[data-theme="light"] .search-result-file-title {
+  color: #0F172A !important;
+}
+
+[data-theme="light"] .search-match-item {
+  color: #1E293B !important;
+}
+
+[data-theme="light"] .search-match-item:hover {
+  background: rgba(15, 23, 42, 0.04) !important;
+}
+
+[data-theme="light"] .search-highlight {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+  color: #047857 !important;
+}
+
+[data-theme="light"] .search-empty-state,
+[data-theme="light"] .search-zero-state {
+  color: #64748B !important;
+}
+

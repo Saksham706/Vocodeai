@@ -1,0 +1,665 @@
+/* ========================================================
+   VOCODEAI ANTIGRAVITY IDE — FILE EXPLORER & TREE STYLING
+   Matches media_1793251217676_7a81db93.jpg
+   ======================================================== */
+
+.file-explorer-tree-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tree-node-group {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* ========================================================
+   TREE ROW (Single horizontal line, never wraps)
+   ======================================================== */
+.tree-row {
+  height: 28px;
+  min-height: 28px;
+  max-height: 28px;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--explorer-text, #E2F0EA);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  position: relative;
+  box-sizing: border-box;
+  outline: none;
+  border: 1px solid transparent;
+  width: 100%;
+}
+
+.tree-row:hover {
+  background-color: var(--explorer-surface-hover, rgba(255, 255, 255, 0.05));
+}
+
+[data-theme="light"] .tree-row:hover:not(.selected) {
+  background-color: #EDF2F7 !important;
+}
+
+[data-theme="light"] .folder-name-label,
+[data-theme="light"] .file-name-label,
+[data-theme="light"] .root-label {
+  color: #101C24 !important;
+}
+
+/* Left section with Chevron, Icon, and Label */
+.tree-left {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.arrow-col {
+  width: 14px;
+  min-width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--explorer-text-muted, #7E9D90);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.arrow-col.empty {
+  width: 14px;
+  min-width: 14px;
+}
+
+.icon-col {
+  width: auto;
+  min-width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.folder-name-label,
+.file-name-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: var(--explorer-text, #E2F0EA);
+  display: inline-block;
+  letter-spacing: -0.1px;
+}
+
+.root-label {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--explorer-text, #E2F0EA);
+}
+
+/* ========================================================
+   SELECTED ROW STATE (Matches Reference Image)
+   ======================================================== */
+.tree-row.selected {
+  border-radius: 6px;
+}
+
+[data-theme="dark"] .tree-row.selected {
+  background-color: rgba(0, 240, 152, 0.12) !important;
+  border: 1px solid rgba(0, 240, 152, 0.35) !important;
+  box-shadow: 0 0 14px rgba(0, 240, 152, 0.16);
+  border-radius: 8px;
+}
+
+[data-theme="dark"] .tree-row.selected .folder-name-label,
+[data-theme="dark"] .tree-row.selected .file-name-label {
+  color: #FFFFFF !important;
+  font-weight: 500;
+}
+
+[data-theme="light"] .tree-row.selected {
+  background-color: #FFEFE6 !important;
+  border: 1px solid rgba(255, 139, 50, 0.45) !important;
+  box-shadow: 0 1px 4px rgba(255, 139, 50, 0.1);
+}
+
+[data-theme="light"] .tree-row.selected .folder-name-label,
+[data-theme="light"] .tree-row.selected .file-name-label {
+  color: #1A130E !important;
+  font-weight: 500;
+}
+
+/* ========================================================
+   RIGHT ACTIONS & 3-DOTS BUTTON (Single line, aligned right)
+   ======================================================== */
+.tree-right-actions {
+  position: relative;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 2px;
+  flex-shrink: 0;
+  margin-left: 4px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+/* Show actions on row hover, or when row is selected, or when context menu is open */
+.tree-row:hover .tree-right-actions,
+.tree-row.selected .tree-right-actions,
+.tree-right-actions.menu-open {
+  opacity: 1;
+}
+
+/* Root row actions can always have a subtle presence */
+.tree-row.root-row .tree-right-actions {
+  opacity: 0.75;
+}
+
+.tree-row.root-row:hover .tree-right-actions {
+  opacity: 1;
+}
+
+.row-menu-btn {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  max-width: 20px;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border: none !important;
+  background: transparent !important;
+  color: var(--explorer-text-muted, #7E9D90) !important;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  padding: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  flex-shrink: 0;
+}
+
+.row-menu-btn:hover {
+  color: var(--explorer-text, #FFFFFF) !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-theme="light"] .row-menu-btn:hover {
+  background-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Context Menu Popover */
+.tree-context-menu {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  background-color: var(--explorer-surface, #04160F);
+  border: 1px solid var(--explorer-border, rgba(43, 216, 127, 0.25));
+  border-radius: 8px;
+  padding: 4px;
+  min-width: 160px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+[data-theme="light"] .tree-context-menu {
+  background-color: #FFFFFF;
+  border-color: rgba(225, 210, 200, 0.85);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  color: var(--explorer-text, #E2F0EA);
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+  user-select: none;
+}
+
+.context-menu-item svg {
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  color: var(--explorer-text-muted, #7E9D90);
+  flex-shrink: 0;
+  transition: color 0.12s ease;
+}
+
+.context-menu-item:hover svg {
+  color: #FFFFFF;
+}
+
+.context-menu-item.text-danger svg {
+  color: #E53E3E;
+}
+
+.context-menu-item:hover {
+  background-color: var(--explorer-surface-hover, rgba(255, 255, 255, 0.08));
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .context-menu-item {
+  color: #211B17;
+}
+
+[data-theme="light"] .context-menu-item:hover {
+  background-color: #FFF3EB;
+  color: #FF7A1A;
+}
+
+.context-menu-item.text-danger:hover {
+  background-color: rgba(229, 62, 62, 0.12);
+  color: #E53E3E;
+}
+
+.shortcut-hint {
+  font-size: 10px;
+  color: var(--explorer-text-muted, #7E9D90);
+  font-family: monospace;
+}
+
+/* ========================================================
+   INDENTATION & GUIDES
+   ======================================================== */
+.tree-sub-guides {
+  position: relative;
+  margin-left: 10px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  transition: border-color 0.2s ease;
+}
+
+[data-theme="light"] .tree-sub-guides {
+  border-left-color: rgba(0, 0, 0, 0.06);
+}
+
+/* ========================================================
+   INLINE CREATION & RENAME INPUT
+   ======================================================== */
+.creating-row {
+  height: 28px;
+  padding: 0 6px;
+}
+
+.inline-create-input {
+  flex: 1;
+  height: 22px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(43, 216, 127, 0.5);
+  background-color: var(--explorer-surface, #04160F);
+  color: var(--explorer-text, #E2F0EA);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  box-shadow: 0 0 0 1px rgba(43, 216, 127, 0.2);
+  width: 100%;
+}
+
+[data-theme="light"] .inline-create-input {
+  border-color: rgba(255, 139, 50, 0.5);
+  background-color: #FFFFFF;
+  color: #1A130E;
+  box-shadow: 0 0 0 1px rgba(255, 139, 50, 0.2);
+}
+
+.dirty-dot {
+  font-size: 8px;
+  color: #38BDF8;
+  margin-left: 4px;
+}
+
+/* ========================================================
+   DELETE CONFIRMATION MODAL POP-UP (OVERLAY)
+   ======================================================== */
+.delete-confirm-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(0, 0, 0, 0.72) !important;
+  backdrop-filter: blur(6px) !important;
+  z-index: 99999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  animation: fadeInModal 0.15s ease-out;
+}
+
+.delete-confirm-card {
+  width: 90% !important;
+  max-width: 400px !important;
+  background: rgba(3, 8, 10, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 24px rgba(45, 212, 191, 0.08) !important;
+  border-radius: 16px !important;
+  padding: 22px 24px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  box-sizing: border-box !important;
+  animation: scaleUpModal 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+}
+
+[data-theme="light"] .delete-confirm-card {
+  background: #FFFFFF !important;
+  border-color: rgba(255, 139, 50, 0.45) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.15), 0 0 24px rgba(255, 139, 50, 0.12) !important;
+}
+
+.delete-modal-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.delete-modal-icon-wrap {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 999px !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+  border: 1px solid rgba(239, 68, 68, 0.25) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  color: #EF4444 !important;
+}
+
+.delete-confirm-card h4 {
+  margin: 0 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #FFFFFF !important;
+  letter-spacing: -0.2px !important;
+}
+
+[data-theme="light"] .delete-confirm-card h4 {
+  color: #1A130E !important;
+}
+
+.delete-confirm-card p {
+  margin: 0 !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #A3BFB3 !important;
+}
+
+.delete-confirm-card p strong {
+  color: #FFFFFF !important;
+  word-break: break-all !important;
+}
+
+[data-theme="light"] .delete-confirm-card p {
+  color: #55483F !important;
+}
+
+[data-theme="light"] .delete-confirm-card p strong {
+  color: #1A130E !important;
+}
+
+.delete-modal-hint {
+  font-size: 11.5px !important;
+  color: #7E9D90 !important;
+  line-height: 1.4 !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px dashed rgba(255, 255, 255, 0.1) !important;
+  padding: 8px 10px !important;
+  border-radius: 6px !important;
+}
+
+[data-theme="light"] .delete-modal-hint {
+  color: #8C7565 !important;
+  background: rgba(0, 0, 0, 0.03) !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+.confirm-buttons {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  margin-top: 8px !important;
+}
+
+.btn-cancel {
+  height: 34px !important;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #E2F0EA !important;
+  font-size: 13px !important;
+  font-weight: 550 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.btn-cancel:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+[data-theme="light"] .btn-cancel {
+  border-color: rgba(0, 0, 0, 0.15) !important;
+  background: rgba(0, 0, 0, 0.04) !important;
+  color: #211B17 !important;
+}
+
+[data-theme="light"] .btn-cancel:hover {
+  background: rgba(0, 0, 0, 0.08) !important;
+}
+
+.btn-delete {
+  height: 34px !important;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(239, 68, 68, 0.5) !important;
+  background: rgba(239, 68, 68, 0.18) !important;
+  color: #ff6b6b !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.25) !important;
+  transition: all 0.2s ease !important;
+  white-space: nowrap !important;
+}
+
+.btn-delete:hover {
+  background: rgba(239, 68, 68, 0.3) !important;
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.45) !important;
+  color: #ffffff !important;
+}
+
+/* ========================================================
+   EXPLORER SEARCH & IN-FOLDER FILTER BAR
+   ======================================================== */
+.row-menu-btn.active {
+  color: var(--accent-primary, #2BD87F) !important;
+  background-color: rgba(43, 216, 127, 0.15) !important;
+}
+
+.explorer-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 6px 0 8px;
+  margin: 3px 6px 6px 6px;
+  background: var(--surface-primary, rgba(0, 0, 0, 0.28));
+  border: 1px solid var(--border-primary, rgba(255, 255, 255, 0.12));
+  border-radius: 4px;
+  box-sizing: border-box;
+  animation: fadeInModal 0.12s ease-out;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.explorer-filter-bar:focus-within {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: var(--surface-primary, rgba(0, 0, 0, 0.45));
+}
+
+.explorer-filter-icon {
+  color: var(--text-muted, #7E9D90);
+  flex-shrink: 0;
+}
+
+.explorer-filter-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  color: var(--text-primary, #E2F0EA);
+  font-size: 11.5px;
+  font-family: inherit;
+  padding: 0;
+}
+
+.explorer-filter-input:focus,
+.explorer-filter-input:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.explorer-filter-input::placeholder {
+  color: var(--text-muted, #7E9D90);
+  opacity: 0.65;
+}
+
+.filter-folder-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #38BDF8;
+  padding: 0 5px;
+  height: 18px;
+  border-radius: 4px;
+  font-size: 10px;
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.filter-match-count {
+  font-size: 10.5px;
+  color: var(--text-muted, #7E9D90);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 5px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.filter-clear-btn,
+.filter-close-btn,
+.tag-clear-btn {
+  background: transparent;
+  border: none;
+  outline: none !important;
+  color: var(--text-muted, #7E9D90);
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  flex-shrink: 0;
+  transition: all 0.12s ease;
+}
+
+.filter-clear-btn:hover,
+.filter-close-btn:hover,
+.tag-clear-btn:hover {
+  color: var(--text-primary, #FFFFFF);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.filter-clear-btn:focus-visible,
+.filter-close-btn:focus-visible,
+.tag-clear-btn:focus-visible {
+  outline: none !important;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.explorer-empty-filter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 8px;
+  text-align: center;
+  color: var(--text-muted, #7E9D90);
+  font-size: 12px;
+  gap: 8px;
+}
+
+.explorer-reset-filter-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-primary, rgba(255, 255, 255, 0.15));
+  color: var(--text-primary, #E2F0EA);
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.explorer-reset-filter-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+
+@keyframes fadeInModal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleUpModal {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}

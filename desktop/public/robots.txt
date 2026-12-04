@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Allow: /docs
+
+Disallow: /api/
+Disallow: /preview/
+Disallow: /proxy/
+Disallow: /workspace/
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /oauth-success
+Disallow: /reset
+Disallow: /forgot
+Disallow: /login
+Disallow: /signup
+
+Sitemap: https://vocodeai.com/sitemap.xml

@@ -1,0 +1,222 @@
+/* ==========================================================================
+   VOCODEAI — UNIFIED BACKGROUND SYSTEM
+   Shared across Landing, Dashboard, Workspace, and Auth pages
+   Role: Principal UI/UX Architect
+   ========================================================================== */
+
+.app-background-system {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background-color: transparent;
+}
+
+/* ---------------------------------------------------------
+   1. PRECISION 52PX GEOMETRIC TECHNICAL GRID WITH RADIAL MASK
+   --------------------------------------------------------- */
+.app-background-system .background-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse 85% 65% at 50% 25%, black 25%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 25%, black 25%, transparent 88%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-background-system.light .background-grid {
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.06) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse 85% 65% at 50% 25%, black 25%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 25%, black 25%, transparent 88%);
+}
+
+/* ---------------------------------------------------------
+   2. LAYERED FLOATING AMBIENT AURORA GLOW ORBS
+   --------------------------------------------------------- */
+.app-background-system .ambient-aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+
+/* Aurora 1: Vibrant Coral Glow (Top Center) */
+.app-background-system .ambient-aurora-1 {
+  top: -160px;
+  left: 20%;
+  width: 550px;
+  height: 550px;
+  background: radial-gradient(circle, rgba(255, 100, 72, 0.28) 0%, transparent 70%);
+  animation: app-aurora-float 18s ease-in-out infinite alternate;
+}
+
+.app-background-system.light .ambient-aurora-1 {
+  background: radial-gradient(circle, rgba(232, 76, 47, 0.18) 0%, transparent 70%);
+}
+
+/* Aurora 2: Electric Emerald Glow (Top Right) */
+.app-background-system .ambient-aurora-2 {
+  top: 15%;
+  right: -100px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(0, 240, 152, 0.22) 0%, transparent 70%);
+  animation: app-aurora-float 22s ease-in-out infinite alternate;
+  animation-delay: -5s;
+}
+
+.app-background-system.light .ambient-aurora-2 {
+  background: radial-gradient(circle, rgba(5, 150, 105, 0.16) 0%, transparent 70%);
+}
+
+/* Aurora 3: Deep Cyber Cyan Glow (Bottom Left) */
+.app-background-system .ambient-aurora-3 {
+  bottom: 12%;
+  left: -150px;
+  width: 650px;
+  height: 650px;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.20) 0%, transparent 70%);
+  animation: app-aurora-float 26s ease-in-out infinite alternate;
+  animation-delay: -10s;
+}
+
+.app-background-system.light .ambient-aurora-3 {
+  background: radial-gradient(circle, rgba(2, 132, 199, 0.14) 0%, transparent 70%);
+}
+
+@keyframes app-aurora-float {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(35px, 25px) scale(1.08);
+  }
+  100% {
+    transform: translate(-30px, 45px) scale(0.94);
+  }
+}
+
+/* ---------------------------------------------------------
+   3. CYBERNETIC FLOWING ENERGY WAVES (SVG)
+   --------------------------------------------------------- */
+.app-background-system .app-bg-curves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ---------------------------------------------------------
+   4. WORKSPACE IDE SEAMLESS INTEGRATION
+   --------------------------------------------------------- */
+.ide-app .app-background-system {
+  opacity: 0.12;
+}
+
+.ide-app.light .app-background-system {
+  opacity: 0.08;
+}
+
+/* ---------------------------------------------------------
+   5. GIANT FOOTER-STYLE CURSOR-SPOTLIGHT WORDMARK (BETWEEN CIRCLES)
+   --------------------------------------------------------- */
+.dash-bg-wordmark-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.dash-bg-giant-wordmark {
+  position: relative;
+  display: inline-block;
+  font-size: clamp(3.8rem, 15.5vw, 14.5rem);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  line-height: 0.92;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.045);
+  --mx: -999px;
+  --my: -999px;
+  --spot-opacity: 0;
+}
+
+/* Ambient sweeping shimmer across letters even when cursor is still */
+.dash-bg-giant-wordmark::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(0, 240, 152, 0.22) 45%,
+    rgba(0, 229, 255, 0.28) 50%,
+    rgba(0, 240, 152, 0.22) 55%,
+    transparent 80%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: dashWordmarkSweep 7.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Interactive cursor spotlight matching Landing footer */
+.dash-bg-giant-wordmark::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    280px circle at var(--mx) var(--my),
+    #ffffff 0%,
+    #00F098 42%,
+    rgba(0, 240, 152, 0.22) 65%,
+    transparent 80%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  opacity: var(--spot-opacity);
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+}
+
+@keyframes dashWordmarkSweep {
+  0% {
+    background-position: 150% 0;
+  }
+  50% {
+    background-position: -50% 0;
+  }
+  100% {
+    background-position: 150% 0;
+  }
+}
+
+/* Dynamic Interactive Radial Spotlight Layer disabled - no shadow around cursor */
+.dash-spotlight-layer {
+  display: none !important;
+}
+
+
+

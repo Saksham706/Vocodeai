@@ -1,0 +1,144 @@
+/* ========================================================
+   VOCODEAI ANTIGRAVITY IDE — EXPLORER SIDEBAR STYLING
+   ======================================================== */
+@import "./explorer.css";
+
+.ide-sidebar {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--explorer-bg, #020B08);
+  border-right: 1px solid var(--explorer-border, rgba(16, 185, 129, 0.12));
+  box-sizing: border-box;
+  user-select: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+[data-theme="dark"] .ide-sidebar {
+  --explorer-bg: rgba(2, 7, 8, 0.85);
+  --explorer-border: rgba(255, 255, 255, 0.08);
+  --explorer-text: #FFFFFF;
+  --explorer-text-muted: #94A3B8;
+  --explorer-surface: rgba(5, 16, 20, 0.75);
+  --explorer-surface-hover: rgba(0, 240, 152, 0.08);
+  --explorer-selection: rgba(0, 240, 152, 0.12);
+  --explorer-border-active: rgba(0, 240, 152, 0.35);
+}
+
+[data-theme="light"] .ide-sidebar {
+  --explorer-bg: #FFFDFB;
+  --explorer-border: rgba(225, 210, 200, 0.7);
+  --explorer-text: #211B17;
+  --explorer-text-muted: #87786F;
+  --explorer-surface: #FFFFFF;
+  --explorer-surface-hover: rgba(0, 0, 0, 0.04);
+  --explorer-selection: #FFEFE6;
+  --explorer-border-active: rgba(255, 139, 50, 0.45);
+}
+
+/* ========================================================
+   TOP EXPLORER HEADER (Explorer  ···)
+   ======================================================== */
+.sidebar-explorer-header {
+  height: 36px;
+  min-height: 36px;
+  max-height: 36px;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 10px 0 14px;
+  flex-shrink: 0;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.explorer-header-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--explorer-text-muted);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.explorer-header-btn {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: var(--explorer-text-muted);
+  cursor: pointer;
+  padding: 0;
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.explorer-header-btn:hover {
+  color: var(--explorer-text);
+  background-color: var(--explorer-surface-hover);
+}
+
+/* Dropdown Menu */
+.explorer-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 10px;
+  width: 190px;
+  background-color: var(--explorer-surface);
+  border: 1px solid var(--explorer-border);
+  border-radius: 8px;
+  padding: 5px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  z-index: 120;
+}
+
+.ws-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  color: var(--explorer-text);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.ws-dropdown-item:hover {
+  background-color: var(--explorer-surface-hover);
+}
+
+/* ========================================================
+   FILE TREE CONTAINER
+   ======================================================== */
+.sidebar-tree-container {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 6px 16px 6px;
+  box-sizing: border-box;
+}
+
+/* Root row right actions */
+.root-actions {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  opacity: 0.75;
+}
+
+.root-actions .row-menu-btn {
+  width: 20px;
+  height: 20px;
+  opacity: 0.75;
+}
+
+.root-actions .row-menu-btn:hover {
+  opacity: 1;
+  background-color: var(--explorer-surface-hover);
+}

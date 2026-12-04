@@ -1,0 +1,520 @@
+/* ========================================================
+   VOCODEAI IDE — COMPLETE DUAL-THEME STYLING
+   ======================================================== */
+
+:root {
+  --ide-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ide-font-mono: 'Fira Code', 'JetBrains Mono', Consolas, 'Courier New', monospace;
+}
+
+/* ========================================================
+   DARK THEME VARIABLES (MATCHING LANDING LUXURY CYBER THEME)
+   ======================================================== */
+[data-theme="dark"], .ide-app.dark {
+  --ide-bg: #020708;
+  --ide-nav-bg: rgba(2, 7, 8, 0.85);
+  --ide-sidebar-bg: rgba(5, 16, 20, 0.82);
+  --ide-editor-bg: transparent;
+  --ide-terminal-bg: rgba(3, 12, 10, 0.94);
+  --ide-card-bg: rgba(5, 16, 20, 0.85);
+  --ide-border: rgba(255, 255, 255, 0.08);
+  --ide-border-hover: rgba(45, 212, 191, 0.35);
+  --ide-text-primary: #FFFFFF;
+  --ide-text-secondary: #94A3B8;
+  --ide-text-muted: #64748B;
+  --ide-accent-green: #2DD4BF;
+  --ide-accent-lime: #2DD4BF;
+  --ide-accent-orange: #00E5FF;
+  --ide-accent-coral: #FF6448;
+  --ide-active-pill-bg: rgba(45, 212, 191, 0.12);
+  --ide-active-pill-border: rgba(45, 212, 191, 0.45);
+  --ide-active-pill-text: #2DD4BF;
+  --ide-hover-bg: rgba(45, 212, 191, 0.08);
+  --ide-card-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --ide-glow-primary: rgba(45, 212, 191, 0.2);
+
+  /* Section 3 Dark Mode Explorer Variables */
+  --explorer-bg: rgba(2, 7, 8, 0.85);
+  --explorer-surface: rgba(5, 16, 20, 0.75);
+  --explorer-surface-hover: rgba(45, 212, 191, 0.08);
+  --explorer-text: #FFFFFF;
+  --explorer-text-muted: #94A3B8;
+  --explorer-border: rgba(255, 255, 255, 0.08);
+  --explorer-border-active: rgba(45, 212, 191, 0.8);
+  --explorer-accent: #2DD4BF;
+  --explorer-accent-secondary: #00E5FF;
+  --explorer-selection: rgba(45, 212, 191, 0.14);
+  --explorer-guide-line: rgba(255, 255, 255, 0.08);
+
+  /* Terminal Variables - Dark Mode */
+  --terminal-bg: rgba(2, 7, 8, 0.94);
+  --terminal-header-bg: rgba(2, 7, 8, 0.9);
+  --terminal-tabs-bg: rgba(2, 7, 8, 0.9);
+  --terminal-output-bg: rgba(2, 7, 8, 0.94);
+  --terminal-border: rgba(255, 255, 255, 0.08);
+  --terminal-border-active: rgba(45, 212, 191, 0.6);
+  --terminal-divider: rgba(255, 255, 255, 0.06);
+  --terminal-text: #E2E8F0;
+  --terminal-text-muted: #94A3B8;
+  --terminal-prompt-user: #2DD4BF;
+  --terminal-prompt-path: #00E5FF;
+  --terminal-cmd: #FFFFFF;
+  --terminal-link: #00E5FF;
+  --terminal-cursor: #2DD4BF;
+  --terminal-hover-bg: rgba(45, 212, 191, 0.08);
+  --terminal-active-tab-bg: rgba(45, 212, 191, 0.12);
+  --terminal-active-tab-border: rgba(45, 212, 191, 0.5);
+  --terminal-active-tab-text: #2DD4BF;
+
+  /* AI Assistant Variables - Dark Mode */
+  --ai-bg: rgba(2, 7, 8, 0.88);
+  --ai-surface: rgba(5, 16, 20, 0.85);
+  --ai-surface-secondary: rgba(9, 25, 31, 0.8);
+  --ai-surface-hover: rgba(45, 212, 191, 0.08);
+  --ai-text: #FFFFFF;
+  --ai-text-secondary: #CBD5E1;
+  --ai-text-muted: #94A3B8;
+  --ai-border: rgba(255, 255, 255, 0.08);
+  --ai-border-strong: rgba(45, 212, 191, 0.38);
+  --ai-accent: #2DD4BF;
+  --ai-accent-secondary: #00E5FF;
+  --ai-selection: rgba(45, 212, 191, 0.14);
+  --ai-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* ========================================================
+   LIGHT THEME VARIABLES
+   ======================================================== */
+[data-theme="light"], .ide-app.light {
+  --ide-bg: #F8FAFB;
+  --ide-nav-bg: rgba(248, 250, 251, 0.85);
+  --ide-sidebar-bg: rgba(248, 250, 251, 0.78);
+  --ide-editor-bg: #FFFFFF;
+  --ide-terminal-bg: #FFFDFB;
+  --ide-card-bg: #FFFFFF;
+  --ide-border: #F2DDD0;
+  --ide-border-hover: #E8C4B0;
+  --ide-text-primary: #101C24;
+  --ide-text-secondary: #344451;
+  --ide-text-muted: #687784;
+  --ide-accent-green: #10B981;
+  --ide-accent-lime: #84CC16;
+  --ide-accent-orange: #FF8B32;
+  --ide-accent-coral: #FF5F45;
+  --ide-active-pill-bg: #FFEFE6;
+  --ide-active-pill-border: #FF8B32;
+  --ide-active-pill-text: #E65100;
+  --ide-hover-bg: rgba(255, 139, 50, 0.08);
+  --ide-card-shadow: 0 10px 30px rgba(255, 139, 50, 0.08);
+  --ide-glow-primary: rgba(255, 139, 50, 0.15);
+
+  /* Section 3 Light Mode Explorer Variables */
+  --explorer-bg: #FFFAF6;
+  --explorer-surface: #FFFCFA;
+  --explorer-surface-hover: #FFF1E7;
+  --explorer-text: #101C24;
+  --explorer-text-muted: #687784;
+  --explorer-border: #F3DED2;
+  --explorer-border-active: #FF9A52;
+  --explorer-accent: #FF8B32;
+  --explorer-accent-secondary: #FF5F45;
+  --explorer-selection: #FFE6D7;
+  --explorer-guide-line: rgba(220, 200, 190, 0.45);
+
+  /* Terminal Variables - Light Mode */
+  --terminal-bg: #FFFAF6;
+  --terminal-header-bg: #FFFAF6;
+  --terminal-tabs-bg: #FFFAF6;
+  --terminal-output-bg: #FFFAF6;
+  --terminal-border: #FFD8C5;
+  --terminal-border-active: #FF9A52;
+  --terminal-divider: #FFE2D4;
+  --terminal-text: #1E293B;
+  --terminal-text-muted: #64748B;
+  --terminal-prompt-user: #16A34A;
+  --terminal-prompt-path: #0284C7;
+  --terminal-cmd: #0F172A;
+  --terminal-link: #0284C7;
+  --terminal-cursor: #0F172A;
+  --terminal-hover-bg: rgba(255, 139, 50, 0.08);
+  --terminal-active-tab-bg: rgba(255, 139, 50, 0.12);
+  --terminal-active-tab-border: #FF9A52;
+  --terminal-active-tab-text: #E65100;
+
+  /* AI Assistant Variables - Light Mode */
+  --ai-bg: #FFFAF6;
+  --ai-surface: #FFFCFA;
+  --ai-surface-secondary: #FFF6F0;
+  --ai-surface-hover: #FFF0E7;
+  --ai-text: #101C24;
+  --ai-text-secondary: #465563;
+  --ai-text-muted: #74818C;
+  --ai-border: #F3DED2;
+  --ai-border-strong: #FFD1BB;
+  --ai-accent: #FF8B32;
+  --ai-accent-secondary: #FF5F45;
+  --ai-selection: #FFE5D7;
+  --ai-shadow: 0 6px 22px rgba(173, 91, 48, 0.07);
+}
+
+/* ========================================================
+   FULL-SCREEN ROOT
+   ======================================================== */
+.ide-app {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--ide-bg);
+  color: var(--ide-text-primary);
+  font-family: var(--ide-font-sans);
+  position: relative;
+  isolation: isolate;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ========================================================
+   IDE MAIN WORKSPACE LAYOUT
+   ======================================================== */
+.ide-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+/* Left Sidebar Wrapper */
+.ide-sidebar-wrapper {
+  display: flex;
+  height: 100%;
+  position: relative;
+  flex-shrink: 0;
+  background-color: var(--ide-sidebar-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid var(--ide-border);
+  transition: border-color 0.2s ease;
+}
+
+.ide-sidebar-resizer {
+  width: 5px;
+  cursor: col-resize;
+  position: absolute;
+  top: 0;
+  right: -2px;
+  bottom: 0;
+  z-index: 10;
+  transition: background-color 0.2s ease;
+}
+
+.ide-sidebar-resizer:hover,
+.ide-sidebar-resizer:active {
+  background-color: var(--ide-accent-orange);
+}
+
+/* Center Column (Editor + Terminal) */
+.ide-center {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  background-color: transparent !important;
+  z-index: 1;
+}
+
+.ide-welcome-section {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: transparent !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* Light Mode Overrides for Main Workspace Panes */
+[data-theme="light"] .ide-app {
+  background-color: #F8FAFB !important;
+  color: #101C24 !important;
+}
+
+[data-theme="light"] .ide-main {
+  background-color: #F8FAFB !important;
+}
+
+[data-theme="light"] .ide-sidebar-wrapper {
+  background-color: #F8FAFC !important;
+  border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+[data-theme="light"] .ide-center {
+  background-color: #FFFFFF !important;
+}
+
+[data-theme="light"] .ide-welcome-section {
+  background-color: #F8FAFB !important;
+}
+
+/* Work Area (Editor + AI sidebar) */
+.ide-work-area {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Editor Section */
+.ide-editor-section {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--ide-editor-bg);
+  border-radius: 0;
+  margin: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.ide-editor-view {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--ide-editor-bg);
+}
+
+/* Right AI Sidebar Wrapper */
+.ide-ai-sidebar-wrapper {
+  position: relative;
+  flex-shrink: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  min-width: 280px;
+  max-width: 85%;
+  background-color: var(--ai-bg);
+  border-left: 1px solid var(--ide-border);
+  transition: width 0.05s ease-out;
+}
+
+.ide-ai-sidebar-wrapper.maximized {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  height: 100% !important;
+  z-index: 50;
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.45);
+  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ide-ai-resizer {
+  width: 5px;
+  cursor: col-resize;
+  position: absolute;
+  top: 0;
+  left: -2px;
+  bottom: 0;
+  z-index: 25;
+  transition: background-color 0.2s ease;
+}
+
+.ide-ai-resizer:hover,
+.ide-ai-resizer:active {
+  background-color: var(--ide-accent-orange);
+}
+
+/* Terminal Section */
+.ide-terminal-section {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  background-color: var(--ide-terminal-bg);
+  border: none;
+  border-top: 1px solid var(--ide-border);
+  border-radius: 0;
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  box-shadow: none;
+  transition: height 0.15s ease-out;
+}
+
+.ide-terminal-section.maximized {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  height: 100% !important;
+  z-index: 50;
+  border-radius: 0;
+  border-top: none;
+}
+
+.ide-terminal-resizer {
+  height: 5px;
+  cursor: row-resize;
+  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  transition: background-color 0.2s ease;
+}
+
+.ide-terminal-resizer:hover,
+.ide-terminal-resizer:active {
+  background-color: var(--ide-accent-orange);
+}
+
+.ide-terminal-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ide-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ide-text-muted);
+}
+
+/* ========================================================
+   RESPONSIVE IDE WORKSPACE FOR MOBILE & TABLET DEVICES
+   ======================================================== */
+@media (max-width: 768px) {
+  .ide-app {
+    width: 100vw;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  .ide-main {
+    width: 100vw;
+    max-width: 100vw;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Activity Bar becomes compact */
+  .ide-activity-bar {
+    width: 44px !important;
+    min-width: 44px !important;
+  }
+
+  /* Expandable Sidebar becomes an overlay drawer */
+  .ide-sidebar-wrapper {
+    position: absolute !important;
+    top: 0;
+    left: 44px;
+    bottom: 0;
+    width: min(300px, calc(100vw - 44px)) !important;
+    z-index: 45;
+    box-shadow: 12px 0 35px rgba(0, 0, 0, 0.65);
+    border-right: 1px solid var(--ide-border);
+    background-color: var(--ide-sidebar-bg);
+  }
+
+  .ide-sidebar-resizer {
+    display: none;
+  }
+
+  /* Full overlay for AI Chat on mobile/tablet */
+  .ide-ai-sidebar-wrapper {
+    position: absolute !important;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 44px;
+    width: calc(100vw - 44px) !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    z-index: 50;
+    padding: 0 !important;
+    box-shadow: -12px 0 35px rgba(0, 0, 0, 0.65);
+    border-left: 1px solid var(--ide-border);
+    background-color: var(--ai-bg);
+  }
+
+  .ide-ai-resizer {
+    display: none;
+  }
+
+  .ide-editor-section {
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+  }
+
+  .ide-terminal-section {
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    border-top: 1px solid var(--ide-border) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .ide-activity-bar {
+    width: 40px !important;
+    min-width: 40px !important;
+  }
+
+  .ide-sidebar-wrapper {
+    left: 40px;
+    width: calc(100vw - 40px) !important;
+  }
+
+  .ide-ai-sidebar-wrapper {
+    left: 40px;
+    width: calc(100vw - 40px) !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .ide-activity-bar {
+    width: 36px !important;
+    min-width: 36px !important;
+  }
+
+  .ide-sidebar-wrapper {
+    left: 36px;
+    width: calc(100vw - 36px) !important;
+  }
+
+  .ide-ai-sidebar-wrapper {
+    left: 36px;
+    width: calc(100vw - 36px) !important;
+  }
+}
