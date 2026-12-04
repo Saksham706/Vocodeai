@@ -150,7 +150,7 @@ export default function AuthPopupModal({
         email: loginEmail,
         password: loginPassword,
       });
-      login(data.accessToken, data.user);
+      login(data.accessToken, data.user, data.refreshToken);
       onClose?.();
       navigate("/dashboard");
     } catch (err) {

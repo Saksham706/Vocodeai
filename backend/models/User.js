@@ -27,6 +27,7 @@ const userSchema = new mongoose.Schema(
     isSuspended: { type: Boolean, default: false },
 
     refreshToken: String,
+    refreshTokens: { type: [String], default: [] },
 
     resetOTP: String,
     resetOTPExpiry: Date,

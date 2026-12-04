@@ -65,18 +65,21 @@ export async function refreshAccessToken() {
       );
 
       return data.accessToken;
-    } catch {
-      const hadToken = !!localStorage.getItem("accessToken");
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
-      localStorage.removeItem("user");
-      localStorage.removeItem("vocode_has_session");
-      if (hadToken) {
-        window.dispatchEvent(
-          new CustomEvent("vocode-auth-sync", {
-            detail: { user: null, accessToken: null },
-          })
-        );
+    } catch (err) {
+      const status = err?.response?.status;
+      if (status === 401 || status === 403) {
+        const hadToken = !!localStorage.getItem("accessToken");
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        localStorage.removeItem("user");
+        localStorage.removeItem("vocode_has_session");
+        if (hadToken) {
+          window.dispatchEvent(
+            new CustomEvent("vocode-auth-sync", {
+              detail: { user: null, accessToken: null },
+            })
+          );
+        }
       }
       return null;
     } finally {

@@ -8,7 +8,15 @@ import User from "../models/User.js";
 import PendingSignup from "../models/PendingSignup.js";
 import Workspace from "../models/Workspace.js";
 import { getWorkspacesRoot } from "../config/paths.js";
-import { generateAccessToken, generateRefreshToken, getRefreshCookieOptions } from "../utils/token.js";
+import {
+  generateAccessToken,
+  generateRefreshToken,
+  getRefreshCookieOptions,
+  addRefreshTokenToUser,
+  hasValidRefreshToken,
+  removeRefreshTokenFromUser,
+  shouldRotateRefreshToken,
+} from "../utils/token.js";
 import { generateOTP, hashOTP } from "../utils/otp.js";
 import { sendEmail } from "../utils/sendEmail.js";
 import {
@@ -253,7 +261,7 @@ export async function login(req, res) {
     const accessToken = generateAccessToken(user);
     const refreshToken = generateRefreshToken(user);
 
-    user.refreshToken = refreshToken;
+    addRefreshTokenToUser(user, refreshToken);
     await user.save();
 
     res.cookie("refreshToken", refreshToken, getRefreshCookieOptions());
@@ -388,21 +396,25 @@ export async function refreshToken(req, res) {
 
     const user = await User.findById(decoded.id);
 
-    if (!user || user.refreshToken !== incomingRefreshToken) {
+    if (!user || !hasValidRefreshToken(user, incomingRefreshToken)) {
       return res.status(403).json({ error: "Invalid or reuse detected" });
     }
 
     const newAccessToken = generateAccessToken(user);
-    const newRefreshToken = generateRefreshToken(user);
+    let activeRefreshToken = incomingRefreshToken;
 
-    user.refreshToken = newRefreshToken;
-    await user.save();
+    if (shouldRotateRefreshToken(decoded)) {
+      activeRefreshToken = generateRefreshToken(user);
+      removeRefreshTokenFromUser(user, incomingRefreshToken);
+      addRefreshTokenToUser(user, activeRefreshToken);
+      await user.save();
+    }
 
-    res.cookie("refreshToken", newRefreshToken, getRefreshCookieOptions());
+    res.cookie("refreshToken", activeRefreshToken, getRefreshCookieOptions());
 
     res.json({
       accessToken: newAccessToken,
-      refreshToken: newRefreshToken,
+      refreshToken: activeRefreshToken,
       user: {
         id: user._id,
         email: user.email,
@@ -431,13 +443,17 @@ export async function logout(req, res) {
   };
 
   try {
-    const token = req.cookies?.refreshToken;
+    const token = req.cookies?.refreshToken || req.body?.refreshToken;
 
     if (token) {
       try {
         const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
         if (decoded?.id) {
-          await User.findByIdAndUpdate(decoded.id, { refreshToken: null });
+          const user = await User.findById(decoded.id);
+          if (user) {
+            removeRefreshTokenFromUser(user, token);
+            await user.save();
+          }
         }
       } catch (err) {
         console.warn("Logout token verification warning:", err.message);

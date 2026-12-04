@@ -17,6 +17,7 @@ export default function OAuthSuccess() {
     const completeLogin = async () => {
       try {
         const token = params.get("token");
+        const refreshToken = params.get("refreshToken");
         const userParam = params.get("user");
         const returnTo = params.get("returnTo");
 
@@ -48,11 +49,14 @@ export default function OAuthSuccess() {
 
           // Write synchronously to localStorage before state transitions
           localStorage.setItem("accessToken", token);
+          if (refreshToken) {
+            localStorage.setItem("refreshToken", refreshToken);
+          }
           if (user) {
             localStorage.setItem("user", JSON.stringify(user));
           }
 
-          login(token, user);
+          login(token, user, refreshToken);
 
           const dest = returnTo && !returnTo.startsWith("/login") ? returnTo : "/dashboard";
           navigate(dest, { replace: true });
@@ -63,10 +67,13 @@ export default function OAuthSuccess() {
         const { data } = await api.post("/auth/refresh-token");
         if (data?.accessToken) {
           localStorage.setItem("accessToken", data.accessToken);
+          if (data.refreshToken) {
+            localStorage.setItem("refreshToken", data.refreshToken);
+          }
           if (data.user) {
             localStorage.setItem("user", JSON.stringify(data.user));
           }
-          login(data.accessToken, data.user);
+          login(data.accessToken, data.user, data.refreshToken);
           navigate("/dashboard", { replace: true });
           return;
         }
