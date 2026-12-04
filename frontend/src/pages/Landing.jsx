@@ -477,8 +477,7 @@ export default function Landing() {
           {/* Right: Download for PC + Enter Experience (Dashboard / Auth) */}
           <div className="header-actions rr-nav-right">
             <a
-              href="https://github.com/Saksham706/Vocodeai-app/releases/download/v1.0.1/VocodeAI.Setup.1.0.0.exe"
-              target="_blank"
+              href="https://github.com/Saksham706/Vocodeai-app/releases/download/v1.0.0/VocodeAI.Setup.1.0.0.exe"
               rel="noopener noreferrer"
               download
               className="bugatti-download-pc-btn"
