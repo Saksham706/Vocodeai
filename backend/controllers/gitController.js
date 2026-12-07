@@ -182,11 +182,11 @@ async function getUserGitSignature(userId) {
     const user = await User.findById(userId).lean();
     const name = user?.firstName
       ? `${user.firstName} ${user.lastName || ""}`.trim()
-      : user?.name || "VocodeAI Developer";
+      : user?.name || "Vocodeai Developer";
     const email = user?.email || "developer@vocodeai.com";
     return { name, email };
   } catch {
-    return { name: "VocodeAI Developer", email: "developer@vocodeai.com" };
+    return { name: "Vocodeai Developer", email: "developer@vocodeai.com" };
   }
 }
 
@@ -201,7 +201,7 @@ export async function ensureGitCredentials(wsPath, userId, explicitToken = null)
 
     let token = explicitToken?.trim() || null;
     let username = null;
-    let name = "VocodeAI Developer";
+    let name = "Vocodeai Developer";
     let email = "developer@vocodeai.com";
 
     if (userId) {
@@ -214,7 +214,7 @@ export async function ensureGitCredentials(wsPath, userId, explicitToken = null)
           username = user.githubUsername ? user.githubUsername.trim() : null;
           name = user.firstName
             ? `${user.firstName} ${user.lastName || ""}`.trim()
-            : user.name || "VocodeAI Developer";
+            : user.name || "Vocodeai Developer";
           email = user.email || "developer@vocodeai.com";
         }
       } catch { }

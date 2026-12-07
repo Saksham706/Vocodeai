@@ -136,7 +136,7 @@ export default function PricingSection({
     if (currentPlanId === plan.id) {
       setFeedback({
         type: "info",
-        text: `You are already subscribed to VocodeAI ${plan.name}.`,
+        text: `You are already subscribed to Vocodeai ${plan.name}.`,
       });
       return;
     }

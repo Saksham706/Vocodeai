@@ -84,10 +84,10 @@ export default function StatusBar({
           <div
             className="status-item status-antigravity-pill"
             onClick={onFocusAntigravity}
-            title="VocodeAI Assistant: Click to focus assistant"
+            title="Vocodeai Assistant: Click to focus assistant"
           >
             <AntigravityLogo size={14} style={{ marginRight: 5 }} />
-            <span>VocodeAI</span>
+            <span>Vocodeai</span>
           </div>
         )}
 

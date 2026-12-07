@@ -1,4 +1,4 @@
-name: Build VocodeAI Desktop (Windows)
+name: Build Vocodeai Desktop (Windows)
 
 on:
   push:
@@ -37,6 +37,6 @@ jobs:
         with:
           name: vocodeai-windows-build
           path: |
-            release-out/VocodeAI Setup *.exe
-            release-out/VocodeAI *.exe
+            release-out/Vocodeai Setup *.exe
+            release-out/Vocodeai *.exe
           if-no-files-found: error

@@ -113,7 +113,7 @@ function proxyRequestToBackend(req, res) {
     }
     res.end(
       JSON.stringify({
-        error: "Failed to reach VocodeAI AWS backend",
+        error: "Failed to reach Vocodeai AWS backend",
         details: err.message,
       })
     );
@@ -294,7 +294,7 @@ async function createMainWindow() {
   if (!startUrl) {
     if (!fs.existsSync(path.join(DIST_DIR, "index.html"))) {
       dialog.showErrorBox(
-        "VocodeAI Desktop",
+        "Vocodeai Desktop",
         "Built frontend files were not found in desktop/dist. Please run `npm run build` first."
       );
       app.quit();

@@ -120,7 +120,7 @@ app.get("/", (req, res) => {
     res.json({
       status: "ok",
       name: "Vocodeai Backend",
-      message: "VocodeAI Backend is running with Docker Container Engine and AI Voice integration",
+      message: "Vocodeai Backend is running with Docker Container Engine and AI Voice integration",
     });
   });
   proxyReq.on("timeout", () => {
@@ -128,7 +128,7 @@ app.get("/", (req, res) => {
     res.json({
       status: "ok",
       name: "Vocodeai Backend",
-      message: "VocodeAI Backend is running with Docker Container Engine and AI Voice integration",
+      message: "Vocodeai Backend is running with Docker Container Engine and AI Voice integration",
     });
   });
   proxyReq.end();
@@ -293,7 +293,7 @@ server.on("upgrade", (req, socket, head) => {
 
 const PORT = Number(process.env.PORT) || 8000;
 server.listen(PORT, () => {
-  console.log(`🚀 VocodeAI Backend running on http://localhost:${PORT}`);
+  console.log(`🚀 Vocodeai Backend running on http://localhost:${PORT}`);
   if (isR2Configured) {
     console.log(`☁️  Cloudflare R2 Storage enabled: Bucket [${BUCKET_NAME}]`);
   } else {

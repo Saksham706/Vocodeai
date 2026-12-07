@@ -68,12 +68,12 @@ router.post("/", auth, async (req, res) => {
       message: message.slice(0, 2000),
     });
 
-    // Notify VocodeAI inbox in the background (never expose inbox email to client)
+    // Notify Vocodeai inbox in the background (never expose inbox email to client)
     if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
       const emailSubject =
         type === "support"
-          ? `[VocodeAI Support] ${subject || "New Support Request"} — ${user.email}`
-          : `[VocodeAI Feedback] ${rating ? `${rating}/5 ★ ` : ""}from ${user.email}`;
+          ? `[Vocodeai Support] ${subject || "New Support Request"} — ${user.email}`
+          : `[Vocodeai Feedback] ${rating ? `${rating}/5 ★ ` : ""}from ${user.email}`;
 
       const html = `
         <div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;padding:16px;background:#0b1411;color:#e2e8f0;border-radius:10px;border:1px solid #1e3a2f;">

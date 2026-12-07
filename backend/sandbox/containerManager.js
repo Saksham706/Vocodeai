@@ -35,7 +35,7 @@ export async function configureContainerEnvironment(container, workspaceKey) {
         const userId = workspaceKey.split("-")[0];
         const user = await User.findById(userId).lean();
         if (user) {
-          gitUser = (user.githubUsername || user.firstName || "VocodeAI Developer").replace(/["$`\\]/g, "");
+          gitUser = (user.githubUsername || user.firstName || "Vocodeai Developer").replace(/["$`\\]/g, "");
           gitEmail = (user.email || "developer@vocodeai.com").replace(/["$`\\]/g, "");
 
           if (user.githubAccessToken) {
@@ -448,7 +448,7 @@ export async function getAvailableDevPortBindings(workspacePath = null, containe
   const dockerBound = await getDockerBoundPorts(containerName);
 
   for (const port of candidatePorts) {
-    // If user's project wants port 8000 while host 8000 is occupied by VocodeAI backend:
+    // If user's project wants port 8000 while host 8000 is occupied by Vocodeai backend:
     if (port === 8000 && RESERVED_HOST_PORTS.has(8000)) {
       for (const alt of [8005, 8008, 8085, 8088]) {
         if (!assignedHostPorts.has(alt) && !dockerBound.has(alt) && (await isPortAvailable(alt))) {

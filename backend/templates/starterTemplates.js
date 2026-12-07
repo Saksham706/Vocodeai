@@ -1,5 +1,5 @@
 /**
- * VocodeAI Starter Templates Configuration
+ * Vocodeai Starter Templates Configuration
  * Curated project starters with full pre-configured file scaffolding.
  */
 
@@ -24,7 +24,7 @@ export const STARTER_TEMPLATES = [
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VocodeAI Voice Assistant</title>
+  <title>Vocodeai Voice Assistant</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -52,7 +52,7 @@ export const STARTER_TEMPLATES = [
       </div>
       <div id="conversationLog" class="conversation-log">
         <div class="msg bot">
-          <strong>VocodeAI:</strong> Hello! How can I assist your coding today?
+          <strong>Vocodeai:</strong> Hello! How can I assist your coding today?
         </div>
       </div>
     </div>
@@ -326,7 +326,7 @@ body {
       {
         path: "app.js",
         type: "file",
-        content: `// VocodeAI Voice Assistant Logic
+        content: `// Vocodeai Voice Assistant Logic
 const orb = document.getElementById("orb");
 const statusText = document.getElementById("status");
 const micBtn = document.getElementById("micBtn");
@@ -421,7 +421,7 @@ clearBtn.addEventListener("click", () => {
 function appendMessage(text, role) {
   const div = document.createElement("div");
   div.className = \`msg \${role}\`;
-  div.innerHTML = role === "user" ? \`<strong>You:</strong> \${text}\` : \`<strong>VocodeAI:</strong> \${text}\`;
+  div.innerHTML = role === "user" ? \`<strong>You:</strong> \${text}\` : \`<strong>Vocodeai:</strong> \${text}\`;
   conversationLog.appendChild(div);
   conversationLog.scrollTop = conversationLog.scrollHeight;
 }
@@ -442,7 +442,7 @@ async function handleUserInput(text) {
 function generateAIResponse(input) {
   const lower = input.toLowerCase();
   if (lower.includes("hello") || lower.includes("hi")) {
-    return "Greetings! I am your VocodeAI companion. You can ask me to debug code, explain concepts, or brainstorm features.";
+    return "Greetings! I am your Vocodeai companion. You can ask me to debug code, explain concepts, or brainstorm features.";
   } else if (lower.includes("weather")) {
     return "The local weather is clear and optimal for coding!";
   } else if (lower.includes("help") || lower.includes("template")) {
@@ -479,9 +479,9 @@ function speakReply(text) {
       {
         path: "README.md",
         type: "file",
-        content: `# VocodeAI Voice Assistant Starter 🎙️
+        content: `# Vocodeai Voice Assistant Starter 🎙️
 
-Welcome to the **VocodeAI Voice Assistant** template!
+Welcome to the **Vocodeai Voice Assistant** template!
 
 ## 🚀 Overview
 This template provides an end-to-end voice companion interface featuring:
@@ -491,7 +491,7 @@ This template provides an end-to-end voice companion interface featuring:
 - **AI Extension Point**: Connect your backend or Gemini API to \`generateAIResponse()\` in \`app.js\`.
 
 ## 🖥️ Live Preview
-Click **👁 Preview** in the top bar to run and test this app directly in VocodeAI's live preview!
+Click **👁 Preview** in the top bar to run and test this app directly in Vocodeai's live preview!
 `
       }
     ]
@@ -553,7 +553,7 @@ export default defineConfig({
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VocodeAI React Starter</title>
+    <title>Vocodeai React Starter</title>
   </head>
   <body>
     <div id="root"></div>
@@ -742,7 +742,7 @@ code {
         type: "file",
         content: `# React + Vite Starter
 
-Quickly build modern reactive web applications inside VocodeAI.
+Quickly build modern reactive web applications inside Vocodeai.
 
 ## 🛠️ Commands
 - Run in Cloud Terminal:
@@ -810,7 +810,7 @@ app.use((req, res, next) => {
 // Root & Health Check
 app.get("/", (req, res) => {
   res.json({
-    service: "VocodeAI Express API",
+    service: "Vocodeai Express API",
     status: "online",
     timestamp: new Date().toISOString(),
     endpoints: {
@@ -830,7 +830,7 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(\`🚀 VocodeAI API Server running at http://localhost:\${PORT}\`);
+  console.log(\`🚀 Vocodeai API Server running at http://localhost:\${PORT}\`);
 });`
       },
       {
@@ -934,8 +934,8 @@ from typing import List, Optional
 import time
 
 app = FastAPI(
-    title="VocodeAI FastAPI Service",
-    description="High performance asynchronous API running inside VocodeAI cloud runner.",
+    title="Vocodeai FastAPI Service",
+    description="High performance asynchronous API running inside Vocodeai cloud runner.",
     version="1.0.0"
 )
 
@@ -956,13 +956,13 @@ class TaskItem(BaseModel):
 # In-memory storage
 database: List[TaskItem] = [
     TaskItem(id=1, title="Configure Python Environment", completed=True),
-    TaskItem(id=2, title="Connect VocodeAI Voice Assistant", completed=False),
+    TaskItem(id=2, title="Connect Vocodeai Voice Assistant", completed=False),
 ]
 
 @app.get("/")
 def read_root():
     return {
-        "service": "VocodeAI FastAPI Server",
+        "service": "Vocodeai FastAPI Server",
         "docs_url": "/docs",
         "status": "online",
         "timestamp": time.time()
@@ -1026,7 +1026,7 @@ Interactive API Documentation is available at:
         type: "file",
         content: `#!/usr/bin/env python3
 """
-VocodeAI Python AI Agent Runner
+Vocodeai Python AI Agent Runner
 Interactive task processing and pipeline execution.
 """
 import sys
@@ -1127,7 +1127,7 @@ python3 main.py
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VocodeAI Web Application</title>
+  <title>Vocodeai Web Application</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -1326,7 +1326,7 @@ themeBtn.addEventListener("click", () => {
 Lightweight HTML5, CSS3, and JavaScript project.
 
 ## 👁 Live Preview
-Click the **👁 Preview** button in the VocodeAI run bar to see this page render instantly!
+Click the **👁 Preview** button in the Vocodeai run bar to see this page render instantly!
 `
       }
     ]
@@ -1363,7 +1363,7 @@ class Solution {
 public:
     void solve() {
         cout << "========================================" << endl;
-        cout << "  🚀 VocodeAI C++ High-Performance Runner" << endl;
+        cout << "  🚀 Vocodeai C++ High-Performance Runner" << endl;
         cout << "========================================" << endl;
 
         vector<int> numbers = {42, 17, 89, 3, 56, 99, 12};
@@ -1409,7 +1409,7 @@ clean:
         type: "file",
         content: `# C++ Competitive & Systems Starter 🚀
 
-Configured for C++17 compilation with GCC in VocodeAI's container sandbox.
+Configured for C++17 compilation with GCC in Vocodeai's container sandbox.
 
 ## 🛠️ Execution
 Click **▶ Run File** on \`main.cpp\` or use the Cloud Terminal:
@@ -1473,7 +1473,7 @@ import java.time.format.DateTimeFormatter;
 public class App {
     public static void main(String[] args) {
         System.out.println("=========================================");
-        System.out.println("  ☕ VocodeAI Java 17 Enterprise Starter");
+        System.out.println("  ☕ Vocodeai Java 17 Enterprise Starter");
         System.out.println("=========================================");
         
         String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
@@ -1489,7 +1489,7 @@ public class App {
         type: "file",
         content: `# Java 17 & Maven Starter ☕
 
-Run and build Java applications inside VocodeAI's container sandbox.
+Run and build Java applications inside Vocodeai's container sandbox.
 
 ## 🛠️ Execution
 Click **▶ Run File** on \`App.java\` or in Cloud Terminal:
@@ -1565,7 +1565,7 @@ app.use(cors());
 app.use(express.json());
 
 let items = [
-  { id: 1, name: "Master MERN Stack in VocodeAI", done: true },
+  { id: 1, name: "Master MERN Stack in Vocodeai", done: true },
   { id: 2, name: "Deploy full-stack micro-VM containers", done: true },
   { id: 3, name: "Build realtime AI features", done: false }
 ];
@@ -1637,7 +1637,7 @@ export default defineConfig({
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MERN Stack - VocodeAI</title>
+    <title>MERN Stack - Vocodeai</title>
   </head>
   <body>
     <div id="root"></div>
@@ -1699,7 +1699,7 @@ export default function App() {
     <div className="container">
       <header>
         <span className="badge">MERN STACK</span>
-        <h1>VocodeAI MERN App</h1>
+        <h1>Vocodeai MERN App</h1>
         <p className="status">{status}</p>
       </header>
 
@@ -1840,7 +1840,7 @@ Click **▶ Run Project** in the IDE, which starts both backend and client autom
     <artifactId>spring-boot-starter</artifactId>
     <version>1.0.0</version>
     <name>vocode-spring-boot</name>
-    <description>VocodeAI Spring Boot Starter</description>
+    <description>Vocodeai Spring Boot Starter</description>
     <properties>
         <java.version>17</java.version>
     </properties>
@@ -1877,7 +1877,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class Application {
     public static void main(String[] args) {
         SpringApplication.run(Application.class, args);
-        System.out.println("🚀 VocodeAI Spring Boot Server online at http://0.0.0.0:8080");
+        System.out.println("🚀 Vocodeai Spring Boot Server online at http://0.0.0.0:8080");
     }
 }
 `
@@ -1907,7 +1907,7 @@ public class ApiController {
 
     @GetMapping("/hello")
     public Map<String, String> hello(@RequestParam(defaultValue = "Developer") String name) {
-        return Collections.singletonMap("message", "Hello " + name + "! Welcome to VocodeAI Spring Boot.");
+        return Collections.singletonMap("message", "Hello " + name + "! Welcome to Vocodeai Spring Boot.");
     }
 
     @GetMapping("/items")
@@ -1981,7 +1981,7 @@ CORS(app)
 PORT = int(os.environ.get("PORT", 5000))
 
 items = [
-    {"id": 1, "title": "Setup Flask in VocodeAI", "status": "completed"},
+    {"id": 1, "title": "Setup Flask in Vocodeai", "status": "completed"},
     {"id": 2, "title": "Expose micro-VM container port 5000", "status": "active"},
     {"id": 3, "title": "Connect Python AI Agent", "status": "pending"}
 ]
@@ -1990,7 +1990,7 @@ HTML_TEMPLATE = """
 <!DOCTYPE html>
 <html>
 <head>
-  <title>VocodeAI Flask Service</title>
+  <title>Vocodeai Flask Service</title>
   <style>
     body { background: #0b0f19; color: #e2e8f0; font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
     .card { background: #1e293b; padding: 32px; border-radius: 12px; border: 1px solid #334155; max-width: 500px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
@@ -2004,7 +2004,7 @@ HTML_TEMPLATE = """
 <body>
   <div class="card">
     <span class="badge">FLASK SERVICE ONLINE</span>
-    <h1>VocodeAI Flask API</h1>
+    <h1>Vocodeai Flask API</h1>
     <p>Running live on <strong>Port {{ port }}</strong> inside Docker container.</p>
     <ul>
       {% for item in items %}
@@ -2077,7 +2077,7 @@ pip3 install -r requirements.txt && python3 app.py
         path: "pubspec.yaml",
         type: "file",
         content: `name: vocode_flutter_app
-description: "VocodeAI Flutter Web Application"
+description: "Vocodeai Flutter Web Application"
 publish_to: "none"
 version: 1.0.0+1
 
@@ -2112,7 +2112,7 @@ class VocodeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'VocodeAI Flutter Web',
+      title: 'Vocodeai Flutter Web',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -2146,7 +2146,7 @@ class _DashboardPageState extends State<DashboardPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('⚡ VocodeAI Flutter Web'),
+        title: const Text('⚡ Vocodeai Flutter Web'),
         centerTitle: true,
         elevation: 2,
       ),
@@ -2207,7 +2207,7 @@ class _DashboardPageState extends State<DashboardPage> {
 <head>
   <base href="/">
   <meta charset="UTF-8">
-  <title>VocodeAI Flutter Web</title>
+  <title>Vocodeai Flutter Web</title>
   <meta name="description" content="A new Flutter project.">
   <link rel="manifest" href="manifest.json">
 </head>
@@ -2222,7 +2222,7 @@ class _DashboardPageState extends State<DashboardPage> {
         type: "file",
         content: `# Flutter Web App 💙
 
-Cross-platform Flutter application running inside VocodeAI's container sandbox.
+Cross-platform Flutter application running inside Vocodeai's container sandbox.
 
 ## 🛠️ Run Project
 Click **▶ Run Project** to start:
@@ -2371,7 +2371,7 @@ app.listen(PORT, "0.0.0.0", () => {
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>MEAN Stack - VocodeAI</title>
+  <title>MEAN Stack - Vocodeai</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
@@ -2443,7 +2443,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-app = FastAPI(title="VocodeAI AI Agent", version="1.0.0")
+app = FastAPI(title="Vocodeai AI Agent", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,

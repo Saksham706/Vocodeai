@@ -23,7 +23,7 @@ import { AdaptiveVadAnalyzer, createNoiseCancelledStream, recordWithVad } from "
 import { useAuth } from "../../context/AuthContext";
 import "../../styles/VocoAssistant.css";
 
-// Voice command patterns for VocodeAI
+// Voice command patterns for Vocodeai
 const COMMAND_PATTERNS = [
   // 0. Runtime / Version Change (e.g. "install node 17", "install the node 17 version", "change python to 3.11", "switch java to 21")
   {
@@ -1648,7 +1648,7 @@ export default function VocoAssistant() {
         </div>
       )}
 
-      {/* 2. Standby Floating Living AI Orb Logo (Hidden when VocodeAI Assistant panel is open in editor) */}
+      {/* 2. Standby Floating Living AI Orb Logo (Hidden when Vocodeai Assistant panel is open in editor) */}
       {!isOpen && !isEditorAIOpen && (
         <div
           ref={standbyBtnRef}

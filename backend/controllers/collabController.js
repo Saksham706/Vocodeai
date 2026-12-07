@@ -108,7 +108,7 @@ export async function inviteMember(req, res) {
 
     if (!targetUser) {
       return res.status(404).json({
-        error: "No VocodeAI account found with that email. Share an invite link instead.",
+        error: "No Vocodeai account found with that email. Share an invite link instead.",
       });
     }
 

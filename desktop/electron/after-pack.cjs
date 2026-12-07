@@ -11,10 +11,10 @@ exports.default = async function afterPack(context) {
   await rcedit(exePath, {
     icon: iconPath,
     "version-string": {
-      ProductName: "VocodeAI",
-      FileDescription: "VocodeAI — AI Cloud IDE",
-      CompanyName: "VocodeAI",
-      InternalName: "VocodeAI",
+      ProductName: "Vocodeai",
+      FileDescription: "Vocodeai — AI Cloud IDE",
+      CompanyName: "Vocodeai",
+      InternalName: "Vocodeai",
       OriginalFilename: exeName,
     },
   });

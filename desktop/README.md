@@ -1,6 +1,6 @@
-# VocodeAI Desktop
+# Vocodeai Desktop
 
-VocodeAI Desktop is an AI-powered Cloud IDE with voice coding via Voco AI, Monaco Editor, multi-tab terminals, and isolated Docker sandboxes.
+Vocodeai Desktop is an AI-powered Cloud IDE with voice coding via Voco AI, Monaco Editor, multi-tab terminals, and isolated Docker sandboxes.
 
 ## Development
 

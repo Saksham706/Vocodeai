@@ -6,7 +6,7 @@
   <xsl:template match="/">
     <html lang="en">
       <head>
-        <title>VocodeAI — XML Sitemap</title>
+        <title>Vocodeai — XML Sitemap</title>
         <meta name="robots" content="noindex, follow" />
         <style>
           body {
@@ -74,8 +74,8 @@
       </head>
       <body>
         <div class="wrap">
-          <div class="badge">VocodeAI Sitemap</div>
-          <h1>VocodeAI XML Sitemap</h1>
+          <div class="badge">Vocodeai Sitemap</div>
+          <h1>Vocodeai XML Sitemap</h1>
           <p>
             This XML sitemap is used by search engines (Google, Bing) to discover canonical URLs on
             <strong>vocodeai.com</strong>. Total URLs: <xsl:value-of select="count(sitemap:urlset/sitemap:url)" />.

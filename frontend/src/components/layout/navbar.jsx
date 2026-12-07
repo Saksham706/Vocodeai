@@ -1019,8 +1019,8 @@ export default function Navbar({
           <button
             className={`ide-nav-icon-btn ${showAI ? "active" : ""}`}
             onClick={toggleAI}
-            title="Toggle VocodeAI Assistant (Right Panel - Ctrl+Alt+A)"
-            aria-label="Toggle VocodeAI Assistant"
+            title="Toggle Vocodeai Assistant (Right Panel - Ctrl+Alt+A)"
+            aria-label="Toggle Vocodeai Assistant"
           >
             <PanelRight size={16} strokeWidth={1.7} />
           </button>
@@ -1134,7 +1134,7 @@ export default function Navbar({
                 </div>
                 <div>
                   <h3 className="sc-modal-title-text">Keyboard Shortcuts</h3>
-                  <p className="sc-modal-subtitle">Essential keystrokes for high-speed development in VocodeAI</p>
+                  <p className="sc-modal-subtitle">Essential keystrokes for high-speed development in Vocodeai</p>
                 </div>
               </div>
               <button className="sc-modal-close" onClick={() => setShowShortcutsModal(false)} title="Close">
@@ -1181,7 +1181,7 @@ export default function Navbar({
               />
             </div>
             <h3 style={{ fontSize: "18px", fontWeight: "700", margin: "0 0 6px 0", color: "#FFFFFF" }}>
-              VocodeAI Cloud IDE
+              Vocodeai Cloud IDE
             </h3>
             <span style={{ fontSize: "12px", color: "#2BD87F", fontWeight: "600", padding: "3px 10px", background: "rgba(43,216,127,0.12)", borderRadius: "6px" }}>
               v2.4.0 Production Release

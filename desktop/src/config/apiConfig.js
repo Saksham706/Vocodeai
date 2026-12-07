@@ -1,5 +1,5 @@
 /**
- * VocodeAI Desktop Backend URL Configuration
+ * Vocodeai Desktop Backend URL Configuration
  * Uses same-origin relative paths so HTTP requests go through the Electron
  * local proxy (or Vite dev proxy) to the deployed AWS backend (https://api.vocodeai.com),
  * while WebSockets connect directly to wss://api.vocodeai.com.

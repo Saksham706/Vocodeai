@@ -157,7 +157,7 @@ export default function CommandPalette({
         id: "antigravity-install",
         category: "Extensions",
         title: "Install 'Google Antigravity' Extension",
-        desc: "Bring Google's agent-first development platform to VocodeAI",
+        desc: "Bring Google's agent-first development platform to Vocodeai",
         icon: <AntigravityLogo size={16} />,
         action: () => {
           onClose();
@@ -650,7 +650,7 @@ export default function CommandPalette({
             <span><kbd>↵</kbd> select</span>
             <span><kbd>esc</kbd> close</span>
           </div>
-          <span>VocodeAI Quick Open</span>
+          <span>Vocodeai Quick Open</span>
         </div>
       </div>
     </div>,

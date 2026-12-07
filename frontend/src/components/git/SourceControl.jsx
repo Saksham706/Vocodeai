@@ -1553,7 +1553,7 @@ export default function SourceControl({
 
             <form onSubmit={handleConnectWithToken}>
               <p className="sc-modal-desc">
-                GitHub has retired account password authentication for Git operations. Connect your GitHub Personal Access Token (PAT) with <strong>repo</strong> scope once, and VocodeAI will automatically configure Git credentials so both the <strong>Sync Changes</strong> button and terminal <code>git push</code> work hands-free without password prompts.
+                GitHub has retired account password authentication for Git operations. Connect your GitHub Personal Access Token (PAT) with <strong>repo</strong> scope once, and Vocodeai will automatically configure Git credentials so both the <strong>Sync Changes</strong> button and terminal <code>git push</code> work hands-free without password prompts.
               </p>
 
               <div className="sc-form-group">

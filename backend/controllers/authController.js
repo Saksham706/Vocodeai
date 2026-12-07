@@ -96,12 +96,12 @@ export async function signup(req, res) {
       otp,
       logoUrl,
     });
-    const text = `Hi ${firstName.trim()},\n\nYour VocodeAI email verification code is: ${otp}\n\nThis code expires in 10 minutes. Enter it to finish creating your account.\n\n- VocodeAI Security`;
+    const text = `Hi ${firstName.trim()},\n\nYour Vocodeai email verification code is: ${otp}\n\nThis code expires in 10 minutes. Enter it to finish creating your account.\n\n- Vocodeai Security`;
 
     try {
       await sendEmail(
         normalizedEmail,
-        "VocodeAI — Verify Your Email Address",
+        "Vocodeai — Verify Your Email Address",
         html,
         text,
         attachments
@@ -203,12 +203,12 @@ export async function resendSignupOtp(req, res) {
       otp,
       logoUrl,
     });
-    const text = `Hi ${pending.firstName},\n\nYour new VocodeAI email verification code is: ${otp}\n\nThis code expires in 10 minutes.\n\n- VocodeAI Security`;
+    const text = `Hi ${pending.firstName},\n\nYour new Vocodeai email verification code is: ${otp}\n\nThis code expires in 10 minutes.\n\n- Vocodeai Security`;
 
     try {
       await sendEmail(
         normalizedEmail,
-        "VocodeAI — Verify Your Email Address",
+        "Vocodeai — Verify Your Email Address",
         html,
         text,
         attachments
@@ -324,12 +324,12 @@ export async function forgotPassword(req, res) {
       otp,
       logoUrl,
     });
-    const text = `Hi ${user.firstName || "Developer"},\n\nYour VocodeAI password reset verification code is: ${otp}\n\nThis code expires in 10 minutes. If you did not request this, you can safely ignore this email.\n\n- VocodeAI Security`;
+    const text = `Hi ${user.firstName || "Developer"},\n\nYour Vocodeai password reset verification code is: ${otp}\n\nThis code expires in 10 minutes. If you did not request this, you can safely ignore this email.\n\n- Vocodeai Security`;
 
     try {
       await sendEmail(
         email,
-        "VocodeAI — Password Reset Verification Code",
+        "Vocodeai — Password Reset Verification Code",
         html,
         text,
         attachments
@@ -559,7 +559,7 @@ export async function githubCallback(req, res) {
     const userRes = await axios.get("https://api.github.com/user", {
       headers: {
         Authorization: `Bearer ${ghAccessToken}`,
-        "User-Agent": "VocodeAI-App",
+        "User-Agent": "Vocodeai-App",
       },
       timeout: 10000,
     });
@@ -643,7 +643,7 @@ export async function connectGithubToken(req, res) {
     const userRes = await axios.get("https://api.github.com/user", {
       headers: {
         Authorization: `Bearer ${cleanToken}`,
-        "User-Agent": "VocodeAI-App",
+        "User-Agent": "Vocodeai-App",
       },
       timeout: 10000,
     });

@@ -1,5 +1,5 @@
 /**
- * Theme Registry for VocodeAI Extensions
+ * Theme Registry for Vocodeai Extensions
  * Defines custom Monaco editor themes and IDE CSS palettes
  * Applied across the entire IDE and website
  */
@@ -7,8 +7,8 @@
 export const THEME_DEFINITIONS = {
   "vocodeai-default": {
     id: "vocodeai-default",
-    name: "VocodeAI Obsidian (Default)",
-    publisher: "VocodeAI Team",
+    name: "Vocodeai Obsidian (Default)",
+    publisher: "Vocodeai Team",
     category: "theme",
     palette: ["#020506", "#2DD4BF", "#FF8B32", "#FBBF24", "#080F12"],
     monaco: {

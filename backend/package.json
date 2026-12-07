@@ -4,14 +4,14 @@
   "main": "server.js",
   "type": "module",
   "scripts": {
-    "start": "nodemon server.js",
+    "start": "node init && nodemon server.js",
     "prod": "node server.js",
     "worker": "node workers/codeWorker.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "VocodeAI backend server with real-time docker container sandboxing and AI assistance",
+  "description": "Vocodeai backend server with real-time docker container sandboxing and AI assistance",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1163.0",
     "archiver": "^8.0.0",

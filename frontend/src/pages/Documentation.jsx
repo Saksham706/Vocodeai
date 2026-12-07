@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -49,7 +49,7 @@ import "../styles/Documentation.css";
 const DOCS_TOPICS = [
   {
     id: "overview",
-    label: "What is VocodeAI?",
+    label: "What is Vocodeai?",
     category: "GETTING STARTED",
     icon: Sparkles,
     badge: "v2.0 Production",
@@ -177,7 +177,7 @@ const DOCS_TOPICS = [
     badge: "mise + SDKMAN!",
     readTime: "4 min read",
     subheadings: [
-      { id: "mise-overview", label: "What is mise in VocodeAI?" },
+      { id: "mise-overview", label: "What is mise in Vocodeai?" },
       { id: "change-version-ai", label: "Change Versions via Voco & AI Assistant" },
       { id: "change-version-cli", label: "Change Versions via Terminal (CLI)" },
       { id: "api-runtime-example", label: "REST API & Code Examples" },
@@ -362,7 +362,7 @@ export default function Documentation() {
               role="button"
               tabIndex={0}
               onKeyDown={(e) => e.key === "Enter" && navigate("/")}
-              title="VocodeAI Home"
+              title="Vocodeai Home"
             >
               <span className="docs-brand-wordmark">VOCODEAI</span>
               <span className="docs-brand-pill">Docs</span>
@@ -469,7 +469,7 @@ export default function Documentation() {
             <div className="docs-footer-card">
               <Sparkles size={16} className="docs-card-glow-icon" />
               <div className="docs-card-text">
-                <strong>VocodeAI Studio</strong>
+                <strong>Vocodeai Studio</strong>
                 <p>Zero-setup cloud environment with voice pair programming.</p>
               </div>
             </div>
@@ -486,7 +486,7 @@ export default function Documentation() {
         >
           {/* Breadcrumbs */}
           <nav className="docs-breadcrumb" aria-label="Breadcrumb">
-            <span className="crumb-item" onClick={() => navigate("/")}>VocodeAI</span>
+            <span className="crumb-item" onClick={() => navigate("/")}>Vocodeai</span>
             <ChevronRight size={13} className="crumb-sep" />
             <span className="crumb-item" onClick={() => handleSelectTopic("overview")}>Documentation</span>
             <ChevronRight size={13} className="crumb-sep" />
@@ -517,7 +517,7 @@ export default function Documentation() {
           {activeTopicId === "overview" && (
             <div className="docs-topic-body animate-fade-in">
               <p className="docs-lead-text">
-                VocodeAI is not just a Cloud IDE it is also a real-time <strong>collaborative development platform</strong> engineered for speed, teamwork, and hardware freedom.
+                Vocodeai is not just a Cloud IDE it is also a real-time <strong>collaborative development platform</strong> engineered for speed, teamwork, and hardware freedom.
                 It unites multiplayer workspace collaboration, folder-based team chat, speech-to-code synthesis, persistent cloud storage, and zero-setup execution inside any modern web browser.
               </p>
 
@@ -527,7 +527,7 @@ export default function Documentation() {
                   <h4 className="callout-title">Core Philosophy: Zero Local Setup, Real-Time Team Collaboration</h4>
                   <p className="callout-desc">
                     Traditional editors isolate developers on local machines with complex setups.
-                    VocodeAI provisions instant cloud micro-VMs, syncs edits live across teammates without refreshing, and embeds folder-scoped group chat right alongside your code in Monaco Editor and xterm.js.
+                    Vocodeai provisions instant cloud micro-VMs, syncs edits live across teammates without refreshing, and embeds folder-scoped group chat right alongside your code in Monaco Editor and xterm.js.
                   </p>
                 </div>
               </div>
@@ -535,7 +535,7 @@ export default function Documentation() {
               <div className="docs-subheading-anchor" id="autonomous-pair">
                 <h2 className="docs-h2">Autonomous AI Pair Programmer</h2>
                 <p className="docs-paragraph">
-                  Unlike passive autocompletion plugins, VocodeAI acts as a full-fledged autonomous pair programmer. It can read entire repositories, create new microservices, refactor algorithms, and execute builds.
+                  Unlike passive autocompletion plugins, Vocodeai acts as a full-fledged autonomous pair programmer. It can read entire repositories, create new microservices, refactor algorithms, and execute builds.
                 </p>
               </div>
 
@@ -594,7 +594,7 @@ export default function Documentation() {
                 <div className="timeline-step" id="step-1-browser">
                   <div className="step-badge">1</div>
                   <div className="step-content">
-                    <h3>Open VocodeAI in Any Browser</h3>
+                    <h3>Open Vocodeai in Any Browser</h3>
                     <p>
                       Navigate to the app URL on Chrome, Safari, Edge, or Firefox. No downloads, no Docker desktop daemon, and no license keys needed.
                     </p>
@@ -638,7 +638,7 @@ export default function Documentation() {
           {activeTopicId === "pc-download" && (
             <div className="docs-topic-body animate-fade-in">
               <p className="docs-lead-text">
-                Prefer a dedicated native window? Download <strong>VocodeAI Desktop</strong> for Windows PC to run the full Cloud IDE, Monaco Editor, integrated terminal, and Voca AI voice companion as a standalone desktop app.
+                Prefer a dedicated native window? Download <strong>Vocodeai Desktop</strong> for Windows PC to run the full Cloud IDE, Monaco Editor, integrated terminal, and Voca AI voice companion as a standalone desktop app.
               </p>
 
               <div className="docs-subheading-anchor" id="pc-installer-download">
@@ -672,7 +672,7 @@ export default function Documentation() {
               <div className="docs-subheading-anchor" id="smartscreen-launch-steps">
                 <h2 className="docs-h2">How to Launch the App (Windows SmartScreen)</h2>
                 <p className="docs-paragraph">
-                  Follow these steps after downloading the installer to launch VocodeAI Desktop on Windows:
+                  Follow these steps after downloading the installer to launch Vocodeai Desktop on Windows:
                 </p>
               </div>
 
@@ -702,7 +702,7 @@ export default function Documentation() {
                   <div className="step-content">
                     <h3>Click &ldquo;Run anyway&rdquo; to Launch</h3>
                     <p>
-                      Once expanded, click the <strong>Run anyway</strong> button at the bottom of the dialog to run the installer and launch VocodeAI Desktop.
+                      Once expanded, click the <strong>Run anyway</strong> button at the bottom of the dialog to run the installer and launch Vocodeai Desktop.
                     </p>
                   </div>
                 </div>
@@ -713,7 +713,7 @@ export default function Documentation() {
                 <div>
                   <h4 className="callout-title">Why does Windows show &ldquo;Windows protected your PC&rdquo;?</h4>
                   <p className="callout-desc">
-                    Newly published Windows desktop installers that do not yet carry an EV code-signing certificate trigger Windows SmartScreen by default. Clicking <strong>More info</strong> &rarr; <strong>Run anyway</strong> safely launches the official VocodeAI installer from our GitHub release.
+                    Newly published Windows desktop installers that do not yet carry an EV code-signing certificate trigger Windows SmartScreen by default. Clicking <strong>More info</strong> &rarr; <strong>Run anyway</strong> safely launches the official Vocodeai installer from our GitHub release.
                   </p>
                 </div>
               </div>
@@ -745,7 +745,7 @@ export default function Documentation() {
                     </tr>
                     <tr>
                       <td><strong>Account Sync</strong></td>
-                      <td>Sign in with your VocodeAI account to access all existing cloud projects seamlessly</td>
+                      <td>Sign in with your Vocodeai account to access all existing cloud projects seamlessly</td>
                     </tr>
                   </tbody>
                 </table>
@@ -757,7 +757,7 @@ export default function Documentation() {
           {activeTopicId === "any-device" && (
             <div className="docs-topic-body animate-fade-in">
               <p className="docs-lead-text">
-                VocodeAI was architected to eliminate hardware barriers. By executing all compilers, language servers, and AI reasoning inside remote cloud clusters, your device functions as a lightweight, zero-latency viewport.
+                Vocodeai was architected to eliminate hardware barriers. By executing all compilers, language servers, and AI reasoning inside remote cloud clusters, your device functions as a lightweight, zero-latency viewport.
               </p>
 
               <div className="docs-subheading-anchor" id="device-matrix">
@@ -812,7 +812,7 @@ export default function Documentation() {
                   <h4 className="callout-title">Why 0 MB Local Storage Matters</h4>
                   <p className="callout-desc">
                     Traditional development environments consume upwards of 20GB to 50GB of disk space for Node toolchains, Python virtual environments, and Docker caches.
-                    With VocodeAI, your machine stores <strong>0 MB</strong> of project dependencies. Close your browser and your local drive remains completely clean.
+                    With Vocodeai, your machine stores <strong>0 MB</strong> of project dependencies. Close your browser and your local drive remains completely clean.
                   </p>
                 </div>
               </div>
@@ -820,7 +820,7 @@ export default function Documentation() {
               <div className="docs-subheading-anchor" id="browser-tech">
                 <h2 className="docs-h2">In-Browser Execution Stack</h2>
                 <p className="docs-paragraph">
-                  VocodeAI achieves native desktop responsiveness by offloading heavy language servers to cloud workers, streaming Monaco Editor tokens over optimized WebSockets, and rendering live terminal output at 60fps via xterm.js.
+                  Vocodeai achieves native desktop responsiveness by offloading heavy language servers to cloud workers, streaming Monaco Editor tokens over optimized WebSockets, and rendering live terminal output at 60fps via xterm.js.
                 </p>
               </div>
             </div>
@@ -875,13 +875,13 @@ export default function Documentation() {
           {activeTopicId === "ai-engine" && (
             <div className="docs-topic-body animate-fade-in">
               <p className="docs-lead-text">
-                VocodeAI's pair programmer operates on an autonomous bidirectional action loop that directly interfaces with the virtual file system and execution runtime.
+                Vocodeai's pair programmer operates on an autonomous bidirectional action loop that directly interfaces with the virtual file system and execution runtime.
               </p>
 
               <div className="docs-subheading-anchor" id="execution-loop">
                 <h2 className="docs-h2">Bidirectional Execution Loop</h2>
                 <p className="docs-paragraph">
-                  When you prompt VocodeAI, the system resolves your project AST, inspects active editor tabs, and dispatches structured actions:
+                  When you prompt Vocodeai, the system resolves your project AST, inspects active editor tabs, and dispatches structured actions:
                 </p>
               </div>
 
@@ -917,7 +917,7 @@ export default function Documentation() {
                 <div>
                   <h4 className="callout-title">Structured Action Protocol</h4>
                   <p className="callout-desc">
-                    Unlike traditional chatbots that merely output conversational text, VocodeAI emits structured JSON action payloads (such as <code>create_file</code>, <code>write_file</code>, <code>delete_file</code>, and <code>run_code</code>).
+                    Unlike traditional chatbots that merely output conversational text, Vocodeai emits structured JSON action payloads (such as <code>create_file</code>, <code>write_file</code>, <code>delete_file</code>, and <code>run_code</code>).
                     The server validates and applies these changes directly to the cloud filesystem, seamlessly updating your editor tabs.
                   </p>
                 </div>
@@ -926,7 +926,7 @@ export default function Documentation() {
               <div className="docs-subheading-anchor" id="file-tree-updates">
                 <h2 className="docs-h2">Multi-File AST Context</h2>
                 <p className="docs-paragraph">
-                  VocodeAI traverses module imports, type definitions, and sibling files so that renaming a function in one file automatically updates references across your whole codebase.
+                  Vocodeai traverses module imports, type definitions, and sibling files so that renaming a function in one file automatically updates references across your whole codebase.
                 </p>
               </div>
             </div>
@@ -936,7 +936,7 @@ export default function Documentation() {
           {activeTopicId === "voice-multimodal" && (
             <div className="docs-topic-body animate-fade-in">
               <p className="docs-lead-text">
-                VocodeAI enables natural developer speech and visual debugging. You can attach terminal screenshots, mockups, or speak technical commands naturally.
+                Vocodeai enables natural developer speech and visual debugging. You can attach terminal screenshots, mockups, or speak technical commands naturally.
               </p>
 
               <div className="docs-subheading-anchor" id="speech-engine">
@@ -1067,9 +1067,9 @@ export default function Documentation() {
               </p>
 
               <div className="docs-subheading-anchor" id="mise-overview">
-                <h2 className="docs-h2">What is mise in VocodeAI?</h2>
+                <h2 className="docs-h2">What is mise in Vocodeai?</h2>
                 <p className="docs-paragraph">
-                  Every VocodeAI cloud workspace container comes preloaded with <strong>mise</strong> (polyglot version manager for Node.js, Python, Go, Rust, etc.) and <strong>SDKMAN!</strong> (for Java/JDK versions). Installed runtimes are stored in <code>/usr/local/mise</code> and automatically persisted to your workspace configuration.
+                  Every Vocodeai cloud workspace container comes preloaded with <strong>mise</strong> (polyglot version manager for Node.js, Python, Go, Rust, etc.) and <strong>SDKMAN!</strong> (for Java/JDK versions). Installed runtimes are stored in <code>/usr/local/mise</code> and automatically persisted to your workspace configuration.
                 </p>
 
                 <div className="docs-callout tip">
@@ -1083,7 +1083,7 @@ export default function Documentation() {
               <div className="docs-subheading-anchor" id="change-version-ai">
                 <h2 className="docs-h2">Change Versions via Voco &amp; AI Assistant</h2>
                 <p className="docs-paragraph">
-                  You don&apos;t need to memorize CLI flags—both <strong>Voco Voice AI</strong> and the <strong>VocodeAI Assistant</strong> support natural-language version switching:
+                  You don&apos;t need to memorize CLI flags—both <strong>Voco Voice AI</strong> and the <strong>Vocodeai Assistant</strong> support natural-language version switching:
                 </p>
 
                 <div className="docs-table-wrapper">
@@ -1183,7 +1183,7 @@ java -version`}</code>
               <div className="docs-subheading-anchor" id="api-runtime-example">
                 <h2 className="docs-h2">REST API &amp; Code Examples</h2>
                 <p className="docs-paragraph">
-                  You can also install or switch a workspace runtime programmatically using the VocodeAI Runtimes API:
+                  You can also install or switch a workspace runtime programmatically using the Vocodeai Runtimes API:
                 </p>
 
                 <div className="docs-code-container">
@@ -1245,7 +1245,7 @@ console.log(data.runtimes, data.output);`}</code>
               <div className="docs-subheading-anchor" id="api-ai-endpoint">
                 <h2 className="docs-h2">POST /api/ai Execution</h2>
                 <p className="docs-paragraph">
-                  Sign in to VocodeAI with the Google account you want to use and connect a Google Cloud project. Requests use that Google authorization and Gemini project quota; no separate model API key is accepted. Google OAuth credentials stay on the server and refresh automatically.
+                  Sign in to Vocodeai with the Google account you want to use and connect a Google Cloud project. Requests use that Google authorization and Gemini project quota; no separate model API key is accepted. Google OAuth credentials stay on the server and refresh automatically.
                 </p>
               </div>
 
@@ -1306,7 +1306,7 @@ console.log(data.runtimes, data.output);`}</code>
 
                 <pre className="docs-pre-code">
                   {activeApiLang === "javascript" && (
-                    <code>{`// Connect Google Gemini in VocodeAI first, then use your VocodeAI access token.
+                    <code>{`// Connect Google Gemini in Vocodeai first, then use your Vocodeai access token.
 const res = await fetch("https://api.vocode.ai/api/ai", {
   method: "POST",
   headers: {
@@ -1330,7 +1330,7 @@ console.log("Actions executed:", data.ai?.actions);`}</code>
                   )}
 
                   {activeApiLang === "python" && (
-                    <code>{`# Connect Google Gemini in VocodeAI first and use your VocodeAI access token.
+                    <code>{`# Connect Google Gemini in Vocodeai first and use your Vocodeai access token.
 import httpx
 
 res = httpx.post(
@@ -1353,7 +1353,7 @@ print("Actions executed:", data.get("ai", {}).get("actions"))`}</code>
                   )}
 
                   {activeApiLang === "curl" && (
-                    <code>{`# Connect Google Gemini in VocodeAI first and use your VocodeAI access token.
+                    <code>{`# Connect Google Gemini in Vocodeai first and use your Vocodeai access token.
 curl -X POST https://api.vocode.ai/api/ai \\
   -H "Authorization: Bearer $TOKEN" \\
   -H "Content-Type: application/json" \\
@@ -1456,7 +1456,7 @@ curl -X POST https://api.vocode.ai/api/ai \\
                     <h4>Target Filenames in Spoken Prompts</h4>
                     <p>
                       When speaking or typing prompts, mention the specific target file (e.g., <code>"write a quicksort function in Sort.java"</code>).
-                      This directs VocodeAI to edit the exact file in place rather than generating unnecessary new modules.
+                      This directs Vocodeai to edit the exact file in place rather than generating unnecessary new modules.
                     </p>
                   </div>
                 </div>
@@ -1494,7 +1494,7 @@ curl -X POST https://api.vocode.ai/api/ai \\
           {activeTopicId === "collaboration" && (
             <div className="docs-topic-body animate-fade-in">
               <p className="docs-lead-text">
-                VocodeAI goes beyond a solo Cloud IDE it is a <strong>multiplayer collaborative platform</strong> where teams code together in real time, see which files teammates are editing, and discuss code inside folder-scoped group chats.
+                Vocodeai goes beyond a solo Cloud IDE it is a <strong>multiplayer collaborative platform</strong> where teams code together in real time, see which files teammates are editing, and discuss code inside folder-scoped group chats.
               </p>
 
               <div className="docs-glass-callout" id="collab-platform">
@@ -1563,7 +1563,7 @@ curl -X POST https://api.vocode.ai/api/ai \\
           <div className="docs-feedback-card">
             <div className="feedback-text-col">
               <strong>Was this documentation helpful?</strong>
-              <p>Your feedback helps our team improve the VocodeAI experience.</p>
+              <p>Your feedback helps our team improve the Vocodeai experience.</p>
             </div>
             <div className="feedback-buttons-row">
               <button
@@ -1608,12 +1608,12 @@ curl -X POST https://api.vocode.ai/api/ai \\
                 <p>Launch your cloud workspace with integrated AI assistance now.</p>
               </div>
               <button className="docs-enter-cta-btn" onClick={handleEnterApp}>
-                <span>Get Started with VocodeAI</span>
+                <span>Get Started with Vocodeai</span>
                 <ArrowRight size={15} />
               </button>
             </div>
             <div className="docs-footer-bottom">
-              <span>Â© {new Date().getFullYear()} VocodeAI Inc. All rights reserved.</span>
+              <span>Â© {new Date().getFullYear()} Vocodeai Inc. All rights reserved.</span>
               <div className="docs-footer-links">
                 <a href="/">Home</a>
                 <a href="/docs">Docs</a>

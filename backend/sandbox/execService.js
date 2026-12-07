@@ -131,7 +131,7 @@ export async function execInWorkspace({
                   detach: false,
                   skipAutoPip: true,
                 });
-                const prefix = `[VocodeAI] Auto-installed missing Python package(s): ${missingPkgs.join(", ")} (saved to requirements.txt)\n`;
+                const prefix = `[Vocodeai] Auto-installed missing Python package(s): ${missingPkgs.join(", ")} (saved to requirements.txt)\n`;
                 return resolve({
                   ...retryRes,
                   output: prefix + (retryRes.output || ""),

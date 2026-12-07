@@ -1,5 +1,5 @@
 /**
- * VocodeAI Prettier Code Formatter
+ * Vocodeai Prettier Code Formatter
  * Supports JavaScript, JSX, TypeScript, TSX, JSON, HTML, CSS, SCSS, Markdown, and YAML
  */
 import prettier from "prettier/standalone";

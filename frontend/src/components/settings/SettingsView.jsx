@@ -491,9 +491,9 @@ export default function SettingsView({
             </div>
             <div className="term-line output-line">v20.18.0</div>
             <div className="term-line prompt-line">
-              <span className="term-prompt">saksham@vocodeai:~$</span> echo "VocodeAI Cloud Container Ready"
+              <span className="term-prompt">saksham@vocodeai:~$</span> echo "Vocodeai Cloud Container Ready"
             </div>
-            <div className="term-line output-line">VocodeAI Cloud Container Ready</div>
+            <div className="term-line output-line">Vocodeai Cloud Container Ready</div>
             <div className="term-line prompt-line">
               <span className="term-prompt">saksham@vocodeai:~$</span>&nbsp;
               <span
@@ -529,7 +529,7 @@ export default function SettingsView({
       );
     }
 
-    // 4. VocodeAI Assistant Panel
+    // 4. Vocodeai Assistant Panel
     if (catId === "vocode.ai") {
       return <GeminiSettingsPanel />;
     }
@@ -539,7 +539,7 @@ export default function SettingsView({
       return (
         <div className="settings-live-preview-box account-preview animate-fade-in" style={{ borderColor: "rgba(56, 189, 248, 0.3)", background: "#0a131c" }}>
           <div className="preview-top-bar">
-            <span className="preview-title">VocodeAI User Profile</span>
+            <span className="preview-title">Vocodeai User Profile</span>
             <span className="preview-indicator" style={{ color: "#38bdf8" }}>
               Active Account
             </span>
@@ -844,7 +844,7 @@ export default function SettingsView({
                 {/* Docs-Style Breadcrumb Navigation */}
                 <nav className="docs-breadcrumb" aria-label="Breadcrumb">
                   <span className="crumb-item" onClick={onBack || undefined}>
-                    VocodeAI
+                    Vocodeai
                   </span>
                   <ChevronRight size={13} className="crumb-sep" />
                   <span className="crumb-item">Settings</span>
