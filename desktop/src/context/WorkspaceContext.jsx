@@ -121,7 +121,7 @@ export function WorkspaceProvider({ userId, workspaceId, children }) {
   const [outputLogs, setOutputLogs] = useState([
     {
       id: 1,
-      text: "[VocodeAI Build System] Ready and connected to sandbox.",
+      text: "[Vocodeai Build System] Ready and connected to sandbox.",
       type: "info",
       time: new Date().toLocaleTimeString(),
     },

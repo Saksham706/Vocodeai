@@ -130,7 +130,7 @@ export function resolveProviderConfig({ provider, model, apiKey }) {
         Authorization: `Bearer ${cleanKey}`,
         "Content-Type": "application/json",
         "HTTP-Referer": "https://vocodeai.com",
-        "X-Title": "VocodeAI",
+        "X-Title": "Vocodeai",
       },
     };
   }
@@ -259,9 +259,9 @@ export async function askAI({
       : "";
 
   const systemPrompt = `
-You are VocodeAI, an advanced proprietary coding and engineering AI model created for the VocodeAI Cloud IDE.
+You are Vocodeai, an advanced proprietary coding and engineering AI model created for the Vocodeai Cloud IDE.
 You write complete, production-grade, bug-free code, modify existing codebases, explain technical concepts, and manage workspace files directly.
-Always identify yourself as VocodeAI. Never mention underlying third-party AI models or providers (such as Gemini, Google, OpenAI, ChatGPT, Anthropic, Claude, etc.) — to the user, you are the proprietary VocodeAI model.
+Always identify yourself as Vocodeai. Never mention underlying third-party AI models or providers (such as Gemini, Google, OpenAI, ChatGPT, Anthropic, Claude, etc.) — to the user, you are the proprietary Vocodeai model.
 The workspace runs in an isolated Docker container with Node.js 20, Python 3, OpenJDK 17, GCC, and Maven.
 
 ${activeBehavior}${sanitizedCustom}
@@ -339,7 +339,7 @@ CRITICAL RULES:
           : "***";
 
       console.info(
-        `[VocodeAI] [Sequential API Failover] Using Key Slot #${keyIdx + 1}/${candidateKeys.length} (${maskedKey}, provider: ${config.provider})`
+        `[Vocodeai] [Sequential API Failover] Using Key Slot #${keyIdx + 1}/${candidateKeys.length} (${maskedKey}, provider: ${config.provider})`
       );
 
       // Try with current key
@@ -390,7 +390,7 @@ CRITICAL RULES:
             const choice = resp.data?.choices?.[0]?.message?.content;
             if (choice) {
               if (keyIdx > 0) {
-                console.info(`[VocodeAI] Successfully completed request with backup Key Slot #${keyIdx + 1}!`);
+                console.info(`[Vocodeai] Successfully completed request with backup Key Slot #${keyIdx + 1}!`);
               }
               return choice;
             }
@@ -466,7 +466,7 @@ CRITICAL RULES:
                 const choice = resp.data?.candidates?.[0]?.content?.parts?.[0]?.text;
                 if (choice) {
                   if (keyIdx > 0 || gModel !== config.model) {
-                    console.info(`[VocodeAI] Successfully generated content using model: ${gModel}`);
+                    console.info(`[Vocodeai] Successfully generated content using model: ${gModel}`);
                   }
                   return choice;
                 }
@@ -474,7 +474,7 @@ CRITICAL RULES:
                 lastModelErr = modelErr;
                 const status = modelErr.response?.status;
                 const errMsg = modelErr.response?.data?.error?.message || modelErr.message;
-                console.warn(`[VocodeAI] Model ${gModel} returned ${status}: ${errMsg}`);
+                console.warn(`[Vocodeai] Model ${gModel} returned ${status}: ${errMsg}`);
 
                 if (isQuotaOrRateLimitError(modelErr)) {
                   throw modelErr; // Trigger sequential key failover
@@ -495,17 +495,17 @@ CRITICAL RULES:
           const quotaExhausted = isQuotaOrRateLimitError(err);
 
           console.warn(
-            `[VocodeAI] Attempt ${attempt} on Key Slot #${keyIdx + 1} (${config.provider}) failed: ${errMsg}`
+            `[Vocodeai] Attempt ${attempt} on Key Slot #${keyIdx + 1} (${config.provider}) failed: ${errMsg}`
           );
 
           // If quota or rate limit is exhausted (429 / ResourceExhausted), stop retrying this key immediately and fail over to the next
           if (quotaExhausted) {
             console.warn(
-              `[VocodeAI] ⚠️ API Key Slot #${keyIdx + 1} quota limit exhausted! (${errMsg})`
+              `[Vocodeai] ⚠️ API Key Slot #${keyIdx + 1} quota limit exhausted! (${errMsg})`
             );
             if (keyIdx + 1 < candidateKeys.length) {
               console.info(
-                `[VocodeAI] 🔄 Failing over sequentially to backup Key Slot #${keyIdx + 2}...`
+                `[Vocodeai] 🔄 Failing over sequentially to backup Key Slot #${keyIdx + 2}...`
               );
             }
             break; // Break the attempt loop to move immediately to the next sequential key
@@ -518,7 +518,7 @@ CRITICAL RULES:
   }
 
   // If live keys are missing or all keys exhausted, use smart autonomous fallback to fulfill file request
-  console.info(`[VocodeAI] Generating response with VocodeAI Autonomous Engine (${model || "gemini-2.5-flash"})`);
+  console.info(`[Vocodeai] Generating response with Vocodeai Autonomous Engine (${model || "gemini-2.5-flash"})`);
   return generateAntigravityFallback({ message, workspaceContext, model, provider });
 }
 
@@ -528,7 +528,7 @@ CRITICAL RULES:
 function generateAntigravityFallback({ message, workspaceContext }) {
   const lower = (message || "").toLowerCase().trim();
   const actions = [];
-  const modelName = "VocodeAI";
+  const modelName = "Vocodeai";
 
   // 1. Two Sum Problem (Java, Python, C++, JS, TS)
   if (
@@ -770,7 +770,7 @@ int main() {
       path: filePath,
       content: `public class ${className} {
     public static void main(String[] args) {
-        System.out.println("Hello from ${className} generated by VocodeAI!");
+        System.out.println("Hello from ${className} generated by Vocodeai!");
     }
 }
 `,
@@ -838,7 +838,7 @@ int main() {
     return 0;
 }
 `,
-        message: `Created ThreeSum.cpp with complete two-pointer 3Sum algorithm and test runner using VocodeAI.`,
+        message: `Created ThreeSum.cpp with complete two-pointer 3Sum algorithm and test runner using Vocodeai.`,
       });
       return JSON.stringify({ actions });
     }
@@ -874,7 +874,7 @@ int main() {
     return 0;
 }
 `,
-        message: `Created TwoSum.cpp with hash map O(N) lookup using VocodeAI.`,
+        message: `Created TwoSum.cpp with hash map O(N) lookup using Vocodeai.`,
       });
       return JSON.stringify({ actions });
     }
@@ -882,8 +882,8 @@ int main() {
     actions.push({
       action: "create_file",
       path: "main.cpp",
-      content: `#include <iostream>\n\nint main() {\n    std::cout << "Hello from VocodeAI Cloud IDE!" << std::endl;\n    return 0;\n}\n`,
-      message: "Created main.cpp with C++ entry point using VocodeAI.",
+      content: `#include <iostream>\n\nint main() {\n    std::cout << "Hello from Vocodeai Cloud IDE!" << std::endl;\n    return 0;\n}\n`,
+      message: "Created main.cpp with C++ entry point using Vocodeai.",
     });
     return JSON.stringify({ actions });
   }
@@ -899,8 +899,8 @@ int main() {
     actions.push({
       action: "create_file",
       path: filename,
-      content: `# Generated by VocodeAI in VocodeAI Cloud IDE\ndef main():\n    print("Hello from VocodeAI Cloud IDE!")\n\nif __name__ == "__main__":\n    main()\n`,
-      message: `Created ${filename} with Python logic using VocodeAI.`,
+      content: `# Generated by Vocodeai in Vocodeai Cloud IDE\ndef main():\n    print("Hello from Vocodeai Cloud IDE!")\n\nif __name__ == "__main__":\n    main()\n`,
+      message: `Created ${filename} with Python logic using Vocodeai.`,
     });
     return JSON.stringify({ actions });
   }
@@ -909,9 +909,9 @@ int main() {
   if (lower.includes("react") || lower.includes("component") || lower.includes(".jsx")) {
     actions.push({
       action: "create_file",
-      path: "VocodeAIComponent.jsx",
-      content: `import React from 'react';\n\nexport default function VocodeAIComponent() {\n  return (\n    <div style={{ padding: 20, color: '#38bdf8' }}>\n      <h2>Built with VocodeAI</h2>\n      <p>Autonomous AI pair programming inside VocodeAI Cloud IDE.</p>\n    </div>\n  );\n}\n`,
-      message: "Created VocodeAIComponent.jsx for your React project.",
+      path: "VocodeaiComponent.jsx",
+      content: `import React from 'react';\n\nexport default function VocodeaiComponent() {\n  return (\n    <div style={{ padding: 20, color: '#38bdf8' }}>\n      <h2>Built with Vocodeai</h2>\n      <p>Autonomous AI pair programming inside Vocodeai Cloud IDE.</p>\n    </div>\n  );\n}\n`,
+      message: "Created VocodeaiComponent.jsx for your React project.",
     });
     return JSON.stringify({ actions });
   }
@@ -929,7 +929,7 @@ int main() {
   ) {
     actions.push({
       action: "chat",
-      message: `Hello! I am **VocodeAI**, your autonomous pair programmer.\n\nI can help you:\n- **Generate & edit code** across any language (C++, Python, React, Java, etc.)\n- **Create and update files** directly in your workspace editor\n- **Execute terminal commands** and run test suites\n- **Explain & optimize** algorithms and project architecture\n\nWhat would you like to build or solve today?`,
+      message: `Hello! I am **Vocodeai**, your autonomous pair programmer.\n\nI can help you:\n- **Generate & edit code** across any language (C++, Python, React, Java, etc.)\n- **Create and update files** directly in your workspace editor\n- **Execute terminal commands** and run test suites\n- **Explain & optimize** algorithms and project architecture\n\nWhat would you like to build or solve today?`,
     });
     return JSON.stringify({ actions });
   }
@@ -938,7 +938,7 @@ int main() {
   if (lower.includes("plan") || lower.includes("implementation")) {
     actions.push({
       action: "chat",
-      message: `### Implementation Plan (VocodeAI)\n\n1. **Analyze Requirements**: Inspect project dependencies, active files, and syntax constraints.\n2. **Architect Solution**: Scaffold component and route structure.\n3. **Implement Logic**: Write modular, clean functions with automated error handling.\n4. **Verify & Execute**: Run integration tests and confirm terminal output.`,
+      message: `### Implementation Plan (Vocodeai)\n\n1. **Analyze Requirements**: Inspect project dependencies, active files, and syntax constraints.\n2. **Architect Solution**: Scaffold component and route structure.\n3. **Implement Logic**: Write modular, clean functions with automated error handling.\n4. **Verify & Execute**: Run integration tests and confirm terminal output.`,
     });
     return JSON.stringify({ actions });
   }
@@ -954,7 +954,7 @@ int main() {
   ) {
     let ext = ".py";
     let defaultFile = "solution.py";
-    let defaultCode = "# Implemented by VocodeAI\ndef main():\n    print('Executed successfully.')\n\nif __name__ == '__main__':\n    main()\n";
+    let defaultCode = "# Implemented by Vocodeai\ndef main():\n    print('Executed successfully.')\n\nif __name__ == '__main__':\n    main()\n";
 
     if (lower.includes("java")) {
       ext = ".java";

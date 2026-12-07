@@ -382,10 +382,10 @@ export default function AuthPopupModal({
       aria-modal="true"
       aria-label={
         mode === "login"
-          ? "Log in to VocodeAI"
+          ? "Log in to Vocodeai"
           : mode === "forgot"
-          ? "Reset VocodeAI password"
-          : "Create VocodeAI account"
+          ? "Reset Vocodeai password"
+          : "Create Vocodeai account"
       }
     >
       <div className={`auth-popup-shell ${isClosing ? "is-closing" : ""}`}>
@@ -472,7 +472,7 @@ export default function AuthPopupModal({
                     className="auth-submit-button"
                     disabled={loginLoading}
                   >
-                    <span>{loginLoading ? "Signing in to Cloud..." : "Log In to VocodeAI"}</span>
+                    <span>{loginLoading ? "Signing in to Cloud..." : "Log In to Vocodeai"}</span>
                     <ArrowRight size={16} className="btn-arrow" />
                   </button>
                 </form>

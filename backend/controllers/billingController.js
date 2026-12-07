@@ -207,7 +207,7 @@ export async function verifyRazorpayPayment(req, res) {
 
     return res.json({
       success: true,
-      message: `Upgraded to VocodeAI ${targetPlan.name}!`,
+      message: `Upgraded to Vocodeai ${targetPlan.name}!`,
       planId: targetPlan.id,
       plan: targetPlan,
       user: updatedUser,

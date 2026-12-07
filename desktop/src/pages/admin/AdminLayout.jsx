@@ -71,7 +71,7 @@ export default function AdminLayout() {
       {/* Sidebar */}
       <aside className="admin-sidebar">
         <div className="admin-sidebar-logo">
-          <img src="/vcode-light.png" alt="VocodeAI" className="admin-logo-img" />
+          <img src="/vcode-light.png" alt="Vocodeai" className="admin-logo-img" />
           <span className="admin-sidebar-badge">Admin</span>
         </div>
 

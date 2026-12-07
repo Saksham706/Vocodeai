@@ -8,52 +8,52 @@ const NOINDEX_ROBOTS = "noindex, nofollow";
 
 const ROUTE_META = {
   "/": {
-    title: "VocodeAI — AI Cloud IDE, Voice Coding & Docker Sandboxes",
+    title: "Vocodeai — AI Cloud IDE, Voice Coding & Docker Sandboxes",
     description:
-      "VocodeAI is an AI-native cloud IDE with instant Docker sandboxes, real-time team collaboration, voice coding via Voca AI, Monaco Editor, and multi-tab terminals.",
+      "Vocodeai is an AI-native cloud IDE with instant Docker sandboxes, real-time team collaboration, voice coding via Voca AI, Monaco Editor, and multi-tab terminals.",
     canonical: `${SITE_URL}/`,
     robots: DEFAULT_ROBOTS,
   },
   "/docs": {
-    title: "VocodeAI Documentation — Architecture, Collaboration & Voice AI",
+    title: "Vocodeai Documentation — Architecture, Collaboration & Voice AI",
     description:
-      "Official VocodeAI developer documentation: cloud IDE architecture, real-time team collaboration, Docker sandboxes, Voca AI voice commands, REST API, and hotkeys.",
+      "Official Vocodeai developer documentation: cloud IDE architecture, real-time team collaboration, Docker sandboxes, Voca AI voice commands, REST API, and hotkeys.",
     canonical: `${SITE_URL}/docs`,
     robots: DEFAULT_ROBOTS,
   },
   "/dashboard": {
-    title: "Workspaces Dashboard — VocodeAI",
-    description: "Manage, create, and launch your cloud container workspaces on VocodeAI.",
+    title: "Workspaces Dashboard — Vocodeai",
+    description: "Manage, create, and launch your cloud container workspaces on Vocodeai.",
     canonical: `${SITE_URL}/dashboard`,
     robots: NOINDEX_ROBOTS,
   },
   "/login": {
-    title: "Sign In — VocodeAI",
-    description: "Log in to your VocodeAI account and access your cloud coding workspaces.",
+    title: "Sign In — Vocodeai",
+    description: "Log in to your Vocodeai account and access your cloud coding workspaces.",
     canonical: `${SITE_URL}/`,
     robots: NOINDEX_ROBOTS,
   },
   "/signup": {
-    title: "Get Started Free — VocodeAI",
-    description: "Create your VocodeAI account and start building with AI in isolated cloud environments.",
+    title: "Get Started Free — Vocodeai",
+    description: "Create your Vocodeai account and start building with AI in isolated cloud environments.",
     canonical: `${SITE_URL}/`,
     robots: NOINDEX_ROBOTS,
   },
   "/forgot": {
-    title: "Reset Password — VocodeAI",
-    description: "Recover access to your VocodeAI account securely.",
+    title: "Reset Password — Vocodeai",
+    description: "Recover access to your Vocodeai account securely.",
     canonical: `${SITE_URL}/`,
     robots: NOINDEX_ROBOTS,
   },
   "/reset": {
-    title: "Set New Password — VocodeAI",
-    description: "Complete your VocodeAI password reset.",
+    title: "Set New Password — Vocodeai",
+    description: "Complete your Vocodeai password reset.",
     canonical: `${SITE_URL}/reset`,
     robots: NOINDEX_ROBOTS,
   },
   "/oauth-success": {
-    title: "Completing Sign In — VocodeAI",
-    description: "Completing OAuth authentication for VocodeAI.",
+    title: "Completing Sign In — Vocodeai",
+    description: "Completing OAuth authentication for Vocodeai.",
     canonical: `${SITE_URL}/oauth-success`,
     robots: NOINDEX_ROBOTS,
   },
@@ -91,19 +91,19 @@ function upsertRouteJsonLd(path) {
   const docsSchema = {
     "@context": "https://schema.org",
     "@type": "TechArticle",
-    headline: "VocodeAI Documentation & Developer Guide",
+    headline: "Vocodeai Documentation & Developer Guide",
     description:
-      "Official VocodeAI documentation covering cloud IDE architecture, Docker container sandboxes, Voca AI voice coding, REST API, and keyboard shortcuts.",
+      "Official Vocodeai documentation covering cloud IDE architecture, Docker container sandboxes, Voca AI voice coding, REST API, and keyboard shortcuts.",
     url: `${SITE_URL}/docs`,
     mainEntityOfPage: `${SITE_URL}/docs`,
     author: {
       "@type": "Organization",
-      name: "VocodeAI",
+      name: "Vocodeai",
       url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
-      name: "VocodeAI",
+      name: "Vocodeai",
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
@@ -131,22 +131,22 @@ export default function PageMeta() {
 
     if (!meta && (path === "/workspace" || path.startsWith("/workspace/"))) {
       meta = {
-        title: "Workspace — VocodeAI Cloud IDE",
-        description: "Editing, compiling, and running code in a secure VocodeAI container sandbox.",
+        title: "Workspace — Vocodeai Cloud IDE",
+        description: "Editing, compiling, and running code in a secure Vocodeai container sandbox.",
         canonical: `${SITE_URL}/workspace`,
         robots: NOINDEX_ROBOTS,
       };
     } else if (!meta && path.startsWith("/admin")) {
       meta = {
-        title: "Admin Console — VocodeAI",
-        description: "VocodeAI administration console.",
+        title: "Admin Console — Vocodeai",
+        description: "Vocodeai administration console.",
         canonical: `${SITE_URL}/admin`,
         robots: NOINDEX_ROBOTS,
       };
     } else if (!meta) {
       meta = {
-        title: "Page Not Found — VocodeAI",
-        description: "The requested page could not be found on VocodeAI.",
+        title: "Page Not Found — Vocodeai",
+        description: "The requested page could not be found on Vocodeai.",
         canonical: `${SITE_URL}${path}`,
         robots: NOINDEX_ROBOTS,
       };

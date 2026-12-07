@@ -1,5 +1,5 @@
 /**
- * VocodeAI Backend URL Configuration
+ * Vocodeai Backend URL Configuration
  * Uses same-origin relative paths so all requests go through the frontend proxy
  * (Vite dev/preview proxy locally, Vercel/Nginx proxy in production) without
  * exposing the underlying backend URL in the browser.

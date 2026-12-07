@@ -1,18 +1,18 @@
 /**
  * VOCA COMPREHENSIVE KNOWLEDGE ENGINE
- * Encyclopedic built-in knowledge base for VocodeAI.
+ * Encyclopedic built-in knowledge base for Vocodeai.
  * Powers instant, zero-latency, 100% offline-resilient responses
  * covering every feature, architecture detail, shortcut, and real-time page analysis.
  */
 
 export const VOCA_SUGGESTIONS = [
   { label: "📍 Analyze Current Page", query: "Tell me the name of my current page and what I can do here." },
-  { label: "🌟 What is VocodeAI?", query: "What is VocodeAI and how does it work?" },
+  { label: "🌟 What is Vocodeai?", query: "What is Vocodeai and how does it work?" },
   { label: "🎙️ Voice-to-Code", query: "How does the Voice-to-Code speech engine work?" },
   { label: "☁️ Cloud Storage Sync", query: "How does continuous cloud storage persistence work?" },
-  { label: "📱 Code on iPad / Phone", query: "Can I use VocodeAI on an iPad, phone, or Chromebook?" },
+  { label: "📱 Code on iPad / Phone", query: "Can I use Vocodeai on an iPad, phone, or Chromebook?" },
   { label: "🚀 Create a Workspace", query: "How do I create a new workspace and choose a stack?" },
-  { label: "⌨️ Keyboard Shortcuts", query: "What keyboard shortcuts are supported in VocodeAI?" },
+  { label: "⌨️ Keyboard Shortcuts", query: "What keyboard shortcuts are supported in Vocodeai?" },
   { label: "💻 Cloud Terminal", query: "How does the cloud terminal and container execution work?" },
 ];
 
@@ -75,8 +75,8 @@ export function analyzeCurrentPage(pathname = (typeof window !== "undefined" ? w
     return {
       pageName: "Documentation & Knowledge Base",
       route: "/docs",
-      heading: visibleHeading || "VocodeAI Documentation",
-      summary: "The official technical manual, API reference, and architectural guides for VocodeAI.",
+      heading: visibleHeading || "Vocodeai Documentation",
+      summary: "The official technical manual, API reference, and architectural guides for Vocodeai.",
       features: [
         "**Left Sidebar**: Knowledge Base directory divided into Getting Started, Cloud Architecture, AI Capabilities, and Infrastructure",
         "**Center Reader**: Focused single-topic reader (Quickstart, Zero Setup, Cloud Persistence)",
@@ -92,15 +92,15 @@ export function analyzeCurrentPage(pathname = (typeof window !== "undefined" ? w
     return {
       pageName: "Landing Page",
       route: "/",
-      heading: visibleHeading || "VocodeAI Homepage",
-      summary: "The main presentation page highlighting VocodeAI's voice-native cloud developer studio.",
+      heading: visibleHeading || "Vocodeai Homepage",
+      summary: "The main presentation page highlighting Vocodeai's voice-native cloud developer studio.",
       features: [
         "Interactive Studio Simulator (Voice, Cloud Editor, Sync, Live Preview)",
         "Any Device Matrix: zero-setup benchmarks for Mac/Win, iPad, Smartphones, and Chromebooks",
         "Feature Bento Grid: Sub-second persistence, Monaco multi-file tabs, and sandboxed containers",
         "Developer Personas and FAQ Accordion",
       ],
-      actions: "Click 'Enter VocodeAI' or 'Enter Studio' to sign in and access your workspace dashboard.",
+      actions: "Click 'Enter Vocodeai' or 'Enter Studio' to sign in and access your workspace dashboard.",
     };
   }
 
@@ -126,7 +126,7 @@ export function analyzeCurrentPage(pathname = (typeof window !== "undefined" ? w
     return {
       pageName: "Sign Up Page",
       route: "/signup",
-      heading: visibleHeading || "Create your VocodeAI account",
+      heading: visibleHeading || "Create your Vocodeai account",
       summary: "The onboarding registration portal for new developers.",
       features: [
         "First & Last Name registration",
@@ -174,7 +174,7 @@ export function analyzeCurrentPage(pathname = (typeof window !== "undefined" ? w
     return {
       pageName: "Cloud Coding Workspace",
       route: path,
-      heading: visibleHeading || "VocodeAI Workspace IDE",
+      heading: visibleHeading || "Vocodeai Workspace IDE",
       summary: "Your live cloud development environment.",
       features: [
         "Monaco Code Editor with multi-tab support and syntax formatting",
@@ -204,10 +204,10 @@ export function analyzeCurrentPage(pathname = (typeof window !== "undefined" ? w
 
   // Default Fallback
   return {
-    pageName: visibleHeading || "VocodeAI Platform",
+    pageName: visibleHeading || "Vocodeai Platform",
     route: path,
-    heading: visibleHeading || "VocodeAI App",
-    summary: `You are currently viewing the '${path}' section of VocodeAI.`,
+    heading: visibleHeading || "Vocodeai App",
+    summary: `You are currently viewing the '${path}' section of Vocodeai.`,
     features: [
       "Autonomous cloud developer studio running inside any modern browser",
       "Sub-second cloud storage persistence",
@@ -221,7 +221,7 @@ export const VOCA_KNOWLEDGE = [
     id: "about_voca",
     keywords: ["who are you", "what is your name", "who is voca", "tell me about yourself", "your name", "who made you"],
     title: "Meet Voca",
-    answer: `Hey! I'm **Voca**, the official robotic owl mascot and intelligent assistant for **VocodeAI**! 🦉✨
+    answer: `Hey! I'm **Voca**, the official robotic owl mascot and intelligent assistant for **Vocodeai**! 🦉✨
 
 Here's how I can help you:
 - 📍 **Page Analysis**: Ask *"what page am I on?"* or *"explain this page"* and I'll analyze your current screen!
@@ -235,8 +235,8 @@ Feel free to ask me anything or drag me anywhere on your screen!`,
   {
     id: "what_is_vocodeai",
     keywords: ["what is vocode", "what is vocodeai", "overview", "what does this website do", "project overview", "about project", "purpose of this website", "explain project"],
-    title: "What is VocodeAI?",
-    answer: `**VocodeAI** is an autonomous, cloud-native developer studio and voice-driven pair programmer engineered for **zero local setup** and complete **hardware freedom**. 🚀
+    title: "What is Vocodeai?",
+    answer: `**Vocodeai** is an autonomous, cloud-native developer studio and voice-driven pair programmer engineered for **zero local setup** and complete **hardware freedom**. 🚀
 
 ### Core Pillars:
 1. **🎙️ Voice-to-Code Intelligence**: Speak naturally to generate, refactor, or debug code hands-free.
@@ -249,7 +249,7 @@ Feel free to ask me anything or drag me anywhere on your screen!`,
     id: "voice_to_code",
     keywords: ["voice", "voice to code", "speech", "microphone", "dictate", "speak", "voice coding", "voice engine", "audio"],
     title: "Voice-to-Code Intelligence",
-    answer: `VocodeAI's **Voice-to-Code** engine turns developer speech directly into syntax-validated production code! 🎙️⚡
+    answer: `Vocodeai's **Voice-to-Code** engine turns developer speech directly into syntax-validated production code! 🎙️⚡
 
 ### How It Works:
 - **Multimodal AI Transcription**: Powered by Google Gemini 2.5 Flash / Web Audio streaming.
@@ -263,7 +263,7 @@ You can click the microphone icon in any workspace or chat input to start dictat
     id: "cloud_storage",
     keywords: ["cloud storage", "persistence", "save", "saving", "auto save", "autosave", "data loss", "storage sync", "keystroke"],
     title: "Continuous Cloud Persistence",
-    answer: `Traditional web editors risk losing work when tabs crash or laptops run out of battery. **VocodeAI** solves this with **sub-second cloud persistence**! ☁️🔒
+    answer: `Traditional web editors risk losing work when tabs crash or laptops run out of battery. **Vocodeai** solves this with **sub-second cloud persistence**! ☁️🔒
 
 ### Persistence Architecture:
 - **Sub-Second Keystroke Sync**: Every keystroke and file modification is automatically synced to cloud MongoDB/Redis containers.
@@ -275,7 +275,7 @@ You can click the microphone icon in any workspace or chat input to start dictat
     id: "device_support",
     keywords: ["device", "devices", "ipad", "phone", "mobile", "tablet", "chromebook", "android", "iphone", "hardware", "mac", "windows", "linux", "setup", "install"],
     title: "Hardware Agnostic: Code on Any Device",
-    answer: `VocodeAI was designed from the ground up to liberate developers from expensive hardware! 💻📱✨
+    answer: `Vocodeai was designed from the ground up to liberate developers from expensive hardware! 💻📱✨
 
 ### Supported Platforms:
 - **Apple iPad / Tablets**: Full keyboard & touch gesture support. Pair with Magic Keyboard for a desktop-class dev studio.
@@ -307,7 +307,7 @@ You can click the microphone icon in any workspace or chat input to start dictat
     id: "terminal",
     keywords: ["terminal", "bash", "shell", "xterm", "command line", "pty", "run code", "compile", "execute"],
     title: "Cloud Terminal & Execution",
-    answer: `VocodeAI features an enterprise-grade **Cloud Terminal** embedded directly in your workspace! ⚡
+    answer: `Vocodeai features an enterprise-grade **Cloud Terminal** embedded directly in your workspace! ⚡
 
 ### Highlights:
 - **xterm.js Integration**: Real-time terminal emulation with full ANSI colors, cursor positioning, and tab completion.
@@ -319,7 +319,7 @@ You can click the microphone icon in any workspace or chat input to start dictat
     id: "shortcuts",
     keywords: ["shortcut", "shortcuts", "hotkeys", "keybindings", "keys", "commands", "ctrl k"],
     title: "Keyboard Shortcuts Quick Reference",
-    answer: `Boost your speed with these official VocodeAI keybindings! ⌨️⚡
+    answer: `Boost your speed with these official Vocodeai keybindings! ⌨️⚡
 
 | Shortcut | Action |
 | :--- | :--- |
@@ -336,7 +336,7 @@ You can click the microphone icon in any workspace or chat input to start dictat
     id: "architecture",
     keywords: ["architecture", "tech stack", "technologies", "frontend", "backend", "how it is built", "built with", "monaco", "docker"],
     title: "System Architecture & Tech Stack",
-    answer: `VocodeAI is built with modern, high-performance web and cloud technologies: 🏗️
+    answer: `Vocodeai is built with modern, high-performance web and cloud technologies: 🏗️
 
 ### 🖥️ Frontend:
 - **Framework**: React 19 + Vite for sub-millisecond HMR.
@@ -354,11 +354,11 @@ You can click the microphone icon in any workspace or chat input to start dictat
     id: "documentation",
     keywords: ["docs", "documentation", "guide", "tutorial", "help", "manual", "quickstart"],
     title: "Documentation & Guides",
-    answer: `Want to dive deeper into VocodeAI? Check out our official **Documentation page**! 📚
+    answer: `Want to dive deeper into Vocodeai? Check out our official **Documentation page**! 📚
 
 - **Direct URL**: Navigate to \`/docs\` from your browser.
 - **Sections Available**:
-  1. *What is VocodeAI?* (Philosophy & Features)
+  1. *What is Vocodeai?* (Philosophy & Features)
   2. *Quickstart Guide* (Up and running in 30 seconds)
   3. *Zero Setup & Any Device* (iPad, Chromebook, mobile tips)
   4. *Cloud Storage & Persistence* (Deep-dive into sync mechanics)
@@ -415,11 +415,11 @@ ${page.actions}`,
   if (/^(hi|hello|hey|hola|greetings|sup|yo|good morning|good evening|good afternoon)\b/i.test(q)) {
     return {
       title: "Hello from Voca!",
-      answer: `Hello! 👋 I'm **Voca**, your VocodeAI guide. You're currently on the **${page.pageName}** (\`${page.route}\`).
+      answer: `Hello! 👋 I'm **Voca**, your Vocodeai guide. You're currently on the **${page.pageName}** (\`${page.route}\`).
 
 What can I help you with? You can ask me:
 - *"Tell me the name of my current page"*
-- *"What is VocodeAI?"*
+- *"What is Vocodeai?"*
 - *"How does Voice-to-Code work?"*
 - *"Can I code on my iPad or smartphone?"*
 - *"How does cloud persistence work?"*
@@ -463,10 +463,10 @@ What can I help you with? You can ask me:
 
   // 5. Intelligent Fallback (Context-Aware)
   return {
-    title: "VocodeAI Assistant",
+    title: "Vocodeai Assistant",
     answer: `Great question! You are currently on the **${page.pageName}** (\`${page.route}\`). 🚀
 
-**VocodeAI** is an autonomous cloud developer studio that requires zero local setup. Here are key things I can explain:
+**Vocodeai** is an autonomous cloud developer studio that requires zero local setup. Here are key things I can explain:
 - 📍 **This Screen**: Ask *"explain my current page"* for a breakdown of what you can do here.
 - 🎙️ **Voice-to-Code**: Dictate functions, speak architecture, and edit code hands-free.
 - ☁️ **Cloud Storage**: Automatic sub-second keystroke persistence across all devices.

@@ -405,7 +405,7 @@ export default function AccountSettingsView({ onBack, onSignOut }) {
         <div className="account-header-left">
           <div>
             <nav className="account-breadcrumbs">
-              <span>VocodeAI</span>
+              <span>Vocodeai</span>
               <ChevronRight size={12} />
               <span>Account</span>
               <ChevronRight size={12} />
@@ -651,7 +651,7 @@ export default function AccountSettingsView({ onBack, onSignOut }) {
                     </div>
                     <div className="identity-preview-user">
                       <div className="identity-preview-name">
-                        {displayName || `${firstName} ${lastName}`.trim() || "VocodeAI Developer"}
+                        {displayName || `${firstName} ${lastName}`.trim() || "Vocodeai Developer"}
                       </div>
                       <div className="identity-preview-meta">
                         {developerRole} • {preferredStack}
@@ -1258,7 +1258,7 @@ export default function AccountSettingsView({ onBack, onSignOut }) {
                         onClick={onSignOut || logout}
                       >
                         <LogOut size={14} />
-                        <span>Sign Out of VocodeAI</span>
+                        <span>Sign Out of Vocodeai</span>
                       </button>
                     </div>
                   </div>
@@ -1301,7 +1301,7 @@ export default function AccountSettingsView({ onBack, onSignOut }) {
               <div className="section-intro">
                 <h2>Plans &amp; Razorpay Billing</h2>
                 <p>
-                  Manage your VocodeAI subscription. Upgrade anytime for higher AI Assistant &amp;
+                  Manage your Vocodeai subscription. Upgrade anytime for higher AI Assistant &amp;
                   Voco voice quotas, more workspaces, and larger cloud containers.
                 </p>
               </div>

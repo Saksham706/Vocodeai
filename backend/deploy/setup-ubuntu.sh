@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== VocodeAI Backend: Ubuntu 24.04 Setup (AWS EC2 / VPS) ==="
+echo "=== Vocodeai Backend: Ubuntu 24.04 Setup (AWS EC2 / VPS) ==="
 
 # 1. Update packages
 sudo apt-get update -y

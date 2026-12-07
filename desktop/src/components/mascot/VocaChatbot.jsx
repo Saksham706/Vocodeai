@@ -38,7 +38,7 @@ export default function VocaChatbot({
     {
       id: "welcome",
       role: "assistant",
-      content: `Hey! I'm **Voca**, your VocodeAI guide. 🦉✨
+      content: `Hey! I'm **Voca**, your Vocodeai guide. 🦉✨
 
 📍 You are currently on the **${pageContext.pageName}** (\`${pageContext.route}\`).
 

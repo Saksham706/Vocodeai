@@ -222,7 +222,7 @@ export default function AIModelSelector({
         <div className="ai-wizard-brand">
           <CompactModelIcon iconType={selectedModelObj.iconType} color={selectedModelObj.color} size={22} />
           <div className="ai-wizard-titles">
-            <h4 className="ai-wizard-title">VocodeAI Assistant - Select Engine</h4>
+            <h4 className="ai-wizard-title">Vocodeai Assistant - Select Engine</h4>
             <span className="ai-wizard-step-tag">
               Step {currentStep} of 2: {currentStep === 1 ? "Select Engine" : `Configure Key`}
             </span>

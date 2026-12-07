@@ -1,5 +1,5 @@
 /**
- * Shared dark-themed HTML email builder for VocodeAI 6-digit OTPs.
+ * Shared dark-themed HTML email builder for Vocodeai 6-digit OTPs.
  */
 function buildOtpEmailHtml({
   title,
@@ -34,9 +34,9 @@ function buildOtpEmailHtml({
           <!-- Header with Logo & Company Name -->
           <tr>
             <td align="center" style="padding:32px 32px 20px;border-bottom:1px solid #0F272E;background-color:#040F13;">
-              <img src="${logoUrl}" alt="VocodeAI" width="150" style="display:block;height:auto;max-width:160px;margin:0 auto 10px;" />
+              <img src="${logoUrl}" alt="Vocodeai" width="150" style="display:block;height:auto;max-width:160px;margin:0 auto 10px;" />
               <div style="font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:#00F098;font-weight:600;">
-                VocodeAI Security
+                Vocodeai Security
               </div>
             </td>
           </tr>
@@ -81,10 +81,10 @@ function buildOtpEmailHtml({
           <tr>
             <td align="center" style="padding:20px 32px 26px;background-color:#040F13;border-top:1px solid #0F272E;">
               <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#CBD5E1;">
-                VocodeAI &mdash; AI-Powered Cloud IDE &amp; Sandbox Platform
+                Vocodeai &mdash; AI-Powered Cloud IDE &amp; Sandbox Platform
               </p>
               <p style="margin:0;font-size:12px;color:#64748B;">
-                &copy; ${year} VocodeAI. All rights reserved.
+                &copy; ${year} Vocodeai. All rights reserved.
               </p>
             </td>
           </tr>
@@ -97,14 +97,14 @@ function buildOtpEmailHtml({
 }
 
 /**
- * Builds a responsive, dark-themed HTML email for VocodeAI password reset OTPs.
+ * Builds a responsive, dark-themed HTML email for Vocodeai password reset OTPs.
  */
 export function buildPasswordResetEmailHtml({ firstName, otp, logoUrl }) {
   return buildOtpEmailHtml({
-    title: "VocodeAI — Password Reset Verification Code",
+    title: "Vocodeai — Password Reset Verification Code",
     heading: "Password Reset Verification",
     introText:
-      'We received a request to reset the password for your <strong style="color:#FFFFFF;">VocodeAI</strong> account. Enter the 6-digit verification code below to complete your password reset:',
+      'We received a request to reset the password for your <strong style="color:#FFFFFF;">Vocodeai</strong> account. Enter the 6-digit verification code below to complete your password reset:',
     footerNote:
       "If you did not request a password reset, you can safely ignore this email—your account and cloud workspaces remain secure.",
     firstName,
@@ -114,16 +114,16 @@ export function buildPasswordResetEmailHtml({ firstName, otp, logoUrl }) {
 }
 
 /**
- * Builds a responsive, dark-themed HTML email for VocodeAI signup email verification OTPs.
+ * Builds a responsive, dark-themed HTML email for Vocodeai signup email verification OTPs.
  */
 export function buildSignupOtpEmailHtml({ firstName, otp, logoUrl }) {
   return buildOtpEmailHtml({
-    title: "VocodeAI — Verify Your Email Address",
+    title: "Vocodeai — Verify Your Email Address",
     heading: "Verify Your Email Address",
     introText:
-      'Welcome to <strong style="color:#FFFFFF;">VocodeAI</strong>! Enter the 6-digit verification code below to verify your email and finish creating your account:',
+      'Welcome to <strong style="color:#FFFFFF;">Vocodeai</strong>! Enter the 6-digit verification code below to verify your email and finish creating your account:',
     footerNote:
-      "If you did not try to create a VocodeAI account, you can safely ignore this email.",
+      "If you did not try to create a Vocodeai account, you can safely ignore this email.",
     firstName,
     otp,
     logoUrl,

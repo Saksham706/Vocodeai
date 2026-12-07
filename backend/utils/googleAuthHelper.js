@@ -11,7 +11,7 @@ export async function getValidGoogleAccessToken(userId) {
   );
 
   if (!user || (!user.googleAccessToken && !user.googleRefreshToken)) {
-    throw new Error("Sign in to VocodeAI with Google to use Gemini with your Google account.");
+    throw new Error("Sign in to Vocodeai with Google to use Gemini with your Google account.");
   }
 
   const expiresAt = user.googleAccessTokenExpiresAt

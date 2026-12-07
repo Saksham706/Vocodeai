@@ -374,8 +374,8 @@ export default function AIChat({
     showToast(`Switched to ${model.name}`);
   };
 
-  // Clean model display name: always VocodeAI
-  const shortModelDisplayName = "VocodeAI";
+  // Clean model display name: always Vocodeai
+  const shortModelDisplayName = "Vocodeai";
 
   // Flatten workspace tree to get all available files and folders
   const { allWorkspaceFiles, allWorkspaceFolders } = useMemo(() => {
@@ -963,11 +963,11 @@ export default function AIChat({
             className="vocode-brand-left"
             onClick={() => setActiveTab("chat")}
             style={{ cursor: "pointer" }}
-            title="VocodeAI Assistant"
+            title="Vocodeai Assistant"
           >
             <VocodeLogo size={22} glow={true} />
             <div className="vocode-brand-meta">
-              <span className="vocode-brand-title">VocodeAI Assistant</span>
+              <span className="vocode-brand-title">Vocodeai Assistant</span>
             </div>
           </div>
 
@@ -1246,7 +1246,7 @@ export default function AIChat({
                 <div className="ai-conversation-header">
                   <span className="ai-conversation-title">
                     {isAntigravityInstalled
-                      ? "VocodeAI Session"
+                      ? "Vocodeai Session"
                       : "Pair Programming Session"}
                   </span>
                   <button
@@ -1276,7 +1276,7 @@ export default function AIChat({
                       <span className="bubble-author">
                         {m.role === "user"
                           ? "You"
-                          : (m.modelName || `VocodeAI Assistant (${shortModelDisplayName})`)}
+                          : (m.modelName || `Vocodeai Assistant (${shortModelDisplayName})`)}
                       </span>
                     </div>
 
@@ -1367,7 +1367,7 @@ export default function AIChat({
                         <VocodeLogo size={16} glow={true} />
                       </div>
                       <span className="bubble-author">
-                        VocodeAI
+                        Vocodeai
                       </span>
                     </div>
                     <div className="vocode-thinking-body">
@@ -1574,7 +1574,7 @@ export default function AIChat({
                 <Clock size={32} className="ai-history-icon" />
                 <p className="ai-history-msg">No conversation history found</p>
                 <p className="ai-history-sub">
-                  Start interacting with VocodeAI in the Chat tab or click "New Chat" to
+                  Start interacting with Vocodeai in the Chat tab or click "New Chat" to
                   start a conversation.
                 </p>
               </div>
@@ -1589,7 +1589,7 @@ export default function AIChat({
               <div className="ai-terminal-icon-box">
                 <Terminal size={22} />
               </div>
-              <h5 className="ai-terminal-title">VocodeAI Terminal Runner</h5>
+              <h5 className="ai-terminal-title">Vocodeai Terminal Runner</h5>
               <p className="ai-terminal-desc">
                 Execute build commands, tests, scripts, and package managers directly in your cloud workspace.
               </p>
@@ -2013,7 +2013,7 @@ export default function AIChat({
                   <Plus size={16} />
                 </button>
 
-                {/* VocodeAI Model Tag */}
+                {/* Vocodeai Model Tag */}
                 <span
                   style={{
                     fontSize: 11,
@@ -2029,10 +2029,10 @@ export default function AIChat({
                     alignItems: "center",
                     gap: 4,
                   }}
-                  title="VocodeAI Pair Programmer"
+                  title="Vocodeai Pair Programmer"
                 >
                   <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#10b981", display: "inline-block" }} />
-                  VocodeAI
+                  Vocodeai
                 </span>
 
                 {/* AI Behavior Profile Quick Switcher */}
@@ -2122,14 +2122,14 @@ export default function AIChat({
             <div className="ai-modal-body">
               <pre className="ai-chat-file-pre">
                 <code>
-                  {`# VocodeAI Chat Session: ${chatFileModal.title}
+                  {`# Vocodeai Chat Session: ${chatFileModal.title}
 *Date: ${new Date(chatFileModal.createdAt).toLocaleString()}*
 *Total Messages: ${chatFileModal.messages?.length || 0}*
 
 ` +
                     (chatFileModal.messages || [])
                       .map((m) => {
-                        const sender = m.role === "user" ? "### 👤 User" : "### 🤖 VocodeAI";
+                        const sender = m.role === "user" ? "### 👤 User" : "### 🤖 Vocodeai";
                         const atts =
                           m.attachments?.length > 0
                             ? `\n*Attachments:* ${m.attachments.map((a) => a.name).join(", ")}\n`
@@ -2147,7 +2147,7 @@ export default function AIChat({
                 className="ai-btn-secondary"
                 onClick={() => {
                   const content = (chatFileModal.messages || [])
-                    .map((m) => `${m.role === "user" ? "User" : "VocodeAI"}: ${m.content}`)
+                    .map((m) => `${m.role === "user" ? "User" : "Vocodeai"}: ${m.content}`)
                     .join("\n\n");
                   navigator.clipboard.writeText(content);
                   showToast("Chat text copied! 📋");

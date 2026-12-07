@@ -554,7 +554,7 @@ function WorkspaceLayout() {
 
   // Interactive Debug Console state
   const [debugLogs, setDebugLogs] = useState([
-    { id: 1, text: "VocodeAI Debugger ready. Target runtime attached.", type: "system" },
+    { id: 1, text: "Vocodeai Debugger ready. Target runtime attached.", type: "system" },
   ]);
   const [debugInput, setDebugInput] = useState("");
 

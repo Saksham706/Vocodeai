@@ -3,7 +3,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./frontend/public/vcode.png">
   <source media="(prefers-color-scheme: light)" srcset="./frontend/public/vcode-light.png">
-  <img width="280" alt="VocodeAI Logo" src="./frontend/public/vcode.png" />
+  <img width="280" alt="Vocodeai Logo" src="./frontend/public/vcode.png" />
 </picture>
 
 <br/><br/>
@@ -12,10 +12,10 @@
 
 <p align="center">
   <a href="https://vocodeai.com">
-    <img src="https://img.shields.io/badge/Launch_VocodeAI-vocodeai.com-43E65C?style=for-the-badge&logo=vercel&logoColor=020B08" alt="Launch VocodeAI" />
+    <img src="https://img.shields.io/badge/Launch_Vocodeai-vocodeai.com-43E65C?style=for-the-badge&logo=vercel&logoColor=020B08" alt="Launch Vocodeai" />
   </a>
   <a href="https://vocodeai.com/docs">
-    <img src="https://img.shields.io/badge/Documentation-vocodeai.com%2Fdocs-0A0F0D?style=for-the-badge&logo=readthedocs&logoColor=43E65C" alt="VocodeAI Documentation" />
+    <img src="https://img.shields.io/badge/Documentation-vocodeai.com%2Fdocs-0A0F0D?style=for-the-badge&logo=readthedocs&logoColor=43E65C" alt="Vocodeai Documentation" />
   </a>
 </p>
 
@@ -41,7 +41,7 @@
 
 ## 📑 Table of Contents
 
-- [🌟 What is VocodeAI?](#-what-is-vocodeai)
+- [🌟 What is Vocodeai?](#-what-is-vocodeai)
 - [🖼️ Visual & Runtime Showcase](#️-visual--runtime-showcase)
 - [✨ Core Capabilities](#-core-capabilities)
   - [1. Cloud IDE & Code Workspace](#1-cloud-ide--code-workspace)
@@ -65,9 +65,9 @@
 
 ---
 
-## 🌟 What is VocodeAI?
+## 🌟 What is Vocodeai?
 
-**[VocodeAI](https://vocodeai.com)** is a cloud developer ecosystem combining:
+**[Vocodeai](https://vocodeai.com)** is a cloud developer ecosystem combining:
 1. A **full-featured cloud IDE** powered by Monaco Editor with live web preview.
 2. **Real-time multiplayer team collaboration** with workspace invite codes, Editor/Viewer roles, live file sync, active-file presence badges, and folder-based team chat.
 3. An **isolated container sandbox** powered by Docker and WebSocket-driven `node-pty` / `xterm.js` terminals.
@@ -79,9 +79,9 @@
 ## 🖼️ Visual & Runtime Showcase
 
 <p align="center">
-  <img src="./frontend/public/icon.png" alt="VocodeAI Cloud IDE Icon" width="140" />
+  <img src="./frontend/public/icon.png" alt="Vocodeai Cloud IDE Icon" width="140" />
   <br />
-  <strong>VocodeAI Cloud Platform</strong>
+  <strong>Vocodeai Cloud Platform</strong>
   <br />
   <sub>Instant browser-based IDE, real-time team collaboration &amp; isolated Docker micro-VMs at <a href="https://vocodeai.com">vocodeai.com</a></sub>
 </p>
@@ -139,7 +139,7 @@ Configurable across **Global User Preferences** and **Workspace Overrides**:
 | **📝 Text Editor** | Font family (`Fira Code`, `JetBrains Mono`, `Consolas`), font size slider (10–32px), line height, font ligatures, tab size (2/4/8), word wrap, minimap toggle, line numbers, cursor style (block, line, underline), cursor blink. |
 | **👁️ Preview & Multi-File** | Auto-save delay slider (off, 500ms, 1s, 2s), format on save, live preview auto-refresh, port forwarding defaults. |
 | **🎨 Workbench & Appearance** | Neon glow effects, dark & light themes, accent colors (emerald green, cyber orange, electric blue, purple), UI density. |
-| **🤖 AI & Voice Assistant** | Use Gemini 3.8 Flash Medium with the Google account already connected to VocodeAI. Google OAuth credentials remain server-side and refresh automatically; your Google Cloud project ID is saved in this browser. Gemini quota, plan, and any billing are managed by Google for that project. |
+| **🤖 AI & Voice Assistant** | Use Gemini 3.8 Flash Medium with the Google account already connected to Vocodeai. Google OAuth credentials remain server-side and refresh automatically; your Google Cloud project ID is saved in this browser. Gemini quota, plan, and any billing are managed by Google for that project. |
 | **⚡ Runner & Sandbox** | Memory limit per container (512MB to 4GB), container idle timeouts, auto-reaping preferences. |
 | **🗄️ Files & Storage** | File exclusion filters (`node_modules`, `.git`, `__pycache__`), cloud backup retention, storage quota tracking. |
 | **🔐 Account & Security** | Two-factor authentication toggles, session token management, connected OAuth identities. |
@@ -185,7 +185,7 @@ Configurable across **Global User Preferences** and **Workspace Overrides**:
 ## 📁 Codebase Structure
 
 ```bash
-VocodeAI/
+Vocodeai/
 ├── backend/
 │   ├── config/             # Database, paths, and environment configuration
 │   ├── controllers/        # Auth, File, AI, and Workspace controllers
@@ -347,7 +347,7 @@ VITE_BACKEND_URL=http://localhost:8000
 *React • Node.js • Express • Monaco Editor • Docker • MongoDB • Google Gemini*
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/saksham-agarwal706)
-[![GitHub](https://img.shields.io/badge/GitHub-VocodeAI-181717?style=for-the-badge&logo=github)](https://github.com/Saksham706/Vocodeai)
+[![GitHub](https://img.shields.io/badge/GitHub-Vocodeai-181717?style=for-the-badge&logo=github)](https://github.com/Saksham706/Vocodeai)
 [![Website](https://img.shields.io/badge/Website-vocodeai.com-43E65C?style=for-the-badge&logo=googlechrome&logoColor=020B08)](https://vocodeai.com)
 
 </div>

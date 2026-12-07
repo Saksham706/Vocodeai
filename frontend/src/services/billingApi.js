@@ -82,8 +82,8 @@ export async function openRazorpayCheckout({
       key: orderData.keyId,
       amount: orderData.amount,
       currency: orderData.currency || "INR",
-      name: "VocodeAI",
-      description: `VocodeAI ${orderData.plan?.name || planId} Plan (Monthly)`,
+      name: "Vocodeai",
+      description: `Vocodeai ${orderData.plan?.name || planId} Plan (Monthly)`,
       image: "/icon.png",
       order_id: orderData.orderId,
       prefill: {

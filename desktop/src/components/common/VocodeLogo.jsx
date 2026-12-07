@@ -1,8 +1,8 @@
 import React from "react";
 
 /**
- * Official VocodeAI Brand Logo Component
- * Replaces the third-party Antigravity rainbow arch with official VocodeAI branding.
+ * Official Vocodeai Brand Logo Component
+ * Replaces the third-party Antigravity rainbow arch with official Vocodeai branding.
  */
 export function VocodeLogo({
   size = 28,
@@ -32,7 +32,7 @@ export function VocodeLogo({
     >
       <img
         src={src}
-        alt="VocodeAI"
+        alt="Vocodeai"
         style={{
           width: "100%",
           height: "100%",

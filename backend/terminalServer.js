@@ -146,7 +146,7 @@ export function setupTerminalServer(server) {
             );
             const targetList = mainBindings.length > 0 ? mainBindings : bindings.slice(0, 5);
             fallbackNotice =
-              `\r\n\x1b[32m✔ [VocodeAI Port Forwarding Active]\x1b[0m\r\n` +
+              `\r\n\x1b[32m✔ [Vocodeai Port Forwarding Active]\x1b[0m\r\n` +
               targetList
                 .map(
                   (b) =>
@@ -162,7 +162,7 @@ export function setupTerminalServer(server) {
         console.warn("Docker container spawn unavailable, using local PTY fallback:", dockerErr.message);
         ensureGitCredentials(workspacePath, userId).catch(() => {});
         ptyProcess = createLocalPty(workspacePath, shell, cols, rows, username);
-        fallbackNotice = `\r\n\x1b[33m⚡ [VocodeAI] Docker offline (${dockerErr.message.slice(0, 40)}...). Connected to native terminal in /workspace.\x1b[0m\r\n`;
+        fallbackNotice = `\r\n\x1b[33m⚡ [Vocodeai] Docker offline (${dockerErr.message.slice(0, 40)}...). Connected to native terminal in /workspace.\x1b[0m\r\n`;
       }
 
       const subscribers = new Set([ws]);
@@ -232,7 +232,7 @@ export function setupTerminalServer(server) {
             if ((RESERVED_HOST_PORTS.has(port) || CHROME_RESTRICTED_PORTS.has(port)) && !warnedPorts.has(`bad:${port}`)) {
               warnedPorts.add(`bad:${port}`);
               const warningText =
-                `\r\n\x1b[31m⚠ [VocodeAI Port Warning]\x1b[0m Port \x1b[33m${port}\x1b[0m is reserved or blocked by the browser and \x1b[1mcannot be used\x1b[0m.\r\n` +
+                `\r\n\x1b[31m⚠ [Vocodeai Port Warning]\x1b[0m Port \x1b[33m${port}\x1b[0m is reserved or blocked by the browser and \x1b[1mcannot be used\x1b[0m.\r\n` +
                 `  \x1b[32mYou can only use allowed dev ports:\x1b[0m 3000-3005, 4000-4002, 4200, 5000-5005, 5174-5176, 6001+, 8001-8088, 9000-9001\r\n` +
                 `  \x1b[31mCannot use:\x1b[0m 5173, 6000, 6379, 8000, 27017 (or ports < 1024)\r\n`;
               if (entry.sockets) {
@@ -249,8 +249,8 @@ export function setupTerminalServer(server) {
                   const mapped = bindings?.find((b) => b.containerPort === port);
                   const targetUrl = mapped ? mapped.hostUrl : `http://localhost:${port}`;
                   const infoText = mapped && mapped.hostPort !== port
-                    ? `\r\n\x1b[36mℹ [VocodeAI]\x1b[0m Container port \x1b[33m${port}\x1b[0m is mapped to \x1b[4m${targetUrl}\x1b[0m — open \x1b[4m${targetUrl}\x1b[0m in your browser.\r\n`
-                    : `\r\n\x1b[36mℹ [VocodeAI]\x1b[0m Open \x1b[4m${targetUrl}\x1b[0m in your browser (0.0.0.0 is not reachable on Windows).\r\n`;
+                    ? `\r\n\x1b[36mℹ [Vocodeai]\x1b[0m Container port \x1b[33m${port}\x1b[0m is mapped to \x1b[4m${targetUrl}\x1b[0m — open \x1b[4m${targetUrl}\x1b[0m in your browser.\r\n`
+                    : `\r\n\x1b[36mℹ [Vocodeai]\x1b[0m Open \x1b[4m${targetUrl}\x1b[0m in your browser (0.0.0.0 is not reachable on Windows).\r\n`;
                   const curEntry = getTerminal(terminalId);
                   if (curEntry?.sockets) {
                     curEntry.buffer = (curEntry.buffer + infoText).slice(-40000);

@@ -222,7 +222,7 @@ export default function Landing() {
       tab: "01 · OPEN IN BROWSER",
       eyebrow: "INSTANT ACCESS",
       headline: "OPEN URL IN ANY BROWSER",
-      desc: "No installers, no account approval waitlists, and no dependency setup. Visit VocodeAI from any PC, tablet, or phone.",
+      desc: "No installers, no account approval waitlists, and no dependency setup. Visit Vocodeai from any PC, tablet, or phone.",
       badge: "Boot: 120ms",
       icon: Globe,
     },
@@ -367,7 +367,7 @@ export default function Landing() {
       tagline: "Skip the 3-day environment setup agony. Start learning algorithms on Day 1.",
       points: [
         "No complex terminal configuration, compiler installations, or PATH environment nightmares.",
-        "Interactive AI explanations: select any complex function and ask VocodeAI to explain line-by-line.",
+        "Interactive AI explanations: select any complex function and ask Vocodeai to explain line-by-line.",
         "Study from university computer labs, library loaner laptops, or personal tablets seamlessly.",
         "Built-in cloud storage ensures your coursework is never lost if your laptop battery dies.",
       ],
@@ -407,23 +407,23 @@ export default function Landing() {
   const faqs = [
     {
       q: "Can I really code from any device without installing anything?",
-      a: "Yes! VocodeAI is a 100% browser-native cloud development environment. All you need is a modern web browser (Chrome, Safari, Edge, Firefox, or Brave). Whether you are on an Apple Silicon MacBook, a Windows desktop, an iPad with keyboard, an Android phone, or a low-cost Chromebook, you get the exact same powerful IDE, terminal, and AI pair programmer instantly.",
+      a: "Yes! Vocodeai is a 100% browser-native cloud development environment. All you need is a modern web browser (Chrome, Safari, Edge, Firefox, or Brave). Whether you are on an Apple Silicon MacBook, a Windows desktop, an iPad with keyboard, an Android phone, or a low-cost Chromebook, you get the exact same powerful IDE, terminal, and AI pair programmer instantly.",
     },
     {
       q: "How does cloud storage and persistence work?",
-      a: "Every keystroke, file change, dependency, and configuration is automatically backed up in real-time to resilient, distributed cloud storage. If your browser crashes, your laptop runs out of battery, or you close your tablet lid, you can immediately open VocodeAI on another device and resume with your cursor in the exact same position.",
+      a: "Every keystroke, file change, dependency, and configuration is automatically backed up in real-time to resilient, distributed cloud storage. If your browser crashes, your laptop runs out of battery, or you close your tablet lid, you can immediately open Vocodeai on another device and resume with your cursor in the exact same position.",
     },
     {
-      q: "Does VocodeAI eat up storage on my local computer?",
-      a: "Zero megabytes! Traditional local development requires downloading Node.js, Python, compiler toolchains, Docker, and massive node_modules folders that consume 20GB+ of local disk space. VocodeAI executes everything in remote high-speed cloud containers, keeping your local machine completely spotless.",
+      q: "Does Vocodeai eat up storage on my local computer?",
+      a: "Zero megabytes! Traditional local development requires downloading Node.js, Python, compiler toolchains, Docker, and massive node_modules folders that consume 20GB+ of local disk space. Vocodeai executes everything in remote high-speed cloud containers, keeping your local machine completely spotless.",
     },
     {
       q: "How does the voice coding capability work?",
-      a: "VocodeAI features a dedicated multimodal voice engine that understands natural developer speech. You can dictate code, describe architecture ('generate an async function that queries the Postgres user table and caches with Redis'), trigger builds, and navigate files without touching the keyboard. It filters background noise and supports technical jargon.",
+      a: "Vocodeai features a dedicated multimodal voice engine that understands natural developer speech. You can dictate code, describe architecture ('generate an async function that queries the Postgres user table and caches with Redis'), trigger builds, and navigate files without touching the keyboard. It filters background noise and supports technical jargon.",
     },
     {
       q: "Is there a free plan for students and solo developers?",
-      a: "Yes! VocodeAI offers a generous Free Forever tier that gives you full access to the cloud editor, cloud storage, AI assistance, and instant cloud runtimes with zero credit card required.",
+      a: "Yes! Vocodeai offers a generous Free Forever tier that gives you full access to the cloud editor, cloud storage, AI assistance, and instant cloud runtimes with zero credit card required.",
     },
   ];
 
@@ -456,14 +456,14 @@ export default function Landing() {
             </button>
           </div>
 
-          {/* Center: Small VocodeAI wordmark -> Logo emblem on scroll */}
+          {/* Center: Small Vocodeai wordmark -> Logo emblem on scroll */}
           <div
             className="rr-nav-center"
             onClick={() => scrollToSection("top")}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === "Enter" && scrollToSection("top")}
-            title="VocodeAI — Home"
+            title="Vocodeai — Home"
           >
             <span className={`rr-center-wordmark bugatti-nav-wordmark ${isHeaderScrolled ? "is-hidden" : "is-visible"}`}>
               VOCODEAI
@@ -586,7 +586,7 @@ export default function Landing() {
                   tabIndex={mobileMenuOpen ? 0 : -1}
                 >
                   <span className="overlay-link-index">06</span>
-                  <span className="overlay-link-label">Enter VocodeAI</span>
+                  <span className="overlay-link-label">Enter Vocodeai</span>
                 </button>
               </li>
             </ul>
@@ -659,7 +659,7 @@ export default function Landing() {
                     className="bugatti-cta-pill vocode-pill-btn"
                     onClick={() => handleEnter("login")}
                   >
-                    <span>Enter VocodeAI</span>
+                    <span>Enter Vocodeai</span>
                     <ArrowRight size={15} className="bugatti-cta-arrow" />
                   </button>
                 </div>
@@ -1066,7 +1066,7 @@ export default function Landing() {
                 }}
                 role="button"
                 tabIndex={0}
-                title="VocodeAI — Return to Summit"
+                title="Vocodeai — Return to Summit"
               >
                 <span className="footer-giant-wordmark" data-text="VOCODEAI">
                   VOCODEAI
@@ -1080,7 +1080,7 @@ export default function Landing() {
                   <div className="footer-brand-lockup">
                     <div className="footer-brand-title-row">
                       <VocodeLogo size={26} glow={true} />
-                      <span className="footer-brand-name">VocodeAI</span>
+                      <span className="footer-brand-name">Vocodeai</span>
                       <span className="footer-brand-edition">STUDIO</span>
                     </div>
                     <p className="footer-mission-statement">
@@ -1175,7 +1175,7 @@ export default function Landing() {
             {/* Bottom Signature & Telemetry Bar */}
             <div className="footer-bottom-bar">
               <p className="footer-copyright">
-                © {new Date().getFullYear()} VocodeAI Inc. All rights reserved.
+                © {new Date().getFullYear()} Vocodeai Inc. All rights reserved.
               </p>
 
               <div className="footer-creator-credit">
@@ -1229,7 +1229,7 @@ export default function Landing() {
 
       {/* Pagani Right-Side Scene Indicator */}
       <div className="pagani-scene-dots" aria-label="Page sections">
-        {["Hero", "Devices", "Workflow", "Pricing", "VocodeAI"].map((label, idx) => (
+        {["Hero", "Devices", "Workflow", "Pricing", "Vocodeai"].map((label, idx) => (
           <button
             key={label}
             type="button"

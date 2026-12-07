@@ -60,7 +60,7 @@ export default function GeminiSettingsPanel() {
         <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
           <AntigravityLogo size={20} />
           <span className="preview-title" style={{ color: "#38bdf8", fontWeight: 600 }}>
-            VocodeAI Core Engine &amp; Voco Voice
+            Vocodeai Core Engine &amp; Voco Voice
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -118,7 +118,7 @@ export default function GeminiSettingsPanel() {
             </div>
             <div>
               <div style={{ fontSize: 13.5, fontWeight: 600, color: "#f8fafc" }}>
-                VocodeAI Autonomous Pair Programmer
+                Vocodeai Autonomous Pair Programmer
               </div>
               <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>
                 Multi-file generation, terminal execution, and Voco voice commands powered by your{" "}

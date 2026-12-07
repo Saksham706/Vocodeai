@@ -224,11 +224,11 @@ export default function ExtensionDetailsView({
             <div className="ext-details-markdown">
               <h2>{extension.detailsTitle || extension.name}</h2>
               <p>
-                {extension.description || "An extension for the VocodeAI workspace."}
+                {extension.description || "An extension for the Vocodeai workspace."}
               </p>
               {isAIExtension && (
                 <p>
-                  This listing connects Google Gemini to VocodeAI's built-in coding assistant through the Google account already linked to your VocodeAI sign-in. No API key is needed. Gemini usage, limits, and any charges are managed by Google for your selected Cloud project.
+                  This listing connects Google Gemini to Vocodeai's built-in coding assistant through the Google account already linked to your Vocodeai sign-in. No API key is needed. Gemini usage, limits, and any charges are managed by Google for your selected Cloud project.
                 </p>
               )}
 
@@ -236,7 +236,7 @@ export default function ExtensionDetailsView({
               <ul>
                 {isAIExtension ? (
                   <>
-                    <li>Connect the Google account already linked to VocodeAI.</li>
+                    <li>Connect the Google account already linked to Vocodeai.</li>
                     <li>Use the selected model in the built-in AI assistant for workspace questions and code changes.</li>
                     <li>Manage the Gemini project and view usage from Google AI Studio settings.</li>
                   </>
@@ -299,7 +299,7 @@ export default function ExtensionDetailsView({
               <h4>v{extension.version || "1.0.0"}</h4>
               {isAIExtension ? (
                 <ul>
-                  <li>Uses the Google account already connected to VocodeAI.</li>
+                  <li>Uses the Google account already connected to Vocodeai.</li>
                   <li>Google manages project quotas, plan details, and any Gemini API billing.</li>
                 </ul>
               ) : (

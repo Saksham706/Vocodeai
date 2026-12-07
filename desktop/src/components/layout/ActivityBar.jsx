@@ -157,8 +157,8 @@ export default function ActivityBar({
               toggleAI?.();
             }
           }}
-          title="VocodeAI Assistant (Ctrl+Alt+A)"
-          aria-label="VocodeAI Assistant"
+          title="Vocodeai Assistant (Ctrl+Alt+A)"
+          aria-label="Vocodeai Assistant"
         >
           <AntigravityLogo size={22} glow={true} />
         </button>

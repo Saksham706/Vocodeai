@@ -451,7 +451,7 @@ export async function handleVoiceAI(req, res) {
         message || ""
       );
 
-    const voiceSystemPrompt = `You are Voco, the fast, precise Voice AI Assistant for the VocodeAI Cloud IDE.
+    const voiceSystemPrompt = `You are Voco, the fast, precise Voice AI Assistant for the Vocodeai Cloud IDE.
 Active file: ${activeFile || targetFileNode?.path || "None"}
 Workspace tree:
 ${workspaceFileList || "(empty workspace)"}${targetFileSnippet}

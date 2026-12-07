@@ -33,7 +33,7 @@ export function AIProvider({ children }) {
   const wsKey = currentProject || "default";
   const userEmailKey = user?.email?.trim().toLowerCase() || "";
 
-  // VocodeAI Core Engine Configuration
+  // Vocodeai Core Engine Configuration
   const [aiConfig, setAiConfig] = useState(() => {
     try {
       const storageKey = userEmailKey
@@ -47,7 +47,7 @@ export function AIProvider({ children }) {
         return {
           provider: parsed.provider || "gemini",
           model: parsed.model || "vocodeai",
-          label: parsed.label || "VocodeAI",
+          label: parsed.label || "Vocodeai",
           apiKey: primary,
           backupKeys: backups,
           apiKeys: [primary, ...backups].filter(Boolean),
@@ -57,7 +57,7 @@ export function AIProvider({ children }) {
     return {
       provider: "gemini",
       model: "vocodeai",
-      label: "VocodeAI",
+      label: "Vocodeai",
       apiKey: "",
       backupKeys: [],
       apiKeys: [],
@@ -78,7 +78,7 @@ export function AIProvider({ children }) {
         setAiConfig({
           provider: parsed.provider || "gemini",
           model: parsed.model || "vocodeai",
-          label: parsed.label || "VocodeAI",
+          label: parsed.label || "Vocodeai",
           apiKey: primary,
           backupKeys: backups,
           apiKeys: [primary, ...backups].filter(Boolean),
@@ -89,7 +89,7 @@ export function AIProvider({ children }) {
     const defaultConfig = {
       provider: "gemini",
       model: "vocodeai",
-      label: "VocodeAI",
+      label: "Vocodeai",
       apiKey: "",
       backupKeys: [],
       apiKeys: [],
@@ -328,11 +328,11 @@ export function AIProvider({ children }) {
     const safeTitle = targetSession.title.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 30);
     const fileName = `chats/${safeTitle}_${dateStr}.chat.md`;
 
-    let md = `# VocodeAI Chat Session: ${targetSession.title}\n`;
+    let md = `# Vocodeai Chat Session: ${targetSession.title}\n`;
     md += `*Recorded on: ${new Date(targetSession.createdAt).toLocaleString()}*\n\n---\n\n`;
 
     for (const msg of targetSession.messages) {
-      const author = msg.role === "user" ? "### 👤 User" : "### 🤖 VocodeAI";
+      const author = msg.role === "user" ? "### 👤 User" : "### 🤖 Vocodeai";
       md += `${author}\n`;
       if (msg.attachments && msg.attachments.length > 0) {
         md += `*Attached Items:* ${msg.attachments.map((a) => a.name).join(", ")}\n\n`;
@@ -507,7 +507,7 @@ export function AIProvider({ children }) {
       const assistantMessage = {
         role: "assistant",
         content: replyMessage,
-        modelName: "VocodeAI",
+        modelName: "Vocodeai",
         actions: ai?.actions || [],
         timestamp: new Date().toISOString(),
       };

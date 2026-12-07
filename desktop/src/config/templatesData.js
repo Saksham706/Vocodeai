@@ -1,5 +1,5 @@
 /**
- * VocodeAI Starter Templates (Client Data & Fallback)
+ * Vocodeai Starter Templates (Client Data & Fallback)
  */
 
 export const STARTER_TEMPLATES = [
@@ -23,7 +23,7 @@ export const STARTER_TEMPLATES = [
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VocodeAI Voice Assistant</title>
+  <title>Vocodeai Voice Assistant</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -51,7 +51,7 @@ export const STARTER_TEMPLATES = [
       </div>
       <div id="conversationLog" class="conversation-log">
         <div class="msg bot">
-          <strong>VocodeAI:</strong> Hello! How can I assist your coding today?
+          <strong>Vocodeai:</strong> Hello! How can I assist your coding today?
         </div>
       </div>
     </div>
@@ -216,7 +216,7 @@ body {
       {
         path: "app.js",
         type: "file",
-        content: `// VocodeAI Voice Assistant Logic
+        content: `// Vocodeai Voice Assistant Logic
 const orb = document.getElementById("orb");
 const statusText = document.getElementById("status");
 const micBtn = document.getElementById("micBtn");
@@ -304,7 +304,7 @@ clearBtn?.addEventListener("click", () => {
 function appendMessage(text, role) {
   const div = document.createElement("div");
   div.className = \`msg \${role}\`;
-  div.innerHTML = role === "user" ? \`<strong>You:</strong> \${text}\` : \`<strong>VocodeAI:</strong> \${text}\`;
+  div.innerHTML = role === "user" ? \`<strong>You:</strong> \${text}\` : \`<strong>Vocodeai:</strong> \${text}\`;
   conversationLog.appendChild(div);
   conversationLog.scrollTop = conversationLog.scrollHeight;
 }
@@ -323,7 +323,7 @@ async function handleUserInput(text) {
 function generateAIResponse(input) {
   const lower = input.toLowerCase();
   if (lower.includes("hello") || lower.includes("hi")) {
-    return "Greetings! I am your VocodeAI companion. How can I assist your coding today?";
+    return "Greetings! I am your Vocodeai companion. How can I assist your coding today?";
   } else if (lower.includes("time")) {
     return "The current time is " + new Date().toLocaleTimeString();
   } else {
@@ -343,7 +343,7 @@ function speakReply(text) {
       {
         path: "README.md",
         type: "file",
-        content: `# VocodeAI Voice Assistant Starter 🎙️\n\nClick **👁 Preview** in the top bar to run this interactive voice application!`
+        content: `# Vocodeai Voice Assistant Starter 🎙️\n\nClick **👁 Preview** in the top bar to run this interactive voice application!`
       }
     ]
   },
@@ -406,7 +406,7 @@ function speakReply(text) {
       {
         path: "server.js",
         type: "file",
-        content: `import express from 'express';\nimport cors from 'cors';\n\nconst app = express();\napp.use(cors());\napp.use(express.json());\n\napp.get('/', (req, res) => res.json({ status: 'online', service: 'VocodeAI Express API' }));\n\nconst PORT = process.env.PORT || 5000;\napp.listen(PORT, () => console.log('API running on port ' + PORT));`
+        content: `import express from 'express';\nimport cors from 'cors';\n\nconst app = express();\napp.use(cors());\napp.use(express.json());\n\napp.get('/', (req, res) => res.json({ status: 'online', service: 'Vocodeai Express API' }));\n\nconst PORT = process.env.PORT || 5000;\napp.listen(PORT, () => console.log('API running on port ' + PORT));`
       },
       {
         path: "README.md",
@@ -435,7 +435,7 @@ function speakReply(text) {
       {
         path: "main.py",
         type: "file",
-        content: `from fastapi import FastAPI\n\napp = FastAPI(title="VocodeAI FastAPI")\n\n@app.get("/")\ndef index():\n    return {"message": "Hello from FastAPI on VocodeAI", "docs": "/docs"}\n\nif __name__ == "__main__":\n    import uvicorn\n    uvicorn.run(app, host="0.0.0.0", port=8000)`
+        content: `from fastapi import FastAPI\n\napp = FastAPI(title="Vocodeai FastAPI")\n\n@app.get("/")\ndef index():\n    return {"message": "Hello from FastAPI on Vocodeai", "docs": "/docs"}\n\nif __name__ == "__main__":\n    import uvicorn\n    uvicorn.run(app, host="0.0.0.0", port=8000)`
       },
       {
         path: "README.md",
@@ -459,7 +459,7 @@ function speakReply(text) {
       {
         path: "main.py",
         type: "file",
-        content: `print("=== VocodeAI Python AI Agent ===")\nprint("Ready for automated task execution.")`
+        content: `print("=== Vocodeai Python AI Agent ===")\nprint("Ready for automated task execution.")`
       },
       {
         path: "README.md",
@@ -483,7 +483,7 @@ function speakReply(text) {
       {
         path: "index.html",
         type: "file",
-        content: `<!DOCTYPE html>\n<html>\n<head><title>Web App</title></head>\n<body><h1>Hello from VocodeAI</h1></body>\n</html>`
+        content: `<!DOCTYPE html>\n<html>\n<head><title>Web App</title></head>\n<body><h1>Hello from Vocodeai</h1></body>\n</html>`
       },
       {
         path: "README.md",
@@ -507,7 +507,7 @@ function speakReply(text) {
       {
         path: "main.cpp",
         type: "file",
-        content: `#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "VocodeAI C++ High-Speed Runner\\n";\n    return 0;\n}`
+        content: `#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Vocodeai C++ High-Speed Runner\\n";\n    return 0;\n}`
       },
       {
         path: "README.md",
@@ -531,7 +531,7 @@ function speakReply(text) {
       {
         path: "src/main/java/com/vocodeai/App.java",
         type: "file",
-        content: `package com.vocodeai;\n\npublic class App {\n    public static void main(String[] args) {\n        System.out.println("VocodeAI Java 17 Environment Initialized!");\n    }\n}`
+        content: `package com.vocodeai;\n\npublic class App {\n    public static void main(String[] args) {\n        System.out.println("Vocodeai Java 17 Environment Initialized!");\n    }\n}`
       },
       {
         path: "README.md",
@@ -560,12 +560,12 @@ function speakReply(text) {
       {
         path: "server/server.js",
         type: "file",
-        content: `import express from "express";\nimport cors from "cors";\nimport dotenv from "dotenv";\n\ndotenv.config();\nconst app = express();\nconst PORT = process.env.PORT || 5000;\napp.use(cors());\napp.use(express.json());\n\nlet items = [\n  { id: 1, name: "Master MERN Stack in VocodeAI", done: true },\n  { id: 2, name: "Deploy full-stack micro-VM containers", done: true }\n];\n\napp.get("/api/items", (req, res) => res.json(items));\napp.listen(PORT, "0.0.0.0", () => console.log(\`🚀 Server running on port \${PORT}\`));`
+        content: `import express from "express";\nimport cors from "cors";\nimport dotenv from "dotenv";\n\ndotenv.config();\nconst app = express();\nconst PORT = process.env.PORT || 5000;\napp.use(cors());\napp.use(express.json());\n\nlet items = [\n  { id: 1, name: "Master MERN Stack in Vocodeai", done: true },\n  { id: 2, name: "Deploy full-stack micro-VM containers", done: true }\n];\n\napp.get("/api/items", (req, res) => res.json(items));\napp.listen(PORT, "0.0.0.0", () => console.log(\`🚀 Server running on port \${PORT}\`));`
       },
       {
         path: "client/src/App.jsx",
         type: "file",
-        content: `import React, { useState, useEffect } from "react";\n\nexport default function App() {\n  const [items, setItems] = useState([]);\n  useEffect(() => {\n    fetch("http://localhost:5000/api/items")\n      .then(r => r.json())\n      .then(setItems)\n      .catch(() => setItems([{ id: 1, name: "MERN Stack Demo", done: true }]));\n  }, []);\n  return (\n    <div style={{ padding: 30, background: "#0d1117", color: "#fff", minHeight: "100vh" }}>\n      <h1>🚀 VocodeAI MERN App</h1>\n      <p>Express API on Port 5000 & React on Port 3000</p>\n      <ul>{items.map(i => <li key={i.id}>{i.name}</li>)}</ul>\n    </div>\n  );\n}`
+        content: `import React, { useState, useEffect } from "react";\n\nexport default function App() {\n  const [items, setItems] = useState([]);\n  useEffect(() => {\n    fetch("http://localhost:5000/api/items")\n      .then(r => r.json())\n      .then(setItems)\n      .catch(() => setItems([{ id: 1, name: "MERN Stack Demo", done: true }]));\n  }, []);\n  return (\n    <div style={{ padding: 30, background: "#0d1117", color: "#fff", minHeight: "100vh" }}>\n      <h1>🚀 Vocodeai MERN App</h1>\n      <p>Express API on Port 5000 & React on Port 3000</p>\n      <ul>{items.map(i => <li key={i.id}>{i.name}</li>)}</ul>\n    </div>\n  );\n}`
       },
       {
         path: "README.md",
@@ -657,12 +657,12 @@ function speakReply(text) {
       {
         path: "pubspec.yaml",
         type: "file",
-        content: `name: vocode_flutter_app\ndescription: "VocodeAI Flutter Web Application"\nversion: 1.0.0\nenvironment:\n  sdk: ">=3.0.0 <4.0.0"\ndependencies:\n  flutter:\n    sdk: flutter\nflutter:\n  uses-material-design: true\n`
+        content: `name: vocode_flutter_app\ndescription: "Vocodeai Flutter Web Application"\nversion: 1.0.0\nenvironment:\n  sdk: ">=3.0.0 <4.0.0"\ndependencies:\n  flutter:\n    sdk: flutter\nflutter:\n  uses-material-design: true\n`
       },
       {
         path: "lib/main.dart",
         type: "file",
-        content: `import 'package:flutter/material.dart';\n\nvoid main() => runApp(const VocodeApp());\n\nclass VocodeApp extends StatelessWidget {\n  const VocodeApp({super.key});\n  @override\n  Widget build(BuildContext context) {\n    return MaterialApp(\n      title: 'VocodeAI Flutter',\n      theme: ThemeData.dark(useMaterial3: true),\n      home: Scaffold(\n        appBar: AppBar(title: const Text('Flutter Web in Cloud')), \n        body: const Center(child: Text('⚡ Flutter Running on Port 8080')),\n      ),\n    );\n  }\n}`
+        content: `import 'package:flutter/material.dart';\n\nvoid main() => runApp(const VocodeApp());\n\nclass VocodeApp extends StatelessWidget {\n  const VocodeApp({super.key});\n  @override\n  Widget build(BuildContext context) {\n    return MaterialApp(\n      title: 'Vocodeai Flutter',\n      theme: ThemeData.dark(useMaterial3: true),\n      home: Scaffold(\n        appBar: AppBar(title: const Text('Flutter Web in Cloud')), \n        body: const Center(child: Text('⚡ Flutter Running on Port 8080')),\n      ),\n    );\n  }\n}`
       },
       {
         path: "README.md",

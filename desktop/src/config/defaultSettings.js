@@ -1,5 +1,5 @@
 /**
- * Default VS Code-style Settings Schema & Defaults for VocodeAI
+ * Default VS Code-style Settings Schema & Defaults for Vocodeai
  */
 
 export const DEFAULT_SETTINGS = {
@@ -43,7 +43,7 @@ export const DEFAULT_SETTINGS = {
     showLineNumbersInMarkdown: false,
   },
 
-  // 3. VocodeAI Assistant Settings
+  // 3. Vocodeai Assistant Settings
   "vocode.ai": {
     defaultModel: "gemini-3.8-flash",
     behaviorProfile: "balanced", // 'balanced' | 'concise' | 'mentor' | 'reviewer' | 'architect'
@@ -358,14 +358,14 @@ export const SETTINGS_METADATA = [
 
   {
     id: "vocode.ai",
-    label: "VocodeAI Assistant",
+    label: "Vocodeai Assistant",
     icon: "Sparkles",
-    description: "VocodeAI proprietary coding assistant and pair programmer.",
+    description: "Vocodeai proprietary coding assistant and pair programmer.",
     items: [
       {
         key: "vocode.ai.behaviorProfile",
         label: "AI Behavior Profile",
-        description: "Choose how VocodeAI reasons, structures explanations, and prioritizes code style.",
+        description: "Choose how Vocodeai reasons, structures explanations, and prioritizes code style.",
         type: "select",
         options: [
           { value: "balanced", label: "Balanced Pair Programmer (Default)" },
@@ -755,7 +755,7 @@ export const SETTINGS_METADATA = [
       {
         key: "telemetry.enabled",
         label: "Enable Anonymous Usage Telemetry",
-        description: "Sends anonymous diagnostics to help improve VocodeAI.",
+        description: "Sends anonymous diagnostics to help improve Vocodeai.",
         type: "boolean",
       },
       {

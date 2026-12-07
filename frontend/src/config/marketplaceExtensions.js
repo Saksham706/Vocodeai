@@ -1,5 +1,5 @@
 /**
- * Marketplace Extensions Catalog for VocodeAI
+ * Marketplace Extensions Catalog for Vocodeai
  * Includes Themes, AI Agents, Linters, Formatters, and Language Packs
  */
 
@@ -8,10 +8,10 @@ export const MARKETPLACE_EXTENSIONS = [
   {
     id: "ext-theme-vocodeai-default",
     themeId: "vocodeai-default",
-    name: "VocodeAI Obsidian (Default)",
-    publisher: "VocodeAI Team",
+    name: "Vocodeai Obsidian (Default)",
+    publisher: "Vocodeai Team",
     version: "1.0.0",
-    description: "The official VocodeAI signature theme with deep obsidian backdrop, cyan emerald, cyber orange and golden amber accents.",
+    description: "The official Vocodeai signature theme with deep obsidian backdrop, cyan emerald, cyber orange and golden amber accents.",
     category: "theme",
     downloads: "28.5M",
     rating: 5.0,
@@ -126,8 +126,8 @@ export const MARKETPLACE_EXTENSIONS = [
   // ================= AI & MODEL EXTENSIONS =================
   {
     id: "ext-vocode-ai-copilot",
-    name: "VocodeAI Assistant",
-    publisher: "VocodeAI",
+    name: "Vocodeai Assistant",
+    publisher: "Vocodeai",
     version: "2.0.0",
     description: "Autonomous pair programmer with voice-to-code, terminal execution, multi-file editing, and environment API key integration.",
     category: "ai",
@@ -157,7 +157,7 @@ export const MARKETPLACE_EXTENSIONS = [
     name: "ESLint",
     publisher: "DirkBaeumer",
     version: "3.0.5",
-    description: "Integrates ESLint JavaScript and TypeScript linting into VocodeAI for real-time problem squiggles.",
+    description: "Integrates ESLint JavaScript and TypeScript linting into Vocodeai for real-time problem squiggles.",
     category: "formatter",
     downloads: "35.1M",
     rating: 4.6,
@@ -171,7 +171,7 @@ export const MARKETPLACE_EXTENSIONS = [
     name: "GitLens — Git supercharged",
     publisher: "GitKraken",
     version: "15.0.2",
-    description: "Supercharge Git within VocodeAI — inline git blame, commit graphing, and revision navigation.",
+    description: "Supercharge Git within Vocodeai — inline git blame, commit graphing, and revision navigation.",
     category: "productivity",
     downloads: "31.2M",
     rating: 4.8,

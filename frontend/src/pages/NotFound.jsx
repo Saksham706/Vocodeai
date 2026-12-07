@@ -52,7 +52,7 @@ export default function NotFound() {
           color: "#9CA3AF",
         }}
       >
-        The page you&apos;re looking for may have moved or never existed on VocodeAI.
+        The page you&apos;re looking for may have moved or never existed on Vocodeai.
       </p>
       <div
         style={{
@@ -75,7 +75,7 @@ export default function NotFound() {
             textDecoration: "none",
           }}
         >
-          Back to VocodeAI Home
+          Back to Vocodeai Home
         </Link>
         <Link
           to="/docs"
