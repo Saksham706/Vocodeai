@@ -15,6 +15,8 @@ export default function VoiceInput({ onCommand, onInterim }) {
   const vadStreamRef = useRef(null);
   const vadCtxRef = useRef(null);
   const noiseCleanupRef = useRef(null);
+  const fallbackActiveRef = useRef(false);
+  const manualStopRef = useRef(false);
 
   const clearTimers = () => {
     if (silenceTimerRef.current) {
@@ -24,6 +26,7 @@ export default function VoiceInput({ onCommand, onInterim }) {
   };
 
   const cleanupVadAudio = () => {
+    fallbackActiveRef.current = false;
     if (vadStopRef.current) {
       try {
         vadStopRef.current();
@@ -78,6 +81,9 @@ export default function VoiceInput({ onCommand, onInterim }) {
 
     try {
       cleanupVadAudio();
+      fallbackActiveRef.current = true;
+      committedRef.current = false;
+      manualStopRef.current = false;
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
@@ -162,6 +168,8 @@ export default function VoiceInput({ onCommand, onInterim }) {
     try {
       clearTimers();
       committedRef.current = false;
+      manualStopRef.current = false;
+      fallbackActiveRef.current = false;
       latestTranscriptRef.current = "";
       setLiveText("");
 
@@ -212,14 +220,24 @@ export default function VoiceInput({ onCommand, onInterim }) {
 
       recognition.onerror = (err) => {
         clearTimers();
-        if (err.error === "network" || err.error === "service-not-allowed") {
+        if (
+          !manualStopRef.current &&
+          (err.error === "network" ||
+            err.error === "service-not-allowed" ||
+            err.error === "audio-capture" ||
+            err.error === "aborted")
+        ) {
+          fallbackActiveRef.current = true;
           try {
             recognitionRef.current?.abort();
           } catch {}
           startDirectVadFallback();
           return;
         }
-        if (err.error !== "no-speech" && err.error !== "aborted") {
+        if (err.error === "not-allowed" || err.error === "permission-denied") {
+          setErrorNotice("Microphone permission denied.");
+          setTimeout(() => setErrorNotice(""), 3000);
+        } else if (err.error !== "no-speech" && err.error !== "aborted") {
           console.warn("Speech recognition error:", err.error);
         }
         setListening(false);
@@ -228,6 +246,7 @@ export default function VoiceInput({ onCommand, onInterim }) {
 
       recognition.onend = () => {
         clearTimers();
+        if (fallbackActiveRef.current) return;
         if (latestTranscriptRef.current && !committedRef.current) {
           commitAndStop(latestTranscriptRef.current);
         } else {
@@ -240,11 +259,12 @@ export default function VoiceInput({ onCommand, onInterim }) {
       recognitionRef.current = recognition;
     } catch (e) {
       console.error("Speech initialization error:", e);
-      setListening(false);
+      startDirectVadFallback();
     }
   };
 
   const stopListening = () => {
+    manualStopRef.current = true;
     clearTimers();
     if (vadStopRef.current) {
       vadStopRef.current();
@@ -274,7 +294,7 @@ export default function VoiceInput({ onCommand, onInterim }) {
 
       {(errorNotice || liveText) && (
         <div className="voice-tooltip">
-          {errorNotice || `🎙️ "${liveText}"`}
+          {errorNotice || liveText}
         </div>
       )}
     </div>

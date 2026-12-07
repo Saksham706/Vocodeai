@@ -128,8 +128,10 @@ Ask me anything about this page or platform:
   const vadStreamRef = useRef(null);
   const vadCtxRef = useRef(null);
   const noiseCleanupRef = useRef(null);
+  const fallbackActiveRef = useRef(false);
 
   const cleanupVadFallback = () => {
+    fallbackActiveRef.current = false;
     if (vadStopRef.current) {
       try {
         vadStopRef.current();
@@ -157,6 +159,7 @@ Ask me anything about this page or platform:
     }
     try {
       cleanupVadFallback();
+      fallbackActiveRef.current = true;
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
@@ -237,13 +240,22 @@ Ask me anything about this page or platform:
       };
 
       recognition.onerror = (err) => {
-        if (err?.error === "network" || err?.error === "service-not-allowed") {
+        if (
+          err?.error === "network" ||
+          err?.error === "service-not-allowed" ||
+          err?.error === "audio-capture" ||
+          err?.error === "aborted"
+        ) {
+          fallbackActiveRef.current = true;
           startVadFallback();
           return;
         }
         setIsListening(false);
       };
-      recognition.onend = () => setIsListening(false);
+      recognition.onend = () => {
+        if (fallbackActiveRef.current) return;
+        setIsListening(false);
+      };
 
       recognitionRef.current = recognition;
     }
