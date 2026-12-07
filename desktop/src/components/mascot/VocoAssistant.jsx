@@ -189,6 +189,11 @@ const COMMAND_PATTERNS = [
   },
   // 3b. Page & Sidebar Route Navigation (Placed BEFORE open-file so routes never collide with filenames)
   {
+    type: "open-workspace",
+    regex: /^(?:(?:hey|hi|ok)?\s*(?:voco|voko|boco|vocode)[,.]?\s*)?(?:go\s+back\s+to|back\s+to|go\s+to|open|show|navigate\s+to|switch\s+to|take\s+me\s+to)?\s*(?:the\s+|my\s+)?workspace(?:\s+page)?$/i,
+    feedback: "Opening your workspace.",
+  },
+  {
     type: "open-home",
     regex: /^(?:(?:hey|hi|ok)?\s*(?:voco|voko|boco|vocode)[,.]?\s*)?(?:go to|open|show|navigate to|switch to|take me to|visit)?\s*(?:the\s+)?(?:home|landing)(?:\s+page)?$/i,
     feedback: "Opening home page.",
@@ -516,7 +521,7 @@ export default function VocoAssistant() {
   const [sttMode, setSttMode] = useState(() => {
     const saved = localStorage.getItem("vocode_stt_mode");
     if (saved === "direct" || saved === "auto") return saved;
-    return typeof window !== "undefined" && window.electronAPI?.isElectron ? "auto" : "auto";
+    return typeof window !== "undefined" && window.electronAPI?.isElectron ? "direct" : "auto";
   });
   const [isRecordingDirect, setIsRecordingDirect] = useState(false);
 
@@ -528,6 +533,8 @@ export default function VocoAssistant() {
   const recordedChunksRef = useRef([]);
   const vadHeardSpeechRef = useRef(false);
   const vadSilenceTimerRef = useRef(null);
+  const isRecordingDirectRef = useRef(false);
+  const directCooldownUntilRef = useRef(0);
   const sttModeRef = useRef(sttMode);
   const micMutedRef = useRef(micMuted);
   const selectedMicIdRef = useRef(selectedMicId);
@@ -878,10 +885,12 @@ export default function VocoAssistant() {
         mr.stop();
       } catch {}
     }
+    isRecordingDirectRef.current = false;
     setIsRecordingDirect(false);
   }, []);
 
-  const startDirectRecording = useCallback(async () => {
+  const startDirectRecording = useCallback(async ({ isBackgroundWake = false } = {}) => {
+    if (micMutedRef.current && isBackgroundWake) return;
     if (micMutedRef.current) {
       setMicMuted(false);
       micMutedRef.current = false;
@@ -891,7 +900,9 @@ export default function VocoAssistant() {
     if (!ok || !mediaStreamRef.current) return;
 
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
-      stopDirectRecording();
+      if (!isBackgroundWake) {
+        stopDirectRecording();
+      }
       return;
     }
 
@@ -910,15 +921,17 @@ export default function VocoAssistant() {
       };
 
       mr.onstop = async () => {
+        isRecordingDirectRef.current = false;
         setIsRecordingDirect(false);
+        directCooldownUntilRef.current = Date.now() + 900;
         if (vadSilenceTimerRef.current) {
           clearTimeout(vadSilenceTimerRef.current);
           vadSilenceTimerRef.current = null;
         }
         const blob = new Blob(recordedChunksRef.current, { type: mimeType });
         recordedChunksRef.current = [];
-        if (blob.size < 800) {
-          setOrbState("idle");
+        if (blob.size < 1000) {
+          if (isOpenRef.current) setOrbState("listening");
           return;
         }
         const reader = new FileReader();
@@ -926,19 +939,24 @@ export default function VocoAssistant() {
           const dataUrl = String(reader.result || "");
           const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
           if (!base64) return;
-          setTranscript("Processing voice...");
-          await queryAI("", { data: base64, mimeType });
+          if (!isBackgroundWake) {
+            setTranscript("Processing voice...");
+          }
+          await queryAI("", { data: base64, mimeType }, { isBackgroundWake });
         };
         reader.readAsDataURL(blob);
       };
 
       mediaRecorderRef.current = mr;
+      isRecordingDirectRef.current = true;
       mr.start(150);
       setIsRecordingDirect(true);
-      setOrbState("listening");
-      setTranscript("Listening (Direct Mic)...");
+      if (!isBackgroundWake) {
+        setOrbState("listening");
+        setTranscript("Listening (Direct Mic)...");
+      }
 
-      // Auto-stop after 650ms of silence once speech starts (or 6s max)
+      // Auto-stop after 600ms of silence once speech starts (or 6.5s max)
       const startedAt = Date.now();
       const checkVad = () => {
         if (!mediaRecorderRef.current || mediaRecorderRef.current.state === "inactive") return;
@@ -960,9 +978,9 @@ export default function VocoAssistant() {
         } else if (vadHeardSpeechRef.current && !vadSilenceTimerRef.current) {
           vadSilenceTimerRef.current = setTimeout(() => {
             stopDirectRecording();
-          }, 550);
+          }, 600);
         }
-        if (Date.now() - startedAt > 7000) {
+        if (Date.now() - startedAt > 6500) {
           stopDirectRecording();
           return;
         }
@@ -971,6 +989,7 @@ export default function VocoAssistant() {
       requestAnimationFrame(checkVad);
     } catch (err) {
       console.warn("Direct mic recording error:", err);
+      isRecordingDirectRef.current = false;
       setIsRecordingDirect(false);
     }
   }, [initMicrophone, stopDirectRecording]);
@@ -1029,6 +1048,38 @@ export default function VocoAssistant() {
       }
     }
   };
+
+  // Continuous background Voice Activity Detection (VAD) for Direct Mic mode ("Hey Voco" + hands-free commands)
+  useEffect(() => {
+    if (sttMode !== "direct" || micMuted) return;
+
+    let active = true;
+    const intervalId = setInterval(() => {
+      if (!active) return;
+      if (micMutedRef.current || sttModeRef.current !== "direct") return;
+      if (hasDeniedPermissionRef.current) return;
+      if (isRecordingDirectRef.current) return;
+      if (Date.now() < directCooldownUntilRef.current) return;
+      if (orbStateRef.current === "speaking" || orbStateRef.current === "thinking") return;
+      if (!analyserRef.current) return;
+
+      const pcm = new Uint8Array(analyserRef.current.frequencyBinCount);
+      analyserRef.current.getByteFrequencyData(pcm);
+      let sum = 0;
+      for (let i = 0; i < pcm.length; i++) sum += pcm[i];
+      const avg = sum / pcm.length;
+
+      // Trigger automatic capture when speech is detected
+      if (avg > 16) {
+        startDirectRecording({ isBackgroundWake: !isOpenRef.current });
+      }
+    }, 120);
+
+    return () => {
+      active = false;
+      clearInterval(intervalId);
+    };
+  }, [sttMode, micMuted, startDirectRecording]);
 
   // Check existing permissions, start continuous listening & hook gestures
   useEffect(() => {
@@ -1213,6 +1264,7 @@ export default function VocoAssistant() {
       "close-command-palette",
       "split-editor",
       "close-split-editor",
+      "open-settings",
       "close-settings",
       "toggle-settings",
       "change-runtime",
@@ -1392,11 +1444,13 @@ export default function VocoAssistant() {
   };
 
   // 6. Connect to AI Engine
-  const queryAI = async (prompt, audioPayload = null) => {
+  const queryAI = async (prompt, audioPayload = null, { isBackgroundWake = false } = {}) => {
     if (autoDismissTimerRef.current) clearTimeout(autoDismissTimerRef.current);
-    setOrbState("thinking");
-    setAiResponse(null);
-    playVocaSound("ping");
+    if (!isBackgroundWake) {
+      setOrbState("thinking");
+      setAiResponse(null);
+      playVocaSound("ping");
+    }
 
     try {
       const activeWorkspaceId = localStorage.getItem("vocode_recent_workspace");
@@ -1411,8 +1465,41 @@ export default function VocoAssistant() {
         audioPayload
       );
 
-      if (res?.transcript) {
-        setTranscript(res.transcript);
+      const spokenTranscript = (res?.transcript || "").trim();
+
+      // If captured in background standby (Direct Mic wake-word listener), ignore anything without wake word
+      if (isBackgroundWake) {
+        const hasWake =
+          /(?:hey|hi|ok|wake\s+up)?\s*(?:voco|voko|boco|vocode)/i.test(spokenTranscript);
+        if (!hasWake) {
+          return;
+        }
+        // Wake word only -> open HUD and listen for the actual command
+        if (/^(?:hey|hi|ok)?\s*(?:voco|voko|boco|vocode)[.!?\s]*$/i.test(spokenTranscript)) {
+          await handleWakeUp();
+          return;
+        }
+        // Wake word + command in one sentence -> open HUD and execute
+        setIsOpen(true);
+      }
+
+      if (spokenTranscript) {
+        setTranscript(spokenTranscript);
+
+        // If audio was transcribed and matches a local IDE command, run it directly
+        if (audioPayload && !res?.action?.type) {
+          const cleanSpoken = spokenTranscript
+            .replace(/^(?:hey|hi|ok)\s+(?:voco|voko|boco|vocode)[,.]?\s*/i, "")
+            .replace(/^(?:voco|voko|boco|vocode)[,.]?\s*/i, "")
+            .trim();
+          for (const cmd of COMMAND_PATTERNS) {
+            const match = cleanSpoken.match(cmd.regex) || spokenTranscript.match(cmd.regex);
+            if (match) {
+              executeVoiceCommand(cmd, match);
+              return;
+            }
+          }
+        }
       }
 
       let aiText =
@@ -1420,7 +1507,7 @@ export default function VocoAssistant() {
         (typeof res === "string" ? res : "Done.");
 
       // Clean out identity if not specifically requested
-      const isAskingIdentity = /(?:who\s+(?:are\s+you|is\s+voco)|what\s+is\s+your\s+name|what\s+are\s+you|introduce\s+yourself)/i.test(prompt);
+      const isAskingIdentity = /(?:who\s+(?:are\s+you|is\s+voco)|what\s+is\s+your\s+name|what\s+are\s+you|introduce\s+yourself)/i.test(prompt || spokenTranscript);
       if (!isAskingIdentity && typeof aiText === "string") {
         aiText = aiText
           .replace(/^(?:(?:hello|hey|hi)[,\s]*)?(?:I'm|I am)\s+Voco[,\w\s]*?(?:\.|\!|\:|\—|-)\s*/i, "")
@@ -1443,19 +1530,25 @@ export default function VocoAssistant() {
       // Save turn to short-term voice history
       voiceHistoryRef.current = [
         ...voiceHistoryRef.current.slice(-5),
-        { role: "user", content: prompt },
+        { role: "user", content: prompt || spokenTranscript },
         { role: "assistant", content: aiText },
       ];
 
       setAiResponse(aiText);
       setOrbState("speaking");
 
+      const returnToListening = () => {
+        const shouldListen =
+          isOpenRef.current &&
+          !micMutedRef.current &&
+          (isListeningRef.current || sttModeRef.current === "direct");
+        setOrbState(shouldListen ? "listening" : "idle");
+      };
+
       if (soundEnabled) {
-        speakVocaText(aiText, () => {
-          setOrbState(isOpenRef.current && isListeningRef.current ? "listening" : "idle");
-        });
+        speakVocaText(aiText, returnToListening);
       } else {
-        setOrbState(isOpenRef.current && isListeningRef.current ? "listening" : "idle");
+        returnToListening();
       }
 
       // If the AI identified an executable IDE action, dispatch it to workspace directly!
@@ -1464,17 +1557,23 @@ export default function VocoAssistant() {
         await dispatchActionToWorkspace(res.action.type, payload, aiText);
       }
     } catch (err) {
+      if (isBackgroundWake) return;
       console.warn("AI connection fallback:", err);
       const fallbackMsg =
         "I couldn't reach the AI right now. Try a direct command or check your connection.";
       setAiResponse(fallbackMsg);
       setOrbState("speaking");
+      const returnToListening = () => {
+        const shouldListen =
+          isOpenRef.current &&
+          !micMutedRef.current &&
+          (isListeningRef.current || sttModeRef.current === "direct");
+        setOrbState(shouldListen ? "listening" : "idle");
+      };
       if (soundEnabled) {
-        speakVocaText(fallbackMsg, () => {
-          setOrbState(isOpenRef.current && isListeningRef.current ? "listening" : "idle");
-        });
+        speakVocaText(fallbackMsg, returnToListening);
       } else {
-        setOrbState(isOpenRef.current && isListeningRef.current ? "listening" : "idle");
+        returnToListening();
       }
     }
   };

@@ -785,6 +785,19 @@ function WorkspaceLayout() {
         refreshPreview(true);
       } else if (action === "close-preview") {
         refreshPreview(false);
+      } else if (action === "open-workspace") {
+        setShowSettings(false);
+        setActivityTab("explorer");
+        setIsExplorerOpen(true);
+      } else if (action === "workspace-tab") {
+        const targetTab = payload?.tab || "explorer";
+        setShowSettings(false);
+        if (targetTab === "ai") {
+          setShowAI(true);
+        } else {
+          setActivityTab(targetTab);
+          setIsExplorerOpen(true);
+        }
       } else if (action === "open-explorer") {
         setShowSettings(false);
         setActivityTab("explorer");
