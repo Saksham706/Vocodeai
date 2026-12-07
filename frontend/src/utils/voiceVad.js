@@ -197,6 +197,7 @@ export function recordWithVad({
   silenceTimeoutMs = 650,
   maxDurationMs = 8000,
   minAudioBytes = 1000,
+  minSpeechDurationMs = 220,
   onSpeechStart,
   onLevel,
   onComplete,
@@ -223,6 +224,8 @@ export function recordWithVad({
   let stopped = false;
   let rafId = null;
   let heardSpeech = false;
+  let firstSpeechAt = 0;
+  let lastSpeechAt = 0;
   const startedAt = Date.now();
   vad?.reset();
 
@@ -246,7 +249,8 @@ export function recordWithVad({
   mr.onstop = () => {
     if (rafId) cancelAnimationFrame(rafId);
     const blob = new Blob(chunks, { type: mimeType });
-    if (blob.size < minAudioBytes || !heardSpeech) {
+    const speechDuration = firstSpeechAt ? Math.max(0, lastSpeechAt - firstSpeechAt) : 0;
+    if (blob.size < minAudioBytes || !heardSpeech || speechDuration < minSpeechDurationMs) {
       onComplete?.(null);
       return;
     }
@@ -268,9 +272,13 @@ export function recordWithVad({
     if (vad) {
       const state = vad.sample(now);
       onLevel?.(state.level);
-      if (state.isSpeaking && !heardSpeech) {
-        heardSpeech = true;
-        onSpeechStart?.();
+      if (state.isSpeaking) {
+        if (!heardSpeech) {
+          heardSpeech = true;
+          firstSpeechAt = now;
+          onSpeechStart?.();
+        }
+        lastSpeechAt = now;
       }
       if (heardSpeech && !state.isSpeechFrame && now - vad.lastSpeechAt >= silenceTimeoutMs) {
         stop();

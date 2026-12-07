@@ -679,10 +679,10 @@ export default function VocoAssistant() {
           const vad = new AdaptiveVadAnalyzer({
             fftSize: 512,
             smoothingTimeConstant: 0.5,
-            minSpeechThreshold: 13,
-            startMargin: 7,
-            continueMargin: 4,
-            onsetFramesRequired: 2,
+            minSpeechThreshold: 18,
+            startMargin: 9,
+            continueMargin: 5,
+            onsetFramesRequired: 3,
           });
           const analyser = vad.attach(audioContextRef.current, cleanStream, outputNode);
           vadRef.current = vad;
@@ -949,16 +949,21 @@ export default function VocoAssistant() {
       stopDirectVadRef.current = recordWithVad({
         stream: cleanStreamRef.current || mediaStreamRef.current,
         vad: vadRef.current,
-        silenceTimeoutMs: 650,
+        silenceTimeoutMs: 700,
         maxDurationMs: 8000,
-        minAudioBytes: 1000,
+        minAudioBytes: 1200,
+        minSpeechDurationMs: 240,
         onComplete: async (audioPayload) => {
           stopDirectVadRef.current = null;
           isRecordingDirectRef.current = false;
           setIsRecordingDirect(false);
-          directCooldownUntilRef.current = Date.now() + 900;
+          directCooldownUntilRef.current = Date.now() + 1200;
+          vadRef.current?.reset();
           if (!audioPayload) {
-            if (isOpenRef.current) setOrbState("listening");
+            if (isOpenRef.current) {
+              setOrbState(micMutedRef.current ? "idle" : "listening");
+              setTranscript(micMutedRef.current ? "Mic muted" : "Listening...");
+            }
             return;
           }
           if (!isBackgroundWake) {
@@ -1447,6 +1452,16 @@ export default function VocoAssistant() {
         audioPayload
       );
 
+      if (res?.noSpeech) {
+        directCooldownUntilRef.current = Date.now() + 1000;
+        vadRef.current?.reset();
+        if (!isBackgroundWake && isOpenRef.current) {
+          setOrbState(micMutedRef.current ? "idle" : "listening");
+          setTranscript(micMutedRef.current ? "Mic muted" : "Listening...");
+        }
+        return;
+      }
+
       const spokenTranscript = (res?.transcript || "").trim();
 
       // If captured in background standby (Direct Mic wake-word listener), ignore anything without wake word
@@ -1520,6 +1535,8 @@ export default function VocoAssistant() {
       setOrbState("speaking");
 
       const returnToListening = () => {
+        directCooldownUntilRef.current = Date.now() + 1400;
+        vadRef.current?.reset();
         const shouldListen =
           isOpenRef.current &&
           !micMutedRef.current &&
@@ -1546,6 +1563,8 @@ export default function VocoAssistant() {
       setAiResponse(fallbackMsg);
       setOrbState("speaking");
       const returnToListening = () => {
+        directCooldownUntilRef.current = Date.now() + 1400;
+        vadRef.current?.reset();
         const shouldListen =
           isOpenRef.current &&
           !micMutedRef.current &&

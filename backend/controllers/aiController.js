@@ -495,7 +495,7 @@ SUPPORTED ACTIONS:
   * open-dashboard / open-docs / open-home: {}
 
 3. When modifying code in write-file or create-file, output the COMPLETE file content inside payload.content, give a 1-sentence spoken confirmation, and end with the ACTION tag.
-4. Never invent fake URLs.${hasAudio ? `\n5. AUDIO INPUT: You are receiving raw spoken audio. First line MUST be "TRANSCRIPT: <exact words spoken by user>", followed on the next line by your 1-2 sentence spoken response and optional ACTION tag.` : ""}`;
+4. Never invent fake URLs.${hasAudio ? `\n5. AUDIO INPUT: You are receiving raw spoken audio. If the audio is silent, background noise, breathing, room echo, or does NOT contain clear intentional speech, output ONLY: NO_SPEECH and nothing else (do NOT guess or invent a command). Otherwise, first line MUST be "TRANSCRIPT: <exact words spoken by user>", followed on the next line by your 1-2 sentence spoken response and optional ACTION tag.` : ""}`;
 
     const aiRaw = await askAI({
       message: message || (hasAudio ? "Transcribe and execute this voice command." : ""),
@@ -506,6 +506,16 @@ SUPPORTED ACTIONS:
     });
 
     let rawReply = typeof aiRaw === "string" ? aiRaw : JSON.stringify(aiRaw);
+
+    if (hasAudio && /^\s*NO_SPEECH\b/i.test(rawReply)) {
+      return res.json({
+        success: true,
+        noSpeech: true,
+        reply: "",
+        action: null,
+      });
+    }
+
     let detectedAction = null;
 
     // Check if the AI returned an ACTION tag (robust against backticks, colons, newlines)
