@@ -6,7 +6,8 @@ export async function askVoiceAI(
   workspaceId,
   activeFile,
   history = [],
-  audio = null
+  audio = null,
+  transcribeOnly = false
 ) {
   const activeToken = token || localStorage.getItem("accessToken") || "";
   const res = await fetch(`${BACKEND_URL}/api/ai/voice`, {
@@ -20,6 +21,7 @@ export async function askVoiceAI(
       workspaceId,
       activeFile,
       history,
+      ...(transcribeOnly ? { transcribeOnly: true } : {}),
       ...(audio?.data ? { audioBase64: audio.data, audioMimeType: audio.mimeType || "audio/webm" } : {}),
     }),
   });
@@ -70,6 +72,8 @@ export async function askAI(
           : []),
       authMethod: aiConfig?.authMethod,
       projectId: aiConfig?.projectId,
+      behaviorProfile: aiConfig?.behaviorProfile || "balanced",
+      customInstructions: aiConfig?.customInstructions || "",
     }),
   });
 

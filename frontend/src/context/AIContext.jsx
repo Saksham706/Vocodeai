@@ -7,6 +7,7 @@ import {
 } from "../services/aiApi";
 import { useAuth } from "./AuthContext";
 import { useWorkspace } from "./WorkspaceContext";
+import { getEffectiveSettings } from "../utils/settingsStorage";
 
 const AIContext = createContext();
 
@@ -388,7 +389,14 @@ export function AIProvider({ children }) {
     setMessages(nextMessages);
 
     try {
-      const res = await askAI(accessToken, text, workspaceId, activeFile, attachments, aiConfig);
+      const effectiveAiSettings = getEffectiveSettings(workspaceId)?.["vocode.ai"] || {};
+      const mergedAiConfig = {
+        ...aiConfig,
+        behaviorProfile: aiConfig?.behaviorProfile || effectiveAiSettings.behaviorProfile || "balanced",
+        customInstructions:
+          aiConfig?.customInstructions ?? effectiveAiSettings.customInstructions ?? "",
+      };
+      const res = await askAI(accessToken, text, workspaceId, activeFile, attachments, mergedAiConfig);
       const ai = res.ai;
 
       /* ================= MULTI ACTION SUPPORT ================= */

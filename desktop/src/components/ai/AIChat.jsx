@@ -2,7 +2,13 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useAI } from "../../context/AIContext";
 import { useWorkspace } from "../../context/WorkspaceContext";
-import { getEffectiveSettings } from "../../utils/settingsStorage";
+import {
+  getEffectiveSettings,
+  getUserSettings,
+  saveUserSettings,
+  setNestedValue,
+  broadcastSettingsChange,
+} from "../../utils/settingsStorage";
 import { verifyAIKeyApi, getAIUsageApi } from "../../services/aiApi";
 import VoiceInput from "./VoiceInput";
 import { RobotAvatar, RobotIllustration } from "./RobotIllustration";
@@ -142,6 +148,27 @@ export default function AIChat({
   onToggleMaximize,
 }) {
   const { user, accessToken } = useAuth();
+  const [behaviorProfile, setBehaviorProfile] = useState(
+    () => getEffectiveSettings(workspaceId)?.["vocode.ai"]?.behaviorProfile || "balanced"
+  );
+
+  useEffect(() => {
+    const syncBehavior = () => {
+      setBehaviorProfile(
+        getEffectiveSettings(workspaceId)?.["vocode.ai"]?.behaviorProfile || "balanced"
+      );
+    };
+    syncBehavior();
+    window.addEventListener("vocode-settings-changed", syncBehavior);
+    return () => window.removeEventListener("vocode-settings-changed", syncBehavior);
+  }, [workspaceId]);
+
+  const handleBehaviorChange = (nextProfile) => {
+    setBehaviorProfile(nextProfile);
+    const updated = setNestedValue(getUserSettings(), "vocode.ai.behaviorProfile", nextProfile);
+    saveUserSettings(updated);
+    broadcastSettingsChange(updated);
+  };
   const {
     aiConfig,
     connectProvider,
@@ -2007,6 +2034,30 @@ export default function AIChat({
                   <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#10b981", display: "inline-block" }} />
                   VocodeAI
                 </span>
+
+                {/* AI Behavior Profile Quick Switcher */}
+                <select
+                  value={behaviorProfile}
+                  onChange={(e) => handleBehaviorChange(e.target.value)}
+                  title="AI Behavior Profile"
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 500,
+                    color: "#cbd5e1",
+                    background: "rgba(30, 41, 59, 0.7)",
+                    border: "1px solid rgba(148, 163, 184, 0.22)",
+                    borderRadius: 4,
+                    padding: "2px 6px",
+                    cursor: "pointer",
+                    outline: "none",
+                  }}
+                >
+                  <option value="balanced">Balanced</option>
+                  <option value="concise">Concise</option>
+                  <option value="mentor">Mentor</option>
+                  <option value="reviewer">Reviewer</option>
+                  <option value="architect">Architect</option>
+                </select>
 
                 <VoiceInput
                   onCommand={(cmd) => {

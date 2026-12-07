@@ -48,6 +48,8 @@ export async function handleAI(req, res) {
       apiKey,
       apiKeys,
       backupKeys,
+      behaviorProfile = "balanced",
+      customInstructions = "",
     } = req.body;
     const userId = String(req.user.id || req.user._id);
 
@@ -162,12 +164,20 @@ export async function handleAI(req, res) {
     /* ================= WORKSPACE CONTEXT ================= */
     let workspaceContext = "";
     try {
-      const files = await FileNode.find({ workspaceId, type: "file" })
-        .limit(10)
+      const allFiles = await FileNode.find({ workspaceId, type: "file" })
+        .select("path name content")
+        .limit(40)
         .lean();
 
-      if (files.length > 0) {
-        workspaceContext = files
+      const MANIFEST_REGEX = /(?:^|\/)(?:package\.json|requirements\.txt|pyproject\.toml|pom\.xml|build\.gradle|go\.mod|Cargo\.toml)$/i;
+      const prioritized = [
+        ...allFiles.filter((f) => activeFile && f.path === activeFile),
+        ...allFiles.filter((f) => MANIFEST_REGEX.test(f.path) && f.path !== activeFile),
+        ...allFiles.filter((f) => !MANIFEST_REGEX.test(f.path) && f.path !== activeFile),
+      ].slice(0, 12);
+
+      if (prioritized.length > 0) {
+        workspaceContext = prioritized
           .map((f) => {
             const preview = f.content ? f.content.slice(0, 2000) : "(empty)";
             const isTarget = activeFile && f.path === activeFile ? " [CURRENTLY ACTIVE IN EDITOR]" : "";
@@ -207,6 +217,8 @@ export async function handleAI(req, res) {
       apiKey,
       apiKeys,
       backupKeys,
+      behaviorProfile,
+      customInstructions,
     });
 
     const parsed = parseAI(aiRaw);
@@ -318,10 +330,24 @@ export async function handleVoiceAI(req, res) {
       workspaceId,
       activeFile,
       history = [],
+      transcribeOnly = false,
     } = req.body;
     const hasAudio = typeof audioBase64 === "string" && audioBase64.length > 0;
     if ((!message || !message.trim()) && !hasAudio) {
       return res.status(400).json({ error: "Message or audio is required." });
+    }
+
+    // Fast transcription-only path for VAD fallback in VoiceInput / VocaChatbot
+    if (transcribeOnly && hasAudio) {
+      const transcribed = await askAI({
+        message: "Transcribe the spoken audio verbatim.",
+        audio: { data: audioBase64, mimeType: audioMimeType },
+        systemPromptOverride:
+          "You are a precise speech-to-text transcriber. Output ONLY the exact spoken words verbatim, with no quotes, labels, or commentary. If the audio is silent or unintelligible, output an empty string.",
+        maxTokens: 200,
+      });
+      const text = (typeof transcribed === "string" ? transcribed : "").trim();
+      return res.json({ success: true, transcript: text, reply: text });
     }
 
     // Run quota user lookup and workspace file tree fetch in parallel to minimize latency
@@ -476,7 +502,7 @@ SUPPORTED ACTIONS:
       audio: hasAudio ? { data: audioBase64, mimeType: audioMimeType } : null,
       history,
       systemPromptOverride: voiceSystemPrompt,
-      maxTokens: isLikelyCodeEdit ? 4096 : 200,
+      maxTokens: isLikelyCodeEdit ? 4096 : hasAudio ? 1500 : 200,
     });
 
     let rawReply = typeof aiRaw === "string" ? aiRaw : JSON.stringify(aiRaw);
@@ -678,7 +704,7 @@ SUPPORTED ACTIONS:
     }
 
     // Strip self-introductions if the user did not explicitly ask who Voco is
-    const isAskingIdentity = /(?:who\s+(?:are\s+you|is\s+voco)|what\s+is\s+your\s+name|what\s+are\s+you|introduce\s+yourself)/i.test(message);
+    const isAskingIdentity = /(?:who\s+(?:are\s+you|is\s+voco)|what\s+is\s+your\s+name|what\s+are\s+you|introduce\s+yourself)/i.test(extractedTranscript || message);
     if (!isAskingIdentity) {
       cleanReply = cleanReply
         .replace(/^(?:(?:hello|hey|hi)[,\s]*)?(?:I'm|I am)\s+Voco[,\w\s]*?(?:\.|\!|\:|\—|-)\s*/i, "")

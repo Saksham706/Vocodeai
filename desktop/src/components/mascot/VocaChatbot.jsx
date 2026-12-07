@@ -17,6 +17,8 @@ import {
 import { VOCA_SUGGESTIONS, queryVocaKnowledge, analyzeCurrentPage } from "./vocaKnowledge";
 import { playVocaSound, speakVocaText, stopVocaSpeech } from "./vocaSounds";
 import { getEffectiveSettings } from "../../utils/settingsStorage";
+import { AdaptiveVadAnalyzer, createNoiseCancelledStream, recordWithVad } from "../../utils/voiceVad";
+import { askVoiceAI } from "../../services/aiApi";
 import "../../styles/VocaChatbot.css";
 
 const CHAT_WIDTH_DESKTOP = 350;
@@ -122,6 +124,99 @@ Ask me anything about this page or platform:
     }
   }, [messages, isTyping, isOpen]);
 
+  const vadStopRef = useRef(null);
+  const vadStreamRef = useRef(null);
+  const vadCtxRef = useRef(null);
+  const noiseCleanupRef = useRef(null);
+
+  const cleanupVadFallback = () => {
+    if (vadStopRef.current) {
+      try {
+        vadStopRef.current();
+      } catch {}
+      vadStopRef.current = null;
+    }
+    if (noiseCleanupRef.current) {
+      noiseCleanupRef.current();
+      noiseCleanupRef.current = null;
+    }
+    if (vadStreamRef.current) {
+      vadStreamRef.current.getTracks().forEach((t) => t.stop());
+      vadStreamRef.current = null;
+    }
+    if (vadCtxRef.current && vadCtxRef.current.state !== "closed") {
+      vadCtxRef.current.close().catch(() => {});
+      vadCtxRef.current = null;
+    }
+  };
+
+  const startVadFallback = async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      alert("Microphone access is not supported in this browser. You can type your question!");
+      return;
+    }
+    try {
+      cleanupVadFallback();
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+      vadStreamRef.current = stream;
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      if (ctx.state === "suspended") await ctx.resume();
+      vadCtxRef.current = ctx;
+
+      const { cleanStream, outputNode, cleanup } = createNoiseCancelledStream(ctx, stream);
+      noiseCleanupRef.current = cleanup;
+
+      const vad = new AdaptiveVadAnalyzer({
+        fftSize: 512,
+        minSpeechThreshold: 13,
+        startMargin: 7,
+        continueMargin: 4,
+        onsetFramesRequired: 2,
+      });
+      vad.attach(ctx, cleanStream, outputNode);
+
+      setIsListening(true);
+      if (soundEnabled) playVocaSound("send");
+
+      vadStopRef.current = recordWithVad({
+        stream: cleanStream,
+        vad,
+        silenceTimeoutMs: 650,
+        maxDurationMs: 10000,
+        minAudioBytes: 1000,
+        onComplete: async (audioPayload) => {
+          cleanupVadFallback();
+          if (!audioPayload) {
+            setIsListening(false);
+            return;
+          }
+          try {
+            const res = await askVoiceAI(null, "", null, null, [], audioPayload, true);
+            const transcript = (res?.transcript || res?.reply || "").trim();
+            if (transcript) {
+              setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+            }
+          } catch (err) {
+            console.warn("VocaChatbot VAD transcription error:", err);
+          } finally {
+            setIsListening(false);
+          }
+        },
+        onError: () => {
+          cleanupVadFallback();
+          setIsListening(false);
+        },
+      });
+    } catch {
+      cleanupVadFallback();
+      setIsListening(false);
+    }
+  };
+
   // Speech Recognition Setup (Web Speech API)
   useEffect(() => {
     const SpeechRecognition =
@@ -141,13 +236,20 @@ Ask me anything about this page or platform:
         setIsListening(false);
       };
 
-      recognition.onerror = () => setIsListening(false);
+      recognition.onerror = (err) => {
+        if (err?.error === "network" || err?.error === "service-not-allowed") {
+          startVadFallback();
+          return;
+        }
+        setIsListening(false);
+      };
       recognition.onend = () => setIsListening(false);
 
       recognitionRef.current = recognition;
     }
 
     return () => {
+      cleanupVadFallback();
       if (recognitionRef.current) {
         recognitionRef.current.abort();
       }
@@ -174,23 +276,28 @@ Ask me anything about this page or platform:
   };
 
   const toggleListening = () => {
-    if (!recognitionRef.current) {
-      alert("Speech recognition is not supported in this browser. You can type your question!");
+    if (isListening) {
+      if (vadStopRef.current) {
+        vadStopRef.current();
+      } else {
+        recognitionRef.current?.stop();
+      }
+      setIsListening(false);
       return;
     }
 
-    if (isListening) {
-      recognitionRef.current.stop();
-      setIsListening(false);
-    } else {
-      try {
-        recognitionRef.current.start();
-        setIsListening(true);
-        if (soundEnabled) playVocaSound("send");
-      } catch (err) {
-        console.warn("Speech recognition error:", err);
-        setIsListening(false);
-      }
+    if (!recognitionRef.current) {
+      startVadFallback();
+      return;
+    }
+
+    try {
+      recognitionRef.current.start();
+      setIsListening(true);
+      if (soundEnabled) playVocaSound("send");
+    } catch (err) {
+      console.warn("Speech recognition error:", err);
+      startVadFallback();
     }
   };
 

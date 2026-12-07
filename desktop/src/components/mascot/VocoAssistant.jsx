@@ -19,6 +19,7 @@ import {
 import VocoSiriOrb from "./VocoSiriOrb";
 import { playVocaSound, speakVocaText, stopVocaSpeech } from "./vocaSounds";
 import { askVoiceAI } from "../../services/aiApi";
+import { AdaptiveVadAnalyzer, createNoiseCancelledStream, recordWithVad } from "../../utils/voiceVad";
 import { useAuth } from "../../context/AuthContext";
 import "../../styles/VocoAssistant.css";
 
@@ -526,8 +527,12 @@ export default function VocoAssistant() {
   const [isRecordingDirect, setIsRecordingDirect] = useState(false);
 
   const mediaStreamRef = useRef(null);
+  const cleanStreamRef = useRef(null);
+  const noiseFilterCleanupRef = useRef(null);
   const audioContextRef = useRef(null);
   const analyserRef = useRef(null);
+  const vadRef = useRef(null);
+  const stopDirectVadRef = useRef(null);
   const animFrameRef = useRef(null);
   const mediaRecorderRef = useRef(null);
   const recordedChunksRef = useRef([]);
@@ -613,6 +618,11 @@ export default function VocoAssistant() {
       }
 
       if (overrideDeviceId !== null && mediaStreamRef.current) {
+        if (noiseFilterCleanupRef.current) {
+          noiseFilterCleanupRef.current();
+          noiseFilterCleanupRef.current = null;
+        }
+        cleanStreamRef.current = null;
         mediaStreamRef.current.getTracks().forEach((t) => t.stop());
         mediaStreamRef.current = null;
       }
@@ -655,11 +665,27 @@ export default function VocoAssistant() {
           if (audioContextRef.current.state === "suspended") {
             await audioContextRef.current.resume();
           }
-          const source = audioContextRef.current.createMediaStreamSource(stream);
-          const analyser = audioContextRef.current.createAnalyser();
-          analyser.fftSize = 64;
-          analyser.smoothingTimeConstant = 0.55;
-          source.connect(analyser);
+          if (noiseFilterCleanupRef.current) {
+            noiseFilterCleanupRef.current();
+            noiseFilterCleanupRef.current = null;
+          }
+          const { cleanStream, outputNode, cleanup } = createNoiseCancelledStream(
+            audioContextRef.current,
+            stream
+          );
+          cleanStreamRef.current = cleanStream;
+          noiseFilterCleanupRef.current = cleanup;
+
+          const vad = new AdaptiveVadAnalyzer({
+            fftSize: 512,
+            smoothingTimeConstant: 0.5,
+            minSpeechThreshold: 13,
+            startMargin: 7,
+            continueMargin: 4,
+            onsetFramesRequired: 2,
+          });
+          const analyser = vad.attach(audioContextRef.current, cleanStream, outputNode);
+          vadRef.current = vad;
           analyserRef.current = analyser;
 
           const pcmData = new Uint8Array(analyser.frequencyBinCount);
@@ -873,11 +899,17 @@ export default function VocoAssistant() {
     }
   };
 
-  // Direct Audio Recorder + VAD (works reliably in Electron & offline Web Speech)
+  // Direct Audio Recorder + Adaptive VAD (works reliably in Electron & offline Web Speech)
   const stopDirectRecording = useCallback(() => {
     if (vadSilenceTimerRef.current) {
       clearTimeout(vadSilenceTimerRef.current);
       vadSilenceTimerRef.current = null;
+    }
+    if (stopDirectVadRef.current) {
+      try {
+        stopDirectVadRef.current();
+      } catch {}
+      stopDirectVadRef.current = null;
     }
     const mr = mediaRecorderRef.current;
     if (mr && mr.state !== "inactive") {
@@ -899,7 +931,7 @@ export default function VocoAssistant() {
     const ok = await initMicrophone();
     if (!ok || !mediaStreamRef.current) return;
 
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+    if (isRecordingDirectRef.current) {
       if (!isBackgroundWake) {
         stopDirectRecording();
       }
@@ -907,86 +939,40 @@ export default function VocoAssistant() {
     }
 
     try {
-      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-        ? "audio/webm;codecs=opus"
-        : "audio/webm";
-      const mr = new MediaRecorder(mediaStreamRef.current, { mimeType });
-      recordedChunksRef.current = [];
-      vadHeardSpeechRef.current = false;
-
-      mr.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) {
-          recordedChunksRef.current.push(ev.data);
-        }
-      };
-
-      mr.onstop = async () => {
-        isRecordingDirectRef.current = false;
-        setIsRecordingDirect(false);
-        directCooldownUntilRef.current = Date.now() + 900;
-        if (vadSilenceTimerRef.current) {
-          clearTimeout(vadSilenceTimerRef.current);
-          vadSilenceTimerRef.current = null;
-        }
-        const blob = new Blob(recordedChunksRef.current, { type: mimeType });
-        recordedChunksRef.current = [];
-        if (blob.size < 1000) {
-          if (isOpenRef.current) setOrbState("listening");
-          return;
-        }
-        const reader = new FileReader();
-        reader.onloadend = async () => {
-          const dataUrl = String(reader.result || "");
-          const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
-          if (!base64) return;
-          if (!isBackgroundWake) {
-            setTranscript("Processing voice...");
-          }
-          await queryAI("", { data: base64, mimeType }, { isBackgroundWake });
-        };
-        reader.readAsDataURL(blob);
-      };
-
-      mediaRecorderRef.current = mr;
       isRecordingDirectRef.current = true;
-      mr.start(150);
       setIsRecordingDirect(true);
       if (!isBackgroundWake) {
         setOrbState("listening");
-        setTranscript("Listening (Direct Mic)...");
+        setTranscript("Listening (Adaptive VAD)...");
       }
 
-      // Auto-stop after 600ms of silence once speech starts (or 6.5s max)
-      const startedAt = Date.now();
-      const checkVad = () => {
-        if (!mediaRecorderRef.current || mediaRecorderRef.current.state === "inactive") return;
-        const pcm = analyserRef.current
-          ? new Uint8Array(analyserRef.current.frequencyBinCount)
-          : null;
-        let avg = 0;
-        if (pcm && analyserRef.current) {
-          analyserRef.current.getByteFrequencyData(pcm);
-          for (let i = 0; i < pcm.length; i++) avg += pcm[i];
-          avg /= pcm.length;
-        }
-        if (avg > 14) {
-          vadHeardSpeechRef.current = true;
-          if (vadSilenceTimerRef.current) {
-            clearTimeout(vadSilenceTimerRef.current);
-            vadSilenceTimerRef.current = null;
+      stopDirectVadRef.current = recordWithVad({
+        stream: cleanStreamRef.current || mediaStreamRef.current,
+        vad: vadRef.current,
+        silenceTimeoutMs: 650,
+        maxDurationMs: 8000,
+        minAudioBytes: 1000,
+        onComplete: async (audioPayload) => {
+          stopDirectVadRef.current = null;
+          isRecordingDirectRef.current = false;
+          setIsRecordingDirect(false);
+          directCooldownUntilRef.current = Date.now() + 900;
+          if (!audioPayload) {
+            if (isOpenRef.current) setOrbState("listening");
+            return;
           }
-        } else if (vadHeardSpeechRef.current && !vadSilenceTimerRef.current) {
-          vadSilenceTimerRef.current = setTimeout(() => {
-            stopDirectRecording();
-          }, 600);
-        }
-        if (Date.now() - startedAt > 6500) {
-          stopDirectRecording();
-          return;
-        }
-        requestAnimationFrame(checkVad);
-      };
-      requestAnimationFrame(checkVad);
+          if (!isBackgroundWake) {
+            setTranscript("Processing voice...");
+          }
+          await queryAI("", audioPayload, { isBackgroundWake });
+        },
+        onError: (err) => {
+          console.warn("Direct mic VAD error:", err);
+          stopDirectVadRef.current = null;
+          isRecordingDirectRef.current = false;
+          setIsRecordingDirect(false);
+        },
+      });
     } catch (err) {
       console.warn("Direct mic recording error:", err);
       isRecordingDirectRef.current = false;
@@ -1061,16 +1047,12 @@ export default function VocoAssistant() {
       if (isRecordingDirectRef.current) return;
       if (Date.now() < directCooldownUntilRef.current) return;
       if (orbStateRef.current === "speaking" || orbStateRef.current === "thinking") return;
-      if (!analyserRef.current) return;
+      if (!vadRef.current) return;
 
-      const pcm = new Uint8Array(analyserRef.current.frequencyBinCount);
-      analyserRef.current.getByteFrequencyData(pcm);
-      let sum = 0;
-      for (let i = 0; i < pcm.length; i++) sum += pcm[i];
-      const avg = sum / pcm.length;
+      const vadState = vadRef.current.sample();
 
-      // Trigger automatic capture when speech is detected
-      if (avg > 16) {
+      // Trigger automatic capture only when speech-band adaptive VAD confirms human speech
+      if (vadState.isSpeaking) {
         startDirectRecording({ isBackgroundWake: !isOpenRef.current });
       }
     }, 120);

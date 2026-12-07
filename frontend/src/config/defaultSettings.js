@@ -46,6 +46,8 @@ export const DEFAULT_SETTINGS = {
   // 3. VocodeAI Assistant Settings
   "vocode.ai": {
     defaultModel: "gemini-3.8-flash",
+    behaviorProfile: "balanced", // 'balanced' | 'concise' | 'mentor' | 'reviewer' | 'architect'
+    customInstructions: "",
     agentOrchestration: true,
     harnessAutonomy: "supervised",
     implementationPlans: true,
@@ -360,6 +362,25 @@ export const SETTINGS_METADATA = [
     icon: "Sparkles",
     description: "VocodeAI proprietary coding assistant and pair programmer.",
     items: [
+      {
+        key: "vocode.ai.behaviorProfile",
+        label: "AI Behavior Profile",
+        description: "Choose how VocodeAI reasons, structures explanations, and prioritizes code style.",
+        type: "select",
+        options: [
+          { value: "balanced", label: "Balanced Pair Programmer (Default)" },
+          { value: "concise", label: "Concise & Fast (Minimal prose)" },
+          { value: "mentor", label: "Mentor & Teacher (Detailed explanations + complexity)" },
+          { value: "reviewer", label: "Strict Code Reviewer (Edge cases & security)" },
+          { value: "architect", label: "System Architect (Modularity & scalability)" },
+        ],
+      },
+      {
+        key: "vocode.ai.customInstructions",
+        label: "Custom AI Instructions",
+        description: "Optional persistent instructions appended to the AI system prompt (e.g., preferred frameworks or conventions).",
+        type: "string",
+      },
       {
         key: "vocode.ai.agentOrchestration",
         label: "Autonomous Subagent Orchestration",
